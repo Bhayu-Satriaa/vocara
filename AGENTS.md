@@ -60,6 +60,10 @@ bawaan skeleton — referensi tooling, **bukan** aturan proyek).
 - Fitur yang masih berstatus "diusulkan" di `docs/DECISIONS.md` hanya dikerjakan
   kalau pengguna menyetujuinya.
 
+## Status Terkini & Memori Cepat
+
+Lihat **[`docs/MEMORI-SESI.md`](docs/MEMORI-SESI.md)** untuk ringkasan memori sesi terakhir, status branch, kondisi gateway AI, modul antrean Nabil, dan rencana AI Speech tanpa perlu memindai ulang seluruh codebase.
+
 ## Konvensi kode
 
 - Ikuti konvensi Laravel: **migrasi** untuk setiap perubahan skema, **Eloquent**
@@ -72,10 +76,8 @@ bawaan skeleton — referensi tooling, **bukan** aturan proyek).
 
 ## Perintah penting
 
-Belum diketahui dari dokumen sumber — **jangan menebak**, isi setelah setup proyek
-disepakati tim:
-
-- TODO: perintah instalasi dependensi
-- TODO: perintah migrasi database
-- TODO: perintah menjalankan server lokal
-- TODO: perintah test
+- **Instalasi dependensi**: `composer install` & `npm install`
+- **Migrasi database**: `php artisan migrate` (pastikan MySQL Laragon aktif port 3306)
+- **Kompilasi aset**: `npm run build` (atau `npm run dev`)
+- **Menjalankan server lokal**: `php artisan serve --port=8000`
+- **Menjalankan test**: `php artisan test` (baseline: 105 tests passed)
