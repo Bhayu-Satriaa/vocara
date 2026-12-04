@@ -122,7 +122,8 @@
 
                 {{-- SOAP --}}
                 <fieldset class="rounded-2xl border border-line bg-surface p-5 shadow-xs" @disabled(! $bolehDiperiksa)>
-                    <legend class="px-1 text-sm font-bold text-ink">Catatan SOAP</legend>
+                    <legend class="sr-only">Catatan SOAP</legend>
+                    <h2 class="text-base font-bold tracking-tight text-ink">Catatan SOAP</h2>
 
                     <div class="mt-3 space-y-4">
                         @foreach ([
@@ -148,7 +149,8 @@
 
                 {{-- Tanda vital --}}
                 <fieldset class="rounded-2xl border border-line bg-surface p-5 shadow-xs" @disabled(! $bolehDiperiksa)>
-                    <legend class="px-1 text-sm font-bold text-ink">Tanda vital</legend>
+                    <legend class="sr-only">Tanda vital</legend>
+                    <h2 class="text-base font-bold tracking-tight text-ink">Tanda vital</h2>
                     <div class="mt-3 grid grid-cols-2 gap-3.5 sm:grid-cols-3">
                         @foreach ([
                             ['tekanan_darah', 'Tekanan darah', '120/80', 'mmHg', 'text'],
@@ -177,7 +179,8 @@
 
                 {{-- Diagnosis ICD-10 --}}
                 <fieldset class="rounded-2xl border border-line bg-surface p-5 shadow-xs" @disabled(! $bolehDiperiksa)>
-                    <legend class="px-1 text-sm font-bold text-ink">Diagnosis (ICD-10)</legend>
+                    <legend class="sr-only">Diagnosis (ICD-10)</legend>
+                    <h2 class="text-base font-bold tracking-tight text-ink">Diagnosis (ICD-10)</h2>
                     <p class="mt-1 text-[11px] text-faint">
                         Assessment di atas adalah catatan bebas dokter; kode di sini dipakai untuk rekap medis.
                     </p>
@@ -222,7 +225,8 @@
 
                 {{-- Resep elektronik --}}
                 <fieldset class="rounded-2xl border border-line bg-surface p-5 shadow-xs" @disabled(! $bolehDiperiksa)>
-                    <legend class="px-1 text-sm font-bold text-ink">Resep elektronik</legend>
+                    <legend class="sr-only">Resep elektronik</legend>
+                    <h2 class="text-base font-bold tracking-tight text-ink">Resep elektronik</h2>
                     <p class="mt-1 text-[11px] text-faint">
                         Ditulis bebas: nama obat, jumlah, dosis, aturan pakai. Kosongkan kalau pasien tidak perlu obat —
                         kunjungan langsung masuk tahap pembayaran.
@@ -251,7 +255,7 @@
                                 </div>
                                 <div class="col-span-10 sm:col-span-3">
                                     <input name="obat[{{ $i }}][aturan_pakai]" value="{{ $baris['aturan_pakai'] ?? '' }}"
-                                           placeholder="Aturan pakai (3x1 sesudah makan)" class="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-ink focus:border-primary focus:outline-none">
+                                           placeholder="Aturan pakai (3x1)" class="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-ink focus:border-primary focus:outline-none">
                                 </div>
                                 <div class="col-span-2 sm:col-span-1 text-right">
                                     <button type="button" class="btn-hapus-obat inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-600" title="Hapus baris">
@@ -365,8 +369,8 @@ document.addEventListener('DOMContentLoaded', function () {
                        class="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-ink focus:border-primary focus:outline-none">
             </div>
             <div class="col-span-10 sm:col-span-3">
-                <input name="obat[${index}][aturan_pakai]" placeholder="Aturan pakai (3x1 sesudah makan)"
-                       class="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-ink focus:border-primary focus:outline-none">
+                <input name="obat[${index}][aturan_pakai]" placeholder="Aturan pakai (3x1)"
+                                           class="h-8 w-full rounded-lg border border-line bg-surface px-2 text-xs text-ink focus:border-primary focus:outline-none">
             </div>
             <div class="col-span-2 sm:col-span-1 text-right">
                 <button type="button" class="btn-hapus-obat inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-600" title="Hapus baris">
