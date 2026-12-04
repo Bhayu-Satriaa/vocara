@@ -21,7 +21,7 @@
                 <div id="reader" class="aspect-[4/3] w-full"></div>
                 <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
                     <p class="text-sm font-semibold">Kamera belum aktif</p>
-                    <p class="mt-1 max-w-xs text-xs text-slate-300">Nyalakan kamera, lalu arahkan ke kartu QR pasien.</p>
+                    <p class="mt-1 max-w-xs text-xs text-slate-300">Klik tombol di bawah untuk menyalakan kamera, lalu arahkan ke kartu QR pasien.</p>
                 </div>
             </div>
 

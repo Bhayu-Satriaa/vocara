@@ -20,7 +20,7 @@
                 <h1 class="text-[26px] font-bold tracking-tight text-ink">Resep {{ $pasien->nama_lengkap }}</h1>
                 <p class="text-sm text-muted">
                     {{ $pasien->no_rm }} &bull; {{ $visit->poli?->nama }} &bull;
-                    {{ $visit->tgl_kunjungan?->translatedFormat('l, d F Y') }} {{ $visit->jam ? substr($visit->jam, 0, 5) : '' }} WITA
+                    {{ $visit->tgl_kunjungan?->locale('id')->translatedFormat('l, d F Y') }} {{ $visit->jam ? substr($visit->jam, 0, 5) : '' }} WITA
                 </p>
             </div>
             <a href="{{ route('apoteker.resep.index') }}"
@@ -47,7 +47,7 @@
                     <div>
                         <p class="text-xs text-muted">Diserahkan</p>
                         <p class="text-sm font-semibold text-ink">
-                            {{ $prescription->diserahkan_at->translatedFormat('d M Y H:i') }}
+                            {{ $prescription->diserahkan_at->locale('id')->translatedFormat('d M Y H:i') }}
                             @if ($prescription->apoteker)
                                 <span class="block text-[11px] font-normal text-muted">oleh {{ $prescription->apoteker->name }}</span>
                             @endif

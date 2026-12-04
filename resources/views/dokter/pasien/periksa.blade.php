@@ -47,12 +47,12 @@
                             {{ $pasien->no_rm }} &bull;
                             {{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}
                             @if ($pasien->tgl_lahir)
-                                &bull; {{ $pasien->tgl_lahir->age }} tahun ({{ $pasien->tgl_lahir->translatedFormat('d F Y') }})
+                                &bull; {{ $pasien->tgl_lahir->age }} tahun ({{ $pasien->tgl_lahir->locale('id')->translatedFormat('d F Y') }})
                             @endif
                         </p>
                         <p class="mt-1 text-xs text-muted">
                             {{ $visit->poli?->nama ?? '-' }} &bull; {{ $visit->jam ? substr($visit->jam, 0, 5) : '-' }} WITA &bull;
-                            {{ $visit->tgl_kunjungan?->translatedFormat('l, d F Y') }}
+                            {{ $visit->tgl_kunjungan?->locale('id')->translatedFormat('l, d F Y') }}
                         </p>
                         <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
                             <span class="inline-flex items-center rounded-lg border px-2 py-0.5 font-semibold capitalize {{ $badge }}">{{ $visit->status }}</span>
@@ -78,6 +78,13 @@
                                 Mulai periksa
                             </button>
                         </form>
+                    @endif
+                    @if ($bolehDiperiksa)
+                        <button type="submit" form="form-pemeriksaan"
+                                class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary-hover shadow-xs">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                            Simpan
+                        </button>
                     @endif
                 </div>
             </div>
@@ -153,12 +160,12 @@
                         ] as [$nama, $label, $contoh, $satuan, $tipe])
                             <div>
                                 <label for="{{ $nama }}" class="mb-1 block text-xs font-semibold text-ink">{{ $label }}</label>
-                                <div class="flex items-center gap-1.5">
+                                <div class="relative">
                                     <input id="{{ $nama }}" name="{{ $nama }}" type="{{ $tipe }}"
                                            @if ($tipe === 'number') step="any" inputmode="decimal" @endif
                                            value="{{ old($nama, $rekamMedis?->{$nama}) }}" placeholder="{{ $contoh }}"
-                                           class="h-9 w-full rounded-xl border bg-canvas px-2.5 text-xs text-ink focus:border-primary focus:outline-none {{ $errors->has($nama) ? 'border-red-400' : 'border-line' }}">
-                                    <span class="shrink-0 text-[11px] text-faint">{{ $satuan }}</span>
+                                           class="h-9 w-full rounded-xl border bg-canvas pl-2.5 pr-14 text-xs text-ink focus:border-primary focus:outline-none {{ $errors->has($nama) ? 'border-red-400' : 'border-line' }}">
+                                    <span class="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[11px] text-faint">{{ $satuan }}</span>
                                 </div>
                                 @error($nama)
                                     <p class="mt-1 text-[11px] text-red-600">{{ $message }}</p>
@@ -171,6 +178,9 @@
                 {{-- Diagnosis ICD-10 --}}
                 <fieldset class="rounded-2xl border border-line bg-surface p-5 shadow-xs" @disabled(! $bolehDiperiksa)>
                     <legend class="px-1 text-sm font-bold text-ink">Diagnosis (ICD-10)</legend>
+                    <p class="mt-1 text-[11px] text-faint">
+                        Assessment di atas adalah catatan bebas dokter; kode di sini dipakai untuk rekap medis.
+                    </p>
 
                     <div class="mt-3 space-y-4">
                         <div>
@@ -285,13 +295,13 @@
             <aside class="space-y-4">
                 <div class="rounded-2xl border border-line bg-surface p-4 shadow-xs">
                     <h2 class="text-sm font-bold text-ink">Riwayat pemeriksaan</h2>
-                    <p class="mt-0.5 text-[11px] text-faint">5 kunjungan terakhir pasien ini.</p>
+                    <p class="mt-0.5 text-[11px] text-faint">Kunjungan terakhir pasien ini (maksimal 5).</p>
 
                     <div class="mt-3 space-y-3">
                         @forelse ($riwayat as $lampau)
                             <div class="rounded-xl border border-line-soft bg-canvas p-3">
                                 <p class="text-[11px] font-semibold text-ink">
-                                    {{ $lampau->tgl_kunjungan?->translatedFormat('d M Y') }} &bull;
+                                    {{ $lampau->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') }} &bull;
                                     {{ $lampau->doctor?->user?->name }}
                                 </p>
                                 @if ($lampau->medicalRecord?->assessment)
@@ -299,7 +309,7 @@
                                 @endif
                                 <div class="mt-1.5 flex flex-wrap gap-1">
                                     @foreach ($lampau->medicalRecord?->diagnoses ?? [] as $diagnosis)
-                                        <span class="rounded-md bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                                        <span title="{{ $diagnosis->disease?->nama }}" class="rounded-md bg-primary-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
                                             {{ $diagnosis->disease?->kode_icd10 }}
                                         </span>
                                     @endforeach

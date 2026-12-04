@@ -77,7 +77,7 @@
                             @endphp
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-4 py-3.5">
-                                    <p class="font-semibold text-ink">{{ $item->visit->tgl_kunjungan?->translatedFormat('d M Y') }}</p>
+                                    <p class="font-semibold text-ink">{{ $item->visit->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') }}</p>
                                     <p class="font-mono text-[11px] text-faint">{{ $item->created_at?->format('H:i') }} WITA</p>
                                 </td>
                                 <td class="px-4 py-3.5">

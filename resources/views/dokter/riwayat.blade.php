@@ -45,7 +45,7 @@
                         @forelse ($daftar as $item)
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-4 py-3.5">
-                                    <p class="font-semibold text-ink">{{ $item->tgl_kunjungan?->translatedFormat('d M Y') }}</p>
+                                    <p class="font-semibold text-ink">{{ $item->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') }}</p>
                                     <p class="font-mono text-[11px] text-faint">{{ $item->jam ? substr($item->jam, 0, 5) : '-' }} WITA</p>
                                 </td>
                                 <td class="px-4 py-3.5">
@@ -55,7 +55,7 @@
                                 <td class="px-4 py-3.5">
                                     <div class="flex flex-wrap gap-1">
                                         @forelse ($item->medicalRecord?->diagnoses ?? [] as $diagnosis)
-                                            <span class="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold {{ $diagnosis->tipe === 'primer' ? 'bg-primary-soft text-primary' : 'bg-slate-100 text-slate-600' }}">
+                                            <span title="{{ $diagnosis->disease?->nama }}" class="rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold {{ $diagnosis->tipe === 'primer' ? 'bg-primary-soft text-primary' : 'bg-slate-100 text-slate-600' }}">
                                                 {{ $diagnosis->disease?->kode_icd10 }}
                                             </span>
                                         @empty

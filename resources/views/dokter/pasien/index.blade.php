@@ -83,7 +83,7 @@
                 <table class="w-full text-left text-xs">
                     <thead class="border-b border-line bg-canvas text-muted">
                         <tr>
-                            <th class="w-16 px-4 py-3 text-center font-semibold">No.</th>
+                            <th class="w-16 px-4 py-3 text-center font-semibold">Antrean</th>
                             <th class="px-4 py-3 font-semibold">Pasien</th>
                             <th class="px-4 py-3 font-semibold">Jadwal</th>
                             <th class="px-4 py-3 font-semibold">Keluhan awal</th>
