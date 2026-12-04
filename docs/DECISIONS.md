@@ -38,6 +38,8 @@ tim membatalkannya secara eksplisit di sini.
 | **Resep dokter** | Resep elektronik berupa **teks bebas** (nama obat, dosis, aturan pakai), tidak memilih dari data master obat | Data master obat (`medicines`) dan `medicine_stock_movements` tetap ada di skema tapi **tidak dipakai fitur saat ini**. Catatan teknis: `prescription_items.medicine_id` masih NOT NULL + foreign key, jadi resep teks bebas butuh migrasi sebelum bisa dijalankan |
 | **BPJS/asuransi** | **Tidak dipakai** — aplikasi tidak mencatat data BPJS atau asuransi lain | Bukan bagian scope. Metode pembayaran hanya `transfer` dan `cash` |
 | **AI peringatan interaksi obat** | **Dihapus dari daftar fitur** untuk sekarang | Dengan resep teks bebas, akurasi parsing nama obat rendah, dan mengirim isi resep ke penyedia AI berarti mengirim data medis nyata — bertentangan dengan aturan data sintetis |
+| **Resep teks bebas dijalankan** (4 Des 2026) | `prescription_items.medicine_id` dibuat **nullable**, ditambah kolom `nama_obat` (teks), dan `harga` default 0 | Menjalankan keputusan "resep teks bebas" tanpa memakai data master obat. Migrasi `2026_12_04_1000027_resep_teks_bebas`. Etiket dicetak dari teks itu, jadi tidak ada harga obat yang dihitung |
+| **Alur status setelah pemeriksaan** (4 Des 2026) | Simpan pemeriksaan: kunjungan `diperiksa` → `farmasi` kalau dokter menulis resep, atau langsung `pembayaran` kalau tidak ada obat. Serah obat oleh apoteker → `farmasi` → `pembayaran` | Satu arah, tidak bisa mundur. Obat yang tidak diperlukan tidak boleh menahan pasien di antrean farmasi. Setiap perpindahan tercatat di `activity_logs` |
 
 ## Masih terbuka
 
@@ -114,9 +116,11 @@ dan consent pasien untuk penggunaan data oleh AI.
    key, sudah dijalankan di `klinik_db`).
 2. ~~Kode Socialite + halaman Lengkapi Profil~~ — **selesai** (login Google pasien
    sudah diuji dengan akun sungguhan).
-3. **Pembagian tugas kelompok** — belum.
+3. ~~**Pembagian tugas kelompok**~~ — **sebagian sudah**: Jian (chatbot + speech),
+   Juli (design), Ridwan (multi profil + dashboard admin), Nabil (janji temu
+   booking), Royan (pemeriksaan dokter + farmasi).
 4. Fase berikutnya sesuai `docs/FEATURES.md`: ~~modul petugas (verifikasi KTP + scan
    QR check-in)~~ **scan QR + verifikasi KTP sudah jadi** (26 Okt 2026) → lanjut
-   **janji temu/kunjungan**, lalu pemeriksaan dokter → farmasi (serah obat) →
-   pembayaran & kwitansi (admin) → data master + statistik admin → terakhir chatbot
-   lalu AI speech. Manajemen stok obat ditunda, bukan dibatalkan.
+   **janji temu/kunjungan** → ~~pemeriksaan dokter → farmasi (serah obat)~~
+   **selesai 4 Des 2026 (Royan)** → pembayaran & kwitansi (admin) → data master +
+   statistik admin → terakhir chatbot lalu AI speech. Manajemen stok obat ditunda, bukan dibatalkan.

@@ -21,7 +21,7 @@ Contoh:
 | Juli | design web keseluruhan | `juli/design-token-hangat`, `juli/design-login` |
 | Ridwan | multi profil (1 akun, banyak biodata) | `ridwan/multi-profil-skema`, `ridwan/multi-profil-crud` |
 | Nabil | bantu design + janji temu booking | `nabil/design-komponen`, `nabil/janji-temu-booking` |
-| Royan | belum dikonfirmasi | — |
+| Royan | pemeriksaan dokter + farmasi | `royan/pemeriksaan-dokter-farmasi` |
 
 **Satu branch = satu bagian yang bisa dites sendiri**, bukan seluruh wilayah.
 Patokan: **merge dalam ≤ 3 hari kerja**. Kalau lebih lama, pecah jadi beberapa
@@ -118,13 +118,16 @@ Sedang / akan dikerjakan:
   `resources/css/app.css`, lalu halaman per halaman.
 - **Janji temu / booking (Nabil)**.
 
+Sudah ada pemiliknya:
+
+- Antrean & check-in petugas (Tugas 4).
+- **Pemeriksaan dokter + farmasi (Royan)** — SOAP, tanda vital, ICD-10, resep teks
+  bebas, serah obat lewat QR, dan cetak etiket.
+
 Belum ada pemiliknya — perlu keputusan di pertemuan:
 
-- Antrean & check-in petugas (nomor antrean, kunjungan masuk antrean)
-- Pemeriksaan dokter (SOAP, tanda vital, ICD-10, resep)
-- Farmasi / serah obat lewat QR (tanpa manajemen stok untuk sementara)
 - Pembayaran & kwitansi (admin; status lunas/belum lunas, metode transfer/cash)
-- Data master + statistik admin di panel Filament
+- Sisa data master + statistik admin (sebagian sudah dikerjakan Ridwan)
 
 ## 8. Penanda demo
 

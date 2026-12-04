@@ -60,21 +60,21 @@ Pembayaran dan kwitansi **sementara** ditangani admin, bukan petugas.
 
 | Fitur | Status |
 |---|---|
-| Daftar pasien hari ini | 🔜 Direncanakan |
-| Buka rekam medis lewat scan QR | 🔜 Direncanakan |
-| Riwayat rekam medis pasien | 🔜 Direncanakan |
-| Input pemeriksaan format SOAP + tanda vital | 🔜 Direncanakan |
-| Diagnosis memakai ICD-10 | 🔜 Direncanakan |
-| Resep elektronik (teks bebas: nama obat, dosis, aturan pakai) | 🔜 Direncanakan |
+| Daftar pasien hari ini | ✅ Sudah jadi (Royan) |
+| Buka rekam medis lewat scan QR | ✅ Sudah jadi (Royan) |
+| Riwayat rekam medis pasien | ✅ Sudah jadi (Royan) |
+| Input pemeriksaan format SOAP + tanda vital | ✅ Sudah jadi (Royan) |
+| Diagnosis memakai ICD-10 | ✅ Sudah jadi (Royan) |
+| Resep elektronik (teks bebas: nama obat, dosis, aturan pakai) | ✅ Sudah jadi (Royan) |
 | Dikte catatan SOAP (STT) + ringkasan triase chatbot | 🔜 Direncanakan (Jian) |
 
 ### Apoteker
 
 | Fitur | Status |
 |---|---|
-| Daftar resep masuk berisi obat dari resep dokter (teks) + status (menunggu/disiapkan/selesai) | 🔜 Direncanakan |
-| Scan QR saat penyerahan obat | 🔜 Direncanakan |
-| Cetak etiket | 🔜 Direncanakan |
+| Daftar resep masuk berisi obat dari resep dokter (teks) + status (menunggu/disiapkan/selesai) | ✅ Sudah jadi (Royan) |
+| Scan QR saat penyerahan obat | ✅ Sudah jadi (Royan) |
+| Cetak etiket | ✅ Sudah jadi (Royan) |
 
 **Tanpa manajemen stok** (dihapus sementara): stok masuk, keluar, kedaluwarsa, dan stok
 minimum tidak dicatat. Konsekuensinya apoteker tidak dapat peringatan kalau obat
@@ -161,11 +161,10 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
 | Juli | Design web keseluruhan |
 | Ridwan | Multi profil (1 akun banyak biodata, mirip Mobile JKN) |
 | Nabil | Bantu design + janji temu booking |
-| Royan | Belum dikonfirmasi |
+| Royan | Pemeriksaan dokter (SOAP, tanda vital, ICD-10, resep) + farmasi (serah obat, etiket) |
 
-**Belum ada pemiliknya** (perlu keputusan): antrean & check-in petugas · pemeriksaan
-dokter (SOAP) · farmasi (serah obat) · pembayaran & kwitansi (admin) · data master +
-statistik admin.
+**Belum ada pemiliknya** (perlu keputusan): pembayaran & kwitansi (admin) · sisa data
+master + statistik admin. Antrean & check-in petugas sudah dikerjakan (Tugas 4).
 
 ## 7. Masih terbuka — bahan diskusi dengan dospem
 
@@ -198,8 +197,8 @@ statistik admin.
 2. ✅ Scan QR + verifikasi KTP (modul petugas, bagian QR).
 3. ✅ Multi profil (selesai — 2 migrasi + `MultiprofilPasienTest`).
 4. 🔜 Janji temu / booking kunjungan → antrean & check-in.
-5. 🔜 Pemeriksaan dokter (SOAP, ICD-10, resep) → farmasi (serah obat) → pembayaran &
-   kwitansi (admin). Manajemen stok obat ditunda, bukan dibatalkan.
+5. ✅ Pemeriksaan dokter (SOAP, ICD-10, resep) → farmasi (serah obat) — Royan.
+   Sisa: pembayaran & kwitansi (admin). Manajemen stok obat ditunda, bukan dibatalkan.
 6. 🔜 Data master + statistik admin.
 7. 🔜 **Terakhir: chatbot AI, lalu AI Speech** (fitur wajib, ditunjukkan di demo akhir).
 
