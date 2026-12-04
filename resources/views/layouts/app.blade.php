@@ -36,6 +36,15 @@
                 $menu[] = ['label' => 'Kartu QR', 'href' => route('pasien.qr'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('pasien.qr'), 'grup' => 'Layanan'];
                 $menu[] = ['label' => 'Tanya chatbot', 'href' => route('pasien.chat'), 'ikon' => 'chat', 'aktif' => request()->routeIs('pasien.chat*'), 'grup' => 'Layanan'];
             }
+            if (auth()->user()->punyaRole('dokter')) {
+                $menu[] = ['label' => 'Pasien hari ini', 'href' => route('dokter.pasien.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('dokter.pasien*', 'dokter.kunjungan*'), 'grup' => 'Pelayanan'];
+                $menu[] = ['label' => 'Scan QR rekam medis', 'href' => route('dokter.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('dokter.scan*'), 'grup' => 'Pelayanan'];
+                $menu[] = ['label' => 'Riwayat rekam medis', 'href' => route('dokter.riwayat'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('dokter.riwayat'), 'grup' => 'Pelayanan'];
+            }
+            if (auth()->user()->punyaRole('apoteker')) {
+                $menu[] = ['label' => 'Resep masuk', 'href' => route('apoteker.resep.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('apoteker.resep*'), 'grup' => 'Pelayanan'];
+                $menu[] = ['label' => 'Scan QR serah obat', 'href' => route('apoteker.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('apoteker.scan*'), 'grup' => 'Pelayanan'];
+            }
         @endphp
 
         <aside class="sidebar fixed inset-y-0 left-0 z-20 flex w-[264px] flex-col overflow-hidden border-r border-line bg-surface px-4 pb-5 pt-6 max-[820px]:hidden">
