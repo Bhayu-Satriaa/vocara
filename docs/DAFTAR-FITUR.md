@@ -35,11 +35,11 @@ triase dan saran, keputusan medis tetap di tangan dokter.
 | Fitur | Status |
 |---|---|
 | Login Google (OAuth) + lengkapi profil, nomor WA wajib | ✅ Sudah jadi |
-| Nomor rekam medis otomatis (`RM-000001`) | ✅ Sudah jadi |
+| Nomor rekam medis otomatis (`RM-000001`) terbit saat kunjungan pertama | ✅ Sudah jadi |
 | QR pribadi (gambar QR + cetak) dengan status belum/terverifikasi | ✅ Sudah jadi |
-| Multi profil: satu akun untuk beberapa anggota keluarga | 🔜 Direncanakan (Ridwan) |
-| Booking jadwal dokter (pilih jam dari slot dokter) | 🔜 Direncanakan (Nabil) |
-| Booking untuk anggota keluarga lain | 🔜 Direncanakan (Ridwan) |
+| Multi profil: satu akun untuk beberapa anggota keluarga (maks. 10, tanpa approval admin) | ✅ Sudah jadi (Ridwan) |
+| Booking jadwal dokter (pilih jam dari slot dokter) | ✅ Sudah jadi — `/janji-temu` + `/janji-saya` |
+| Booking untuk anggota keluarga lain | ✅ Sudah jadi (pilih data diri di form janji temu) |
 | Lihat antrean, riwayat kunjungan, resep, tagihan | 🔜 Direncanakan |
 | Chatbot (FAQ, bantu booking, triase awal) + bicara ke chatbot | 🔜 Direncanakan (Jian) |
 
@@ -131,9 +131,12 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
   perubahan akun tercatat di log).
 - **Kartu QR pasien** dengan gambar QR (SVG) + tombol cetak.
 - **Scan QR + verifikasi KTP petugas** di `/petugas/scan`.
-- **Multi profil pasien** — satu akun memegang beberapa data diri, masing-masing
-  bernomor RM dan QR sendiri, dengan pemilihan profil aktif di `/profil`.
-- **53 test otomatis lulus (205 assertion)** — mencakup login staf, panel admin,
+- **Multi profil pasien** — satu akun memegang maksimal 10 data diri, masing-masing
+  punya QR sendiri dan nomor RM yang terbit saat kunjungan pertama, dengan pemilihan
+  profil aktif di `/profil`.
+- **Janji temu mandiri** — `/janji-temu` (pilih data diri, dokter, tanggal, jam kosong)
+  dan `/janji-saya` (daftar + batal); hanya untuk data diri yang sudah diverifikasi petugas.
+- **94 test otomatis lulus (395 assertion)** — mencakup login staf, panel admin,
   login Google pasien, profil pasien, pemindaian QR, dan multi profil.
 
 ## 5. Keputusan teknis yang sudah final
