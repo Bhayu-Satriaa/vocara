@@ -33,6 +33,7 @@
             if (auth()->user()->punyaRole('pasien')) {
                 $menu[] = ['label' => 'Profil', 'href' => route('pasien.profil'), 'ikon' => 'user', 'aktif' => request()->routeIs('pasien.profil*'), 'grup' => 'Layanan'];
                 $menu[] = ['label' => 'Kartu QR', 'href' => route('pasien.qr'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('pasien.qr'), 'grup' => 'Layanan'];
+                $menu[] = ['label' => 'Janji temu', 'href' => route('pasien.janji.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('pasien.janji*'), 'grup' => 'Layanan'];
                 $menu[] = ['label' => 'Tanya chatbot', 'href' => route('pasien.chat'), 'ikon' => 'chat', 'aktif' => request()->routeIs('pasien.chat*'), 'grup' => 'Layanan'];
             }
         @endphp
