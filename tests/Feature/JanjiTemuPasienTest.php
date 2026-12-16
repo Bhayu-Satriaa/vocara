@@ -78,7 +78,9 @@ class JanjiTemuPasienTest extends TestCase
             ->assertOk()
             ->assertSee('Buat janji temu')
             ->assertSee('dr. Ayu')
-            ->assertSee('Poli Umum');
+            ->assertSee('Poli Umum')
+            ->assertSee('Buat janji temu dengan chatbot')
+            ->assertSee(route('pasien.chat'), false);
     }
 
     public function test_data_diri_belum_terverifikasi_melihat_instruksi_dan_tidak_bisa_booking(): void

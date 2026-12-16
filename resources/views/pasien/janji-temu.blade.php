@@ -18,6 +18,33 @@
 
         @php $terverifikasi = $dataDiri->filter(fn ($p) => $p->sudahTerverifikasi()); @endphp
 
+        {{-- Pintasan: jalur kedua untuk membuat janji, tetap lewat BookingService yang sama. --}}
+        <div class="mb-6 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Cara cepat</p>
+                <p class="mt-1 text-[15px] font-semibold text-ink">Buat janji temu dengan chatbot</p>
+                <p class="mt-1 mb-3 text-[13px] leading-relaxed text-muted">
+                    Ceritakan keluhanmu, chatbot memilihkan poli dan jam, lalu membuat janji di sistem yang sama.
+                </p>
+                <a href="{{ route('pasien.chat') }}"
+                   class="inline-flex h-[36px] items-center rounded-[9px] bg-primary px-3.5 text-[13px] font-semibold text-white no-underline hover:bg-primary-hover">
+                    Buka chatbot
+                </a>
+            </div>
+
+            <div class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Cara manual</p>
+                <p class="mt-1 text-[15px] font-semibold text-ink">Pilih dokter dan jam sendiri</p>
+                <p class="mt-1 mb-3 text-[13px] leading-relaxed text-muted">
+                    Tentukan poli, dokter, tanggal, lalu pilih jam kosong. Hasilnya sama-sama tercatat sebagai janji temu.
+                </p>
+                <a href="{{ route('pasien.janji.saya') }}"
+                   class="inline-flex h-[36px] items-center rounded-[9px] border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink no-underline hover:bg-slate-50">
+                    Lihat janji saya
+                </a>
+            </div>
+        </div>
+
         @if ($terverifikasi->isEmpty())
             <div class="rounded-[14px] border border-amber-soft bg-amber-soft/50 p-5 text-[13.5px] leading-relaxed text-slate-700">
                 <p class="font-semibold text-ink">Belum ada data diri yang terverifikasi.</p>
