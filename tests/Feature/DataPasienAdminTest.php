@@ -13,7 +13,9 @@ class DataPasienAdminTest extends TestCase
 
     private function pasien(string $nama, string $noWa = '081234567890'): Patient
     {
+        // no_rm diisi eksplisit: nomor rekam medis baru terbit saat kunjungan pertama.
         return Patient::create([
+            'no_rm' => 'RM-'.str_pad((string) (Patient::query()->count() + 1), 6, '0', STR_PAD_LEFT),
             'nama_lengkap' => $nama,
             'no_wa' => $noWa,
             'tgl_lahir' => '1995-05-20',

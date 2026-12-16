@@ -28,7 +28,7 @@
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
                         <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Nomor rekam medis</p>
-                        <p class="mt-1 font-mono text-[19px] font-bold text-ink">{{ $pasien->no_rm }}</p>
+                        <p class="mt-1 font-mono text-[19px] font-bold text-ink">{{ $pasien->no_rm ?? 'Belum terbit' }}</p>
                         <p class="mt-0.5 truncate text-xs text-muted">{{ $pasien->nama_lengkap }}</p>
                     </div>
 
@@ -134,7 +134,7 @@
 
                     <div class="mb-4 flex flex-col items-center justify-center rounded-[10px] border border-line-soft bg-slate-50 p-4">
                         {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')->size(160)->margin(1)->generate($pasien->qr_token) !!}
-                        <p class="mt-3 font-mono text-xs font-semibold text-ink">{{ $pasien->no_rm }}</p>
+                        <p class="mt-3 font-mono text-xs font-semibold text-ink">{{ $pasien->no_rm ?? 'RM belum terbit' }}</p>
                         <p class="text-[11px] text-muted">{{ $pasien->nama_lengkap }}</p>
                     </div>
 
