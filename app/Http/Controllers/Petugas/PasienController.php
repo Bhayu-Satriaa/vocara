@@ -52,6 +52,9 @@ class PasienController extends Controller
 
             $pasienBaru = Patient::create($data);
 
+            // Pendaftaran walk-in = pasien sudah di klinik, jadi nomor rekam medis langsung terbit.
+            $pasienBaru->pastikanNomorRekamMedis();
+
             ActivityLog::catat(
                 'daftar_pasien_walkin',
                 "Petugas mendaftarkan pasien walk-in {$pasienBaru->nama_lengkap} (RM: {$pasienBaru->no_rm})" .

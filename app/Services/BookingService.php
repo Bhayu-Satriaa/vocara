@@ -86,6 +86,14 @@ class BookingService
         ?string $keluhan = null,
         string $sumber = 'online',
     ): Visit {
+        // Gerbang verifikasi: booking online hanya untuk data diri yang sudah dicocokkan
+        // petugas dengan KTP. Satu-satunya tempat aturan ini hidup.
+        if (! $pasien->sudahTerverifikasi()) {
+            throw ValidationException::withMessages([
+                'jam' => 'Data diri ini belum diverifikasi petugas. Datang ke klinik untuk verifikasi KTP dulu sebelum membuat janji online.',
+            ]);
+        }
+
         if (Carbon::parse($tanggal)->startOfDay()->lt(Carbon::today())) {
             throw ValidationException::withMessages(['jam' => 'Tanggal itu sudah lewat.']);
         }
