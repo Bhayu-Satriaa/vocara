@@ -78,6 +78,11 @@ class Visit extends Model
         return $this->hasMany(VisitService::class);
     }
 
+    public function triageResult(): HasOne
+    {
+        return $this->hasOne(TriageResult::class);
+    }
+
     public function dibatalkan(): bool
     {
         return $this->status === 'batal';
