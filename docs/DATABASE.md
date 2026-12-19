@@ -76,9 +76,10 @@ Arah relasi di atas mengikuti penamaan tabel; nama kolom foreign key yang tepat
   gateway, verifikasi otomatis, atau pembayaran online. Kwitansi dicetak dari
   `payments.nomor_kwitansi`.
 - **Resep** disimpan sebagai teks bebas dari dokter (nama obat, dosis, aturan pakai).
-  `medicines` dan `prescription_items.medicine_id` tidak dipakai fitur saat ini — skema
-  masih mewajibkan `medicine_id` NOT NULL + foreign key, jadi migrasi perlu dibuat kalau
-  nanti diaktifkan.
+  `medicines` dan `prescription_items.medicine_id` tidak dipakai fitur saat ini; migrasi
+  `2026_12_04_1000027_ubah_prescription_items_untuk_teks_bebas` membuat `medicine_id`
+  nullable + `nama_obat` nullable di `prescription_items` (FK tetap ada, `nullOnDelete`).
+  Kalau `medicines` diaktifkan lagi, kolom itu tinggal dipakai kembali.
 - **Tanpa BPJS/asuransi**: aplikasi tidak mencatat data BPJS atau asuransi lain.
 - Catatan pemeriksaan hasil dikte ditandai **`medical_records.diinput_via_suara`**.
 - Verifikasi identitas pasien dicatat lewat status QR (`belum` → `terverifikasi`)

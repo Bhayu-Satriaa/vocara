@@ -9,8 +9,8 @@ class PrescriptionItem extends Model
 {
     public $timestamps = false;
 
-    // `harga` adalah harga saat transaksi.
-    protected $fillable = ['prescription_id', 'medicine_id', 'jumlah', 'dosis', 'aturan_pakai', 'harga'];
+    // `harga` adalah harga saat transaksi. `nama_obat` dipakai untuk resep teks bebas dokter.
+    protected $fillable = ['prescription_id', 'medicine_id', 'nama_obat', 'jumlah', 'dosis', 'aturan_pakai', 'harga'];
 
     protected function casts(): array
     {

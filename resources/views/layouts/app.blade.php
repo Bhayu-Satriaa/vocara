@@ -26,6 +26,11 @@
                 $menu[] = ['label' => 'Antrean verifikasi', 'href' => route('petugas.verifikasi.index'), 'ikon' => 'user', 'aktif' => request()->routeIs('petugas.verifikasi*'), 'grup' => 'Pendaftaran'];
                 $menu[] = ['label' => 'Antrean hari ini', 'href' => route('petugas.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('petugas.antrean*'), 'grup' => 'Pendaftaran'];
             }
+            if (auth()->user()->punyaRole('dokter')) {
+                $menu[] = ['label' => 'Antrean pasien', 'href' => route('dokter.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('dokter.antrean*', 'dokter.kunjungan*'), 'grup' => 'Pemeriksaan'];
+                $menu[] = ['label' => 'Scan QR rekam medis', 'href' => route('dokter.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('dokter.scan*'), 'grup' => 'Pemeriksaan'];
+                $menu[] = ['label' => 'Riwayat rekam medis', 'href' => route('dokter.riwayat'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('dokter.riwayat'), 'grup' => 'Pemeriksaan'];
+            }
             if (auth()->user()->punyaRole('admin')) {
                 $menu[] = ['label' => 'Jadwal dokter', 'href' => route('admin.jadwal-dokter.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('admin.jadwal-dokter*'), 'grup' => 'Kelola'];
                 $menu[] = ['label' => 'Akun staf', 'href' => route('admin.akun-staf.index'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('admin.akun-staf*'), 'grup' => 'Kelola'];
