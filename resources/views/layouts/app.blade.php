@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('judul', 'Sistem Klinik Kesehatan')</title>
     {{-- Terapkan state sidebar dari localStorage sebelum paint, supaya tidak kedip. --}}
-    <script>if (localStorage.getItem('vocara.sidebar') === 'collapsed') document.documentElement.dataset.collapsed = '';</script>
+    <script>if (window.matchMedia('(min-width: 821px)').matches && localStorage.getItem('vocara.sidebar') === 'collapsed') document.documentElement.dataset.collapsed = '';</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-canvas text-ink antialiased">
@@ -23,22 +23,27 @@
             if (auth()->user()->punyaRole('petugas', 'admin')) {
                 $menu[] = ['label' => 'Pasien Baru', 'href' => route('petugas.pasien.create'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('petugas.pasien*'), 'grup' => 'Pendaftaran'];
                 $menu[] = ['label' => 'Scan QR pasien', 'href' => route('petugas.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('petugas.scan*'), 'grup' => 'Pendaftaran'];
+                $menu[] = ['label' => 'Antrean verifikasi', 'href' => route('petugas.verifikasi.index'), 'ikon' => 'user', 'aktif' => request()->routeIs('petugas.verifikasi*'), 'grup' => 'Pendaftaran'];
                 $menu[] = ['label' => 'Antrean hari ini', 'href' => route('petugas.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('petugas.antrean*'), 'grup' => 'Pendaftaran'];
             }
             if (auth()->user()->punyaRole('admin')) {
-                $menu[] = ['label' => 'Persetujuan profil', 'href' => route('admin.persetujuan-profil.index'), 'ikon' => 'user', 'aktif' => request()->routeIs('admin.persetujuan-profil*'), 'grup' => 'Kelola'];
                 $menu[] = ['label' => 'Jadwal dokter', 'href' => route('admin.jadwal-dokter.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('admin.jadwal-dokter*'), 'grup' => 'Kelola'];
                 $menu[] = ['label' => 'Akun staf', 'href' => route('admin.akun-staf.index'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('admin.akun-staf*'), 'grup' => 'Kelola'];
                 $menu[] = ['label' => 'Pengetahuan chatbot', 'href' => route('admin.pengetahuan-chatbot.index'), 'ikon' => 'chat', 'aktif' => request()->routeIs('admin.pengetahuan-chatbot*'), 'grup' => 'Kelola'];
+                $menu[] = ['label' => 'Laporan & log', 'href' => route('admin.laporan.index'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('admin.laporan*'), 'grup' => 'Kelola'];
             }
             if (auth()->user()->punyaRole('pasien')) {
                 $menu[] = ['label' => 'Profil', 'href' => route('pasien.profil'), 'ikon' => 'user', 'aktif' => request()->routeIs('pasien.profil*'), 'grup' => 'Layanan'];
                 $menu[] = ['label' => 'Kartu QR', 'href' => route('pasien.qr'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('pasien.qr'), 'grup' => 'Layanan'];
+                $menu[] = ['label' => 'Janji temu', 'href' => route('pasien.janji.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('pasien.janji*'), 'grup' => 'Layanan'];
                 $menu[] = ['label' => 'Tanya chatbot', 'href' => route('pasien.chat'), 'ikon' => 'chat', 'aktif' => request()->routeIs('pasien.chat*'), 'grup' => 'Layanan'];
             }
         @endphp
 
-        <aside class="sidebar fixed inset-y-0 left-0 z-20 flex w-[264px] flex-col overflow-hidden border-r border-line bg-surface px-4 pb-5 pt-6 max-[820px]:hidden">
+        {{-- Mobile: sidebar digeser keluar layar; backdrop menutup sisa layar saat drawer terbuka. --}}
+        <div id="backdrop-sidebar" class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <aside id="sidebar-nav" class="sidebar fixed inset-y-0 left-0 z-20 flex w-[264px] flex-col overflow-hidden border-r border-line bg-surface px-4 pb-5 pt-6 max-[820px]:overflow-y-auto">
             <div class="brand flex items-center gap-2.5 px-2">
                 <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-primary text-white">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
@@ -48,7 +53,7 @@
                     <span class="block text-xs text-faint">Sistem Informasi</span>
                 </span>
                 <button id="toggle-sidebar" type="button" title="Ciutkan / lebarkan sidebar"
-                        class="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
+                        class="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink max-[820px]:hidden">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
                 </button>
             </div>
@@ -89,6 +94,9 @@
                             @case('chat')
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.4-4.2A8 8 0 1 1 21 12z"/></svg>
                             @break
+                            @case('laporan')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+                            @break
                         @endswitch
                         <span class="hide-collapsed">{{ $item['label'] }}</span>
                     </a>
@@ -101,6 +109,10 @@
         @auth
         <header class="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-line bg-surface pl-4 pr-10 max-[820px]:pr-6">
             <div class="flex min-w-0 items-center gap-3.5">
+                <button id="buka-sidebar" type="button" aria-controls="sidebar-nav" aria-expanded="false" aria-label="Buka menu"
+                        class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink hover:bg-slate-50 max-[820px]:flex">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
                 <p class="truncate text-[13px] text-faint">@yield('crumb', 'Sistem Klinik Kesehatan')</p>
             </div>
 

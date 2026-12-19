@@ -19,11 +19,11 @@
             <h2 class="text-sm font-semibold text-ink">Janji temu aktif</h2>
             @if (! $pasien)
                 <p class="mt-1 text-sm text-muted">
-                    Belum ada data diri yang disetujui. Lengkapi data diri dulu supaya janji temu bisa dibuat.
+                    Belum ada data diri. Lengkapi profil dulu supaya janji temu bisa dibuat.
                 </p>
             @elseif (! $pasien->sudahTerverifikasi())
                 <p class="mt-1 text-sm text-muted">
-                    Kartu QR <strong>{{ $pasien->no_rm }}</strong> belum diverifikasi petugas. Tunjukkan
+                    Data diri <strong>{{ $pasien->nama_lengkap }}</strong> belum diverifikasi petugas. Tunjukkan
                     kartu QR di meja pendaftaran saat datang pertama kali — setelah itu chatbot bisa
                     membuatkan janji.
                 </p>

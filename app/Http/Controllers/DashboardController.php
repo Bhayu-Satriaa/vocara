@@ -25,7 +25,33 @@ class DashboardController extends Controller
             'analitik' => $user->punyaRole('admin') ? $this->analitikAdmin(request()->query('bulan', '')) : null,
             // Multi-profile: dashboard menampilkan data diri yang sedang dipakai akun ini.
             'pasien' => $user->punyaRole('pasien') ? $user->profilAktif() : null,
+            'ringkasan' => $user->punyaRole('pasien') ? $this->ringkasanPasien($user) : null,
         ]);
+    }
+
+    /** Ringkasan dashboard pasien: hanya data diri milik akun ini. */
+    private function ringkasanPasien(User $user): array
+    {
+        $kunjungan = Visit::query()->whereIn('patient_id', $user->patients()->pluck('id'));
+
+        return [
+            'janji' => (clone $kunjungan)
+                ->whereIn('status', ['booking', 'menunggu'])
+                ->whereDate('tgl_kunjungan', '>=', today())
+                ->with(['doctor.user', 'poli', 'patient'])
+                ->orderBy('tgl_kunjungan')
+                ->orderBy('jam')
+                ->limit(3)
+                ->get(),
+            'jumlahDataDiri' => $user->patients()->count(),
+            'terverifikasi' => $user->patients()->where('verification_status', 'terverifikasi')->count(),
+            'kunjungan' => (clone $kunjungan)->count(),
+            'kunjunganBulanIni' => (clone $kunjungan)
+                ->whereBetween('tgl_kunjungan', [today()->startOfMonth(), today()->endOfMonth()])
+                ->count(),
+            'terakhir' => (clone $kunjungan)->with('poli')->where('status', '!=', 'batal')
+                ->latest('tgl_kunjungan')->first(),
+        ];
     }
 
     /** Angka diambil langsung dari database, bukan dikira-kira. */

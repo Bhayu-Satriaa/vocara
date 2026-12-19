@@ -89,6 +89,9 @@ class PemindaianQrController extends Controller
             'verified_at' => now(),
         ]);
 
+        // Kunjungan pertama = nomor rekam medis terbit (verifikasi + penerbitan sekaligus).
+        $pasien->pastikanNomorRekamMedis();
+
         $this->catatScan($request, $pasien, 'verifikasi');
 
         ActivityLog::catat(
