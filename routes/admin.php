@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AkunStafController;
 use App\Http\Controllers\Admin\JadwalDokterController;
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\PengetahuanChatbotController;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->
     // Data master pasien: daftar + pencarian + detail data diri.
     Route::get('/pasien', [PasienController::class, 'index'])->name('pasien.index');
     Route::get('/pasien/{pasien}/detail', [PasienController::class, 'show'])->name('pasien.show');
+
+    // Laporan rekap kunjungan + log aktivitas (ekspor CSV).
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
 
     // Akun staf (pasien tidak dibuat dari sini).
     Route::get('/akun-staf', [AkunStafController::class, 'index'])->name('akun-staf.index');
