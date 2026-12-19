@@ -42,89 +42,57 @@
                 @endif
             </div>
 
-            {{-- Kartu data diri: nomor RM tampil "belum terbit" sampai kunjungan pertama. --}}
-            <div class="space-y-4">
+            {{-- Daftar data diri: satu baris per data diri; detail lengkap ada di halaman Ubah. --}}
+            <ul class="divide-y divide-line-soft rounded-[14px] border border-line bg-surface shadow-[0_1px_2px_rgba(16,24,40,.05)]">
                 @foreach ($profil as $item)
-                    <div class="rounded-[14px] border bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)] {{ $item->is_utama ? 'border-primary ring-1 ring-primary/20' : 'border-line' }}">
-                        <div class="mb-4 flex items-start justify-between gap-4">
-                            <div>
-                                <p class="text-[17px] font-semibold tracking-tight text-ink">{{ $item->nama_lengkap }}</p>
-                                <p class="mt-0.5 text-xs text-muted">
-                                    {{ $item->hubungan_keluarga }} &middot; <span class="font-mono font-medium text-ink">{{ $item->no_rm ?? 'RM belum terbit' }}</span>
-                                </p>
-                            </div>
-                            @if ($item->is_utama)
-                                <span class="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-[11.5px] font-semibold text-primary">
-                                    dipakai
-                                </span>
-                            @endif
+                    <li class="flex items-center gap-3 px-4 py-3.5">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary">
+                            {{ mb_strtoupper(mb_substr($item->nama_lengkap, 0, 1)) }}
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-[14px] font-semibold text-ink">
+                                {{ $item->nama_lengkap }}
+                                @if ($item->is_utama)
+                                    <span class="ml-1.5 rounded-full bg-primary-soft px-2 py-0.5 text-[10.5px] font-semibold text-primary align-middle">dipakai</span>
+                                @endif
+                            </p>
+                            <p class="mt-0.5 truncate text-[12px] text-muted">
+                                {{ $item->hubungan_keluarga }} &middot;
+                                <span class="font-mono">{{ $item->no_rm ?? 'RM belum terbit' }}</span>
+                                &middot;
+                                @if ($item->sudahTerverifikasi())
+                                    <span class="font-medium text-green-ink">terverifikasi</span>
+                                @else
+                                    <span class="font-medium text-amber-ink">belum verifikasi</span>
+                                @endif
+                            </p>
                         </div>
 
-                        <dl class="grid grid-cols-1 gap-3.5 text-sm sm:grid-cols-2">
-                            <div>
-                                <dt class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Nomor WA</dt>
-                                <dd class="mt-0.5 font-mono text-ink">{{ $item->no_wa }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Tanggal lahir</dt>
-                                <dd class="mt-0.5 text-ink">{{ $item->tgl_lahir?->format('d-m-Y') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Jenis kelamin</dt>
-                                <dd class="mt-0.5 text-ink">{{ $item->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Golongan darah</dt>
-                                <dd class="mt-0.5 text-ink">{{ $item->golongan_darah }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Status identitas</dt>
-                                <dd class="mt-1">
-                                    @if ($item->sudahTerverifikasi())
-                                        <span class="rounded-full bg-green-soft px-2.5 py-1 text-[11.5px] font-semibold text-green-ink">
-                                            Data Diri Terverifikasi
-                                        </span>
-                                    @else
-                                        <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[11.5px] font-semibold text-accent">
-                                            Terdaftar
-                                        </span>
-                                    @endif
-                                </dd>
-                            </div>
-                            <div class="sm:col-span-2">
-                                <dt class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Alamat</dt>
-                                <dd class="mt-0.5 text-ink">{{ $item->alamat ?: '-' }}</dd>
-                            </div>
-                        </dl>
-
-                        <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-line-soft pt-4">
+                        <div class="flex shrink-0 items-center gap-2">
                             @if ($item->is_utama)
                                 <a href="{{ route('pasien.qr') }}"
-                                   class="inline-flex h-[38px] items-center gap-2 rounded-[9px] bg-primary px-3.5 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
-                                    Lihat kartu QR
+                                   class="hidden h-8 items-center rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] font-semibold text-ink no-underline hover:bg-slate-50 max-[640px]:hidden sm:inline-flex">
+                                    Kartu QR
                                 </a>
                             @else
                                 <form method="POST" action="{{ route('pasien.profil.pakai', $item) }}">
                                     @csrf
                                     <button type="submit"
-                                            class="h-[38px] cursor-pointer rounded-[9px] bg-slate-800 px-3.5 text-[13.5px] font-semibold text-white hover:bg-slate-700">
-                                        Pakai data diri ini
+                                            class="h-8 cursor-pointer rounded-[8px] bg-slate-800 px-2.5 text-[12.5px] font-semibold text-white hover:bg-slate-700">
+                                        Pakai
                                     </button>
                                 </form>
                             @endif
 
                             <a href="{{ route('pasien.profil.ubah', $item) }}"
-                               class="inline-flex h-[38px] items-center rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-ink hover:bg-slate-50 no-underline">
+                               class="inline-flex h-8 items-center rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] font-semibold text-ink no-underline hover:bg-slate-50">
                                 Ubah
                             </a>
-
-                            @unless ($item->sudahTerverifikasi())
-                                <span class="text-xs text-faint ml-1">Verifikasi Data Diri dilakukan petugas saat kunjungan pertama.</span>
-                            @endunless
                         </div>
-                    </div>
+                    </li>
                 @endforeach
-            </div>
+            </ul>
 
             <p class="mt-5 rounded-[10px] border border-dashed border-line bg-slate-50 px-3.5 py-3 text-[12.5px] text-faint">
                 Setiap data diri punya rekam medis dan kartu QR sendiri. Nomor rekam medis terbit saat

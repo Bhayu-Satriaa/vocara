@@ -83,6 +83,19 @@ class JanjiTemuPasienTest extends TestCase
             ->assertSee(route('pasien.chat'), false);
     }
 
+    /** Nama field form simpan harus sama dengan kunci validasi di JanjiTemuController::simpan(). */
+    public function test_form_jam_kosong_mengirim_patient_id_sesuai_validasi(): void
+    {
+        [$user] = $this->pasien();
+        $dokter = $this->dokter();
+
+        $this->actingAs($user)
+            ->get(route('pasien.janji.index', ['dokter_id' => $dokter->id, 'tanggal' => $this->seninDepan()]))
+            ->assertOk()
+            ->assertSee('name="patient_id"', false)
+            ->assertSee('name="jam"', false);
+    }
+
     public function test_data_diri_belum_terverifikasi_melihat_instruksi_dan_tidak_bisa_booking(): void
     {
         [$user, $pasien] = $this->pasien(['verification_status' => 'belum']);
