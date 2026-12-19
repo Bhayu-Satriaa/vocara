@@ -3,6 +3,7 @@
 use App\Http\Controllers\Petugas\AntreanController;
 use App\Http\Controllers\Petugas\PasienController;
 use App\Http\Controllers\Petugas\PemindaianQrController;
+use App\Http\Controllers\Petugas\VerifikasiController;
 use Illuminate\Support\Facades\Route;
 
 // Wilayah petugas pendaftaran / kasir (admin boleh ikut memantau).
@@ -12,6 +13,9 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('dashboard')->name('pe
     Route::post('/pasien', [PasienController::class, 'store'])->name('pasien.store');
     Route::get('/pasien/{pasien}', [PasienController::class, 'show'])->name('pasien.show');
     Route::get('/pasien/{pasien}/kartu', [PasienController::class, 'kartu'])->name('pasien.kartu');
+
+    // Antrean data diri belum terverifikasi: buatan pasien sendiri, belum masuk data master.
+    Route::get('/antrean-verifikasi', [VerifikasiController::class, 'index'])->name('verifikasi.index');
 
     // Scan kartu QR pasien: cari data, catat scan, verifikasi KTP, dan check-in antrean.
     Route::get('/scan', [PemindaianQrController::class, 'form'])->name('scan');
