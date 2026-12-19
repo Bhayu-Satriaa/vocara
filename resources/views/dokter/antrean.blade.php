@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('judul', 'Antrean Pasien Dokter')
+@section('judul', 'Daftar Pasien')
 @section('crumb', 'Antrean pasien')
 
 @section('isi')
@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">
-                    Daftar Pasien &amp; Antrean Dokter
+                    Daftar Pasien
                 </h1>
                 <p class="text-sm text-muted">
                     @if ($doctor)
@@ -22,6 +22,17 @@
                         Daftar kunjungan pasien yang ditugaskan kepada Anda.
                     @endif
                 </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+                <a href="{{ route('dokter.riwayat') }}"
+                   class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-3.5 text-xs font-semibold text-muted hover:text-ink shadow-xs no-underline">
+                    Riwayat rekam medis
+                </a>
+                <a href="{{ route('dokter.scan') }}"
+                   class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-3.5 text-xs font-semibold text-white transition-all hover:bg-primary-hover shadow-xs no-underline">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
+                    Scan QR pasien
+                </a>
             </div>
         </div>
 
@@ -36,25 +47,45 @@
             {{-- Kartu Statistik Ringkas --}}
             <div class="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
                 <div class="rounded-2xl border border-line bg-surface p-4 shadow-xs">
-                    <span class="text-xs font-medium text-muted">Total Kunjungan</span>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-muted">Total Kunjungan</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                        </span>
+                    </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight text-ink">{{ $stats['total'] }}</p>
                     <span class="text-[11px] text-faint">Pada tanggal terpilih</span>
                 </div>
 
                 <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 shadow-xs">
-                    <span class="text-xs font-medium text-amber-900">Menunggu</span>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-amber-900">Menunggu</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        </span>
+                    </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">{{ $stats['menunggu'] }}</p>
                     <span class="text-[11px] text-amber-700">Siap diperiksa</span>
                 </div>
 
                 <div class="rounded-2xl border border-blue-200/80 bg-blue-50/50 p-4 shadow-xs">
-                    <span class="text-xs font-medium text-blue-900">Diperiksa</span>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-blue-900">Diperiksa</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        </span>
+                    </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight text-blue-950">{{ $stats['diperiksa'] }}</p>
                     <span class="text-[11px] text-blue-700">Sedang ditangani</span>
                 </div>
 
                 <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-xs">
-                    <span class="text-xs font-medium text-emerald-900">Selesai Periksa</span>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-emerald-900">Selesai Periksa</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                    </div>
                     <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">{{ $stats['selesai'] }}</p>
                     <span class="text-[11px] text-emerald-700">Farmasi / pembayaran / selesai</span>
                 </div>
@@ -99,7 +130,7 @@
                 @endif
             </form>
 
-            {{-- Tabel Antrean Dokter --}}
+            {{-- Tabel Daftar Pasien --}}
             <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">

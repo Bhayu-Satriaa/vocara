@@ -191,6 +191,42 @@ class PemeriksaanController extends Controller
             ->with('sukses', 'Draf pemeriksaan berhasil disimpan.');
     }
 
+    /** Riwayat rekam medis semua pasien yang pernah ditangani dokter ini. */
+    public function riwayat(Request $request): View
+    {
+        $dokter = $this->dokter();
+        $q = trim((string) $request->input('q', ''));
+
+        $daftar = Visit::with(['patient', 'medicalRecord.diagnoses.disease', 'prescription'])
+            ->where('doctor_id', $dokter->id)
+            ->whereHas('medicalRecord')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->whereHas('patient', function ($pasien) use ($q) {
+                    $pasien->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('no_rm', 'like', "%{$q}%");
+                });
+            })
+            ->orderByDesc('tgl_kunjungan')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('dokter.riwayat', [
+            'daftar' => $daftar,
+            'searchQuery' => $q,
+        ]);
+    }
+
+    /** Profil dokter milik akun yang login. */
+    private function dokter(): Doctor
+    {
+        $dokter = auth()->user()->doctor;
+
+        abort_if(! $dokter, 403, 'Akun ini belum tertaut ke data dokter. Hubungi admin klinik.');
+
+        return $dokter;
+    }
+
     private function otorisasiKunjungan(User $user, Visit $visit): Doctor
     {
         $doctor = $user->doctor;

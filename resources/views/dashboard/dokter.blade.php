@@ -20,11 +20,22 @@
             </p>
         </div>
 
-        <a href="{{ route('dokter.antrean.index') }}"
-           class="inline-flex h-[38px] shrink-0 items-center gap-2 rounded-[9px] bg-primary px-3.5 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Buka Antrean Pasien
-        </a>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('dokter.riwayat') }}"
+               class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-muted no-underline hover:text-ink">
+                Riwayat rekam medis
+            </a>
+            <a href="{{ route('dokter.scan') }}"
+               class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-muted no-underline hover:text-ink">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
+                Scan QR pasien
+            </a>
+            <a href="{{ route('dokter.antrean.index') }}"
+               class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] bg-primary px-3.5 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Buka Antrean Pasien
+            </a>
+        </div>
     </div>
 
     @if (! $dokterData)
@@ -38,25 +49,45 @@
         {{-- Ringkasan Statistik Hari Ini --}}
         <div class="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
             <div class="rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                <span class="text-xs font-medium text-muted">Total Pasien Hari Ini</span>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-muted">Total Pasien Hari Ini</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                    </span>
+                </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-ink">{{ $dokterData['stats']['total'] }}</p>
                 <span class="text-[11px] text-faint">Sudah check-in</span>
             </div>
 
             <div class="rounded-[14px] border border-amber-200/80 bg-amber-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                <span class="text-xs font-medium text-amber-900">Menunggu</span>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-amber-900">Menunggu</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">{{ $dokterData['stats']['menunggu'] }}</p>
                 <span class="text-[11px] text-amber-700">Siap dipanggil/diperiksa</span>
             </div>
 
             <div class="rounded-[14px] border border-blue-200/80 bg-blue-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                <span class="text-xs font-medium text-blue-900">Sedang Diperiksa</span>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-blue-900">Sedang Diperiksa</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </span>
+                </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-blue-950">{{ $dokterData['stats']['diperiksa'] }}</p>
                 <span class="text-[11px] text-blue-700">Dalam ruang konsultasi</span>
             </div>
 
             <div class="rounded-[14px] border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                <span class="text-xs font-medium text-emerald-900">Selesai Diperiksa</span>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-emerald-900">Selesai Diperiksa</span>
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">{{ $dokterData['stats']['selesai'] }}</p>
                 <span class="text-[11px] text-emerald-700">Lanjut farmasi / pembayaran</span>
             </div>

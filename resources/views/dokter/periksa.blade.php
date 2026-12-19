@@ -46,7 +46,7 @@
             <div>
                 <a href="{{ route('dokter.antrean.index', ['tanggal' => $visit->tgl_kunjungan?->toDateString()]) }}"
                    class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
-                    &larr; Kembali ke antrean dokter
+                    &larr; Kembali
                 </a>
                 <div class="mt-2 flex flex-wrap items-center gap-3">
                     <span class="inline-flex h-10 items-center justify-center rounded-xl bg-primary-soft px-3 font-mono text-sm font-bold text-primary">
