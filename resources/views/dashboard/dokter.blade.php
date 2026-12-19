@@ -20,22 +20,11 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-            <a href="{{ route('dokter.riwayat') }}"
-               class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-muted no-underline hover:text-ink">
-                Riwayat rekam medis
-            </a>
-            <a href="{{ route('dokter.scan') }}"
-               class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-muted no-underline hover:text-ink">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
-                Scan QR pasien
-            </a>
-            <a href="{{ route('dokter.antrean.index') }}"
-               class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] bg-primary px-3.5 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                Buka Antrean Pasien
-            </a>
-        </div>
+        <a href="{{ route('dokter.antrean.index') }}"
+           class="inline-flex h-[38px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[9px] bg-primary px-3.5 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Buka Antrean Pasien
+        </a>
     </div>
 
     @if (! $dokterData)

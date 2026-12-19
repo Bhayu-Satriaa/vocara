@@ -11,13 +11,16 @@ class DataPasienAdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function pasien(string $nama, string $noWa = '081234567890'): Patient
+    private function pasien(string $nama, string $noWa = '081234567890', string $verifikasi = 'terverifikasi'): Patient
     {
+        // no_rm diisi eksplisit: nomor rekam medis baru terbit saat kunjungan pertama.
         return Patient::create([
+            'no_rm' => 'RM-'.str_pad((string) (Patient::query()->count() + 1), 6, '0', STR_PAD_LEFT),
             'nama_lengkap' => $nama,
             'no_wa' => $noWa,
             'tgl_lahir' => '1995-05-20',
             'jenis_kelamin' => 'L',
+            'verification_status' => $verifikasi,
         ]);
     }
 
@@ -95,30 +98,24 @@ class DataPasienAdminTest extends TestCase
             ->assertDontSee('Lihat Detail Data Diri');
     }
 
-    public function test_filter_status_menyaring_berdasar_verifikasi(): void
+    public function test_data_pasien_hanya_menampilkan_pasien_terverifikasi(): void
     {
         $admin = User::factory()->role('admin')->create();
-        $terverifikasi = $this->pasien('Budi Santoso', '081111111111');
-        $terverifikasi->update(['verification_status' => 'terverifikasi']);
-        $this->pasien('Sari Aminah', '082222222222');
+        $this->pasien('Budi Santoso', '081111111111');
+        $this->pasien('Sari Aminah', '082222222222', 'belum');
 
         $this->actingAs($admin)
-            ->get(route('admin.pasien.index', ['status' => 'terverifikasi']))
+            ->get(route('admin.pasien.index'))
             ->assertOk()
             ->assertSee('Budi Santoso')
             ->assertDontSee('Sari Aminah');
 
+        // Parameter lama ?status=belum tidak lagi membuka data diri belum terverifikasi.
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['status' => 'belum']))
             ->assertOk()
-            ->assertSee('Sari Aminah')
-            ->assertDontSee('Budi Santoso');
-
-        $this->actingAs($admin)
-            ->get(route('admin.pasien.index', ['status' => 'ngawur']))
-            ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertSee('Sari Aminah');
+            ->assertDontSee('Sari Aminah');
     }
 
     public function test_selain_admin_tidak_boleh_membuka_data_pasien(): void

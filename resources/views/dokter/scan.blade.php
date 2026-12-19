@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('judul', 'Scan QR Rekam Medis')
-@section('crumb', 'Dokter / Scan QR')
+@section('crumb', 'Scan QR')
 
 @section('isi')
     <div class="mx-auto max-w-xl">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('judul', 'Riwayat Rekam Medis')
-@section('crumb', 'Dokter / Riwayat rekam medis')
+@section('crumb', 'Riwayat rekam medis')
 
 @section('isi')
     <div class="space-y-6">

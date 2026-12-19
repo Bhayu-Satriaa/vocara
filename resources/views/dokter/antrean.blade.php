@@ -24,10 +24,6 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
-                <a href="{{ route('dokter.riwayat') }}"
-                   class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface px-3.5 text-xs font-semibold text-muted hover:text-ink shadow-xs no-underline">
-                    Riwayat rekam medis
-                </a>
                 <a href="{{ route('dokter.scan') }}"
                    class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-3.5 text-xs font-semibold text-white transition-all hover:bg-primary-hover shadow-xs no-underline">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>

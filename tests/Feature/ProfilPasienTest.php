@@ -59,31 +59,22 @@ class ProfilPasienTest extends TestCase
         $this->actingAs($petugas)->get(route('pasien.profil'))->assertForbidden();
     }
 
-    public function test_pasien_melengkapi_profil_dapat_nomor_rekam_medis_dan_token_qr(): void
+    public function test_pasien_melengkapi_profil_langsung_dapat_token_qr_tanpa_persetujuan_admin(): void
     {
         $user = $this->pasien();
-        $admin = User::factory()->role('admin')->create();
 
         $this->actingAs($user)
             ->put(route('pasien.profil.simpan'), $this->dataProfil())
             ->assertRedirect(route('pasien.profil'))
             ->assertSessionHas('sukses');
 
-        $this->assertNull($user->patients()->first(), 'belum masuk ke patients sebelum approve admin');
-
-        $pengajuan = $user->profileRequests()->where('status', 'menunggu')->first();
-        $this->assertNotNull($pengajuan);
-
-        // Disetujui admin
-        $this->actingAs($admin)->post(route('admin.persetujuan-profil.approve', $pengajuan));
-
         $pasien = $user->patients()->first();
 
-        $this->assertNotNull($pasien);
-        $this->assertSame('RM-000001', $pasien->no_rm);
+        $this->assertNotNull($pasien, 'data diri langsung masuk tanpa menunggu admin');
+        $this->assertNull($pasien->no_rm, 'nomor rekam medis terbit saat kunjungan pertama');
         $this->assertSame(36, strlen($pasien->qr_token), 'token QR berupa UUID 36 karakter');
         $this->assertSame('belum', $pasien->verification_status);
-        $this->assertDatabaseHas('activity_logs', ['aksi' => 'setujui_profil']);
+        $this->assertDatabaseHas('activity_logs', ['aksi' => 'tambah_data_diri']);
     }
 
     public function test_nomor_wa_wajib_diisi(): void

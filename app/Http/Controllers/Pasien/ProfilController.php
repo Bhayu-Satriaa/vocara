@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SimpanProfilPasienRequest;
 use App\Models\ActivityLog;
 use App\Models\Patient;
-use App\Models\PatientProfileRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +14,7 @@ class ProfilController extends Controller
 {
     /**
      * Halaman Profil: kartu semua data diri milik akun ini + penanda mana yang sedang
-     * dipakai. Jika belum ada profil yang disetujui, tampilkan info pengajuan atau form "Lengkapi Profil".
+     * dipakai. Jika belum ada data diri, tampilkan form "Lengkapi Profil".
      */
     public function edit(Request $request): View
     {
@@ -23,8 +22,7 @@ class ProfilController extends Controller
 
         return view('pasien.profil', [
             'profil' => $user->patients()->terurut()->get(),
-            'pengajuanMenunggu' => $user->profileRequests()->where('status', 'menunggu')->latest()->get(),
-            'pengajuanRiwayat' => $user->profileRequests()->whereIn('status', ['disetujui', 'ditolak'])->latest()->limit(5)->get(),
+            'maksDataDiri' => Patient::MAKS_DATA_DIRI,
         ]);
     }
 
@@ -34,10 +32,10 @@ class ProfilController extends Controller
         return view('pasien.profil-form', [
             'pasien' => null,
             'judul' => 'Tambah data diri',
-            'catatan' => 'Isi sesuai KTP orang yang mau didaftarkan. Pengajuan akan dikirimkan ke admin untuk persetujuan. Nomor rekam medis dan kartu QR akan dibuat otomatis setelah disetujui.',
+            'catatan' => 'Isi sesuai KTP orang yang mau didaftarkan. Data diri langsung aktif dan dapat nomor rekam medis saat verifikasi petugas di kunjungan pertama.',
             'aksi' => route('pasien.profil.tambah.simpan'),
             'metode' => 'POST',
-            'tombol' => 'Kirim pengajuan ke admin',
+            'tombol' => 'Simpan data diri',
             'pilihUtama' => $request->user()->patients()->exists(),
             'namaDefault' => '',
             'hubungan' => null,
@@ -64,14 +62,14 @@ class ProfilController extends Controller
 
     /**
      * Simpan data diri pertama (langkah "Lengkapi Profil" setelah login Google), atau
-     * perbaiki data diri yang sedang dipakai.
-     * Untuk pendaftaran pertama, data dikirim sebagai pengajuan ke admin terlebih dahulu.
+     * perbaiki data diri yang sedang dipakai. Data diri langsung aktif tanpa approval
+     * admin; nomor rekam medis baru terbit saat kunjungan pertama.
      */
     public function update(SimpanProfilPasienRequest $request): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validated();
-        unset($data['is_utama']);  // data diri pertama otomatis jadi yang dipakai saat disetujui
+        unset($data['is_utama']);  // data diri pertama otomatis jadi yang dipakai
 
         $pasien = $user->profilAktif();
 
@@ -84,39 +82,43 @@ class ProfilController extends Controller
                 ->with('sukses', "Data diri {$pasien->nama_lengkap} diperbarui.");
         }
 
-        // Pengajuan profil pertama dikirim ke admin
-        $pengajuan = PatientProfileRequest::create($data + [
-            'user_id' => $user->id,
-            'is_utama' => true,
-            'status' => 'menunggu',
-        ]);
+        if ($user->patients()->count() >= Patient::MAKS_DATA_DIRI) {
+            return back()->withInput()->with('peringatan', 'Jumlah data diri di akun ini sudah mencapai batas '.Patient::MAKS_DATA_DIRI.'.');
+        }
 
-        ActivityLog::catat('ajukan_profil', 'Pasien mengajukan profil pertama', $pengajuan);
+        $pasien = Patient::create($data + ['user_id' => $user->id]);
+
+        ActivityLog::catat('tambah_data_diri', "Pasien mengisi data diri pertama {$pasien->nama_lengkap}", $pasien);
 
         return redirect()
             ->route('pasien.profil')
-            ->with('sukses', 'Pengajuan profil berhasil dikirim ke admin. Mohon menunggu persetujuan admin untuk penerbitan Nomor Rekam Medis dan Kartu QR.');
+            ->with('sukses', "Data diri {$pasien->nama_lengkap} tersimpan. Nomor rekam medis akan terbit saat verifikasi di kunjungan pertama.");
     }
 
-    /** Multi-profile: tambah data diri kedua dan seterusnya untuk akun yang sama (mengirim permohonan ke admin). */
+    /** Multi-profile: tambah data diri kedua dan seterusnya untuk akun yang sama. */
     public function simpanBaru(SimpanProfilPasienRequest $request): RedirectResponse
     {
         $user = $request->user();
+
+        if ($user->patients()->count() >= Patient::MAKS_DATA_DIRI) {
+            return back()->withInput()->with('peringatan', 'Maksimal '.Patient::MAKS_DATA_DIRI.' data diri per akun.');
+        }
+
         $data = $request->validated();
         $dipakaiSekarang = (bool) ($data['is_utama'] ?? false);
         unset($data['is_utama']);
 
-        $pengajuan = PatientProfileRequest::create($data + [
-            'user_id' => $user->id,
-            'is_utama' => $dipakaiSekarang,
-            'status' => 'menunggu',
-        ]);
+        $pasien = Patient::create($data + ['user_id' => $user->id]);
 
-        ActivityLog::catat('ajukan_profil', "Pasien mengajukan data diri {$pengajuan->nama_lengkap} ({$pengajuan->hubungan_keluarga})", $pengajuan);
+        if ($dipakaiSekarang) {
+            $pasien->jadikanUtama();
+        }
+
+        ActivityLog::catat('tambah_data_diri', "Pasien menambah data diri {$pasien->nama_lengkap} ({$pasien->hubungan_keluarga})", $pasien);
 
         return redirect()
             ->route('pasien.profil')
-            ->with('sukses', "Pengajuan data diri {$pengajuan->nama_lengkap} berhasil dikirim ke admin dan sedang menunggu persetujuan.");
+            ->with('sukses', "Data diri {$pasien->nama_lengkap} ditambahkan. Nomor rekam medis terbit saat verifikasi di kunjungan pertama.");
     }
 
     /** Perbaiki satu data diri tertentu milik akun ini. */

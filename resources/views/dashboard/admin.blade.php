@@ -156,43 +156,4 @@
             });
         </script>
     @endpush
-
-    <div class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h2 class="text-[17px] font-semibold tracking-tight text-ink">Yang bisa dikerjakan sekarang</h2>
-                <p class="mt-0.5 text-[13px] text-muted">Modul admin yang sedang disiapkan</p>
-            </div>
-            <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[11.5px] font-semibold text-primary">2 modul</span>
-        </div>
-
-        <ul class="mt-5 divide-y divide-line-soft">
-            <li class="flex gap-3.5 py-3.5 first:pt-0">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-soft text-indigo-ink">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                </span>
-                <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-sm font-medium text-ink">Data master</p>
-                        <span class="rounded-full bg-amber-soft px-2.5 py-1 text-[10.5px] font-semibold text-amber-ink">Menyusul</span>
-                    </div>
-                    <p class="mt-0.5 text-[12.5px] text-muted">Poli, dokter, jadwal praktik, tarif, ICD-10, dan obat.</p>
-                </div>
-            </li>
-            <li class="flex gap-3.5 py-3.5">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-green-soft text-green-ink">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
-                </span>
-                <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-sm font-medium text-ink">Laporan &amp; log aktivitas</p>
-                        <span class="rounded-full bg-amber-soft px-2.5 py-1 text-[10.5px] font-semibold text-amber-ink">Menyusul</span>
-                    </div>
-                    <p class="mt-0.5 text-[12.5px] text-muted">Ekspor PDF/Excel dan penelusuran aktivitas pengguna.</p>
-                </div>
-            </li>
-        </ul>
-
-        <p class="mt-4 text-[12px] text-faint">Daftar fitur lengkap per role: docs/FEATURES.md</p>
-    </div>
 @endsection

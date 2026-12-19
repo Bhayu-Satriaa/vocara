@@ -171,6 +171,10 @@ class AntreanController extends Controller
         }
 
         DB::transaction(function () use ($request, $visit) {
+            // Jaring pengaman: booking hanya untuk data diri terverifikasi, tapi kalau ada
+            // baris lama yang belum punya nomor rekam medis, terbitkan di sini.
+            $visit->patient->pastikanNomorRekamMedis();
+
             // Hitung nomor antrean di poli & dokter bersangkutan untuk tanggal kunjungan
             $noAntrean = ((int) Visit::where('poli_id', $visit->poli_id)
                 ->where('doctor_id', $visit->doctor_id)

@@ -100,6 +100,24 @@ class PemindaianQrTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['aksi' => 'verifikasi_ktp', 'subjek_id' => $pasien->id]);
     }
 
+    public function test_verifikasi_menerbitkan_nomor_rekam_medis_pada_kunjungan_pertama(): void
+    {
+        $pasien = $this->pasien(['no_rm' => null]);
+        $petugas = User::factory()->role('petugas')->create();
+
+        $this->assertNull($pasien->no_rm, 'data diri baru belum punya nomor rekam medis');
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.scan.verifikasi', $pasien))
+            ->assertRedirect(route('petugas.scan.hasil', $pasien))
+            ->assertSessionHas('sukses');
+
+        $pasien->refresh();
+
+        $this->assertSame('RM-000001', $pasien->no_rm, 'nomor rekam medis terbit saat verifikasi');
+        $this->assertTrue($pasien->sudahTerverifikasi());
+    }
+
     public function test_verifikasi_kedua_kali_tidak_menimpa_pelaku_pertama(): void
     {
         $pasien = $this->pasien(['verification_status' => 'terverifikasi']);
