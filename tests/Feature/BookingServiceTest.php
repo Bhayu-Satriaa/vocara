@@ -61,12 +61,14 @@ class BookingServiceTest extends TestCase
     {
         $user = User::factory()->pasien()->create(['email' => $email]);
 
+        // Booking online hanya untuk data diri terverifikasi (docs/PLAN-BOOKING-MANDIRI.md).
         return Patient::query()->create([
             'user_id' => $user->id,
             'nama_lengkap' => 'Budi Santoso',
             'no_wa' => '081234567890',
             'tgl_lahir' => '1995-05-20',
             'jenis_kelamin' => 'L',
+            'verification_status' => 'terverifikasi',
         ]);
     }
 
@@ -183,5 +185,16 @@ class BookingServiceTest extends TestCase
         $this->booking->batal($dibatalkan);
 
         $this->assertSame([$aktif->id], $this->booking->janjiMilik($pasien)->pluck('id')->all());
+    }
+
+    public function test_data_diri_belum_terverifikasi_tidak_boleh_membuat_janji(): void
+    {
+        $dokter = $this->dokter();
+        $pasien = $this->pasien();
+        $pasien->update(['verification_status' => 'belum']);
+
+        $this->expectException(ValidationException::class);
+
+        $this->booking->buat($pasien->refresh(), $dokter, $this->seninDepan(), '08:00');
     }
 }

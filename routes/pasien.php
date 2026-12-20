@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Pasien\ChatController;
+use App\Http\Controllers\Pasien\JanjiTemuController;
 use App\Http\Controllers\Pasien\KartuQrController;
 use App\Http\Controllers\Pasien\ProfilController;
 use Illuminate\Support\Facades\Route;
@@ -45,5 +46,18 @@ Route::middleware(['auth', 'role:pasien'])->group(function () {
         ->middleware('profil')
         ->name('pasien.chat.baru');
 
-    // Booking janji temu dan riwayat kunjungan pasien ditambahkan di sini.
+    // Janji temu mandiri. Booking hanya untuk data diri terverifikasi (gerbang di
+    // BookingService), dan slot selalu dihitung backend.
+    Route::get('/janji-temu', [JanjiTemuController::class, 'index'])
+        ->middleware('profil')
+        ->name('pasien.janji.index');
+    Route::post('/janji-temu', [JanjiTemuController::class, 'simpan'])
+        ->middleware('profil')
+        ->name('pasien.janji.simpan');
+    Route::get('/janji-saya', [JanjiTemuController::class, 'saya'])
+        ->middleware('profil')
+        ->name('pasien.janji.saya');
+    Route::post('/janji-saya/{visit}/batal', [JanjiTemuController::class, 'batal'])
+        ->middleware('profil')
+        ->name('pasien.janji.batal');
 });

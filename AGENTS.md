@@ -33,10 +33,18 @@ bawaan skeleton — referensi tooling, **bukan** aturan proyek).
 - **QR pasien dibuat otomatis saat pasien terdaftar.** Isi QR hanya **token acak
   (UUID)** — bukan data identitas, bukan data medis.
 - **Multi-profile pasien** (disetujui 27 Okt 2026): satu akun boleh memegang beberapa
-  data diri (diri sendiri, anak, pasangan). `patients.is_utama` menandai data diri yang
-  dipakai untuk kartu QR & booking, `patients.hubungan_keluarga` menjelaskan pemiliknya.
-  `patients.user_id` **tidak** UNIQUE lagi; pembeda antar data diri hanya
-  **`patients.no_rm`** (unik, dibuat otomatis).
+  data diri (diri sendiri, anak, pasangan), **maksimal 10 per akun**. `patients.is_utama`
+  menandai data diri yang dipakai untuk kartu QR, `patients.hubungan_keluarga` menjelaskan
+  pemiliknya. `patients.user_id` **tidak** UNIQUE lagi; pembeda antar data diri adalah
+  **`patients.id`** (16 Des 2026, `no_rm` tidak lagi dipakai sebagai pembeda).
+- **Data diri dibuat pasien sendiri, tanpa persetujuan admin** (16 Des 2026). Alur
+  `patient_profile_requests` dan menu persetujuan profil admin sudah dihapus.
+- **Nomor rekam medis terbit saat kunjungan pertama**, bukan saat data diri dibuat:
+  `patients.no_rm` nullable sampai petugas mencocokkan KTP (verifikasi) atau mendaftarkan
+  walk-in. Petugas yang menerbitkannya, lewat `Patient::pastikanNomorRekamMedis()`.
+- **Booking online hanya untuk data diri `verification_status = 'terverifikasi'`**
+  (gerbang ada di `BookingService::buat()`, berlaku untuk web, chatbot, dan suara).
+  Pasien baru wajib datang ke klinik dulu.
 - **NIK tidak disimpan** di sistem (dihapus 27 Okt 2026). Jangan menambahkan kolom,
   field form, atau validasi NIK baru.
 - **Surat sakit dikesampingkan** dari scope; jangan ditambahkan kecuali diminta ulang.

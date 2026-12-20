@@ -9,15 +9,15 @@ use Illuminate\View\View;
 
 class PasienController extends Controller
 {
-    /** Data master pasien: daftar + cari berdasar nama, No RM, atau nomor WA. */
+    /** Data master pasien terverifikasi: daftar + cari berdasar nama, No RM, atau nomor WA.
+     *  Data diri yang belum diverifikasi petugas ada di antrean verifikasi, bukan di sini. */
     public function index(Request $request): View
     {
         $cari = trim((string) $request->query('cari', ''));
-        $status = $request->query('status', 'semua');
-        $status = in_array($status, ['semua', 'belum', 'terverifikasi'], true) ? $status : 'semua';
 
         $pasien = Patient::query()
             ->with('verifier')
+            ->where('verification_status', 'terverifikasi')
             ->when($cari !== '', function ($query) use ($cari) {
                 $query->where(function ($q) use ($cari) {
                     $q->where('nama_lengkap', 'like', "%{$cari}%")
@@ -25,7 +25,6 @@ class PasienController extends Controller
                         ->orWhere('no_wa', 'like', "%{$cari}%");
                 });
             })
-            ->when($status !== 'semua', fn ($query) => $query->where('verification_status', $status))
             ->orderBy('nama_lengkap')
             ->paginate(15)
             ->withQueryString();
@@ -33,7 +32,6 @@ class PasienController extends Controller
         return view('admin.pasien', [
             'pasien' => $pasien,
             'cari' => $cari,
-            'status' => $status,
         ]);
     }
 

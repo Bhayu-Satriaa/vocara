@@ -542,13 +542,13 @@ class AsistenChat
     private function buatJanji(?Patient $pasien, array $argumen, string $tanggal): array
     {
         if (! $pasien) {
-            return ['ok' => false, 'pesan' => 'Pasien belum punya data diri. Minta pasien melengkapi profil dan menunggu persetujuan admin.'];
+            return ['ok' => false, 'pesan' => 'Pasien belum punya data diri. Minta pasien melengkapi profil dulu.'];
         }
 
         if (! $pasien->sudahTerverifikasi()) {
             return [
                 'ok' => false,
-                'pesan' => 'Kartu QR pasien belum diverifikasi petugas. Minta pasien menunjukkan kartu QR di meja pendaftaran dulu; janji belum dibuat.',
+                'pesan' => 'Data diri pasien belum diverifikasi petugas. Minta pasien menunjukkan kartu QR di meja pendaftaran dulu; janji belum dibuat.',
                 'status_verifikasi' => $pasien->verification_status,
             ];
         }
@@ -605,7 +605,7 @@ class AsistenChat
         return [
             'ok' => true,
             'visit_id' => $visit->id,
-            'nomor_rekam_medis' => $pasien->no_rm,
+            'nomor_rekam_medis' => $pasien->no_rm ?? 'belum terbit',
             'dokter' => $dokter->user?->name,
             'tanggal' => $tanggal,
             'hari' => $this->booking->namaHari($tanggal),
@@ -704,7 +704,7 @@ class AsistenChat
         $hariIni = Carbon::today();
 
         $profil = $pasien
-            ? "Data diri yang sedang dipakai: {$pasien->nama_lengkap} ({$pasien->no_rm}), status verifikasi: {$pasien->verification_status}."
+            ? "Data diri yang sedang dipakai: {$pasien->nama_lengkap} (RM: ".($pasien->no_rm ?? 'belum terbit')."), status verifikasi: {$pasien->verification_status}."
             : 'Pasien belum punya data diri (belum disetujui admin).';
 
         $faq = $this->basisPengetahuan();

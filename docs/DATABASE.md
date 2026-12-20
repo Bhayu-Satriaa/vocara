@@ -31,8 +31,9 @@ Tabel bawaan Laravel (`sessions`, `password_reset_tokens`, `jobs`, `cache`,
   admin menandai `payments.status` menjadi `lunas`.
 - `patients.user_id` menunjuk ke akun `users` dan **boleh kosong** untuk pasien walk-in
   yang didaftarkan petugas. Satu akun pasien boleh memegang **lebih dari satu data
-  diri** (multi-profile: diri sendiri, anak, pasangan); tiap data diri punya `no_rm`
-  dan `qr_token` sendiri, jadi rekam medisnya tetap terpisah.
+  diri** (multi-profile: diri sendiri, anak, pasangan, maksimal 10 per akun); tiap data
+  diri punya `qr_token` sendiri dan `no_rm` yang **baru terbit saat kunjungan pertama**
+  (nullable sebelum itu), jadi rekam medisnya tetap terpisah.
 - Rekam medis tersimpan per kunjungan (`medical_records`); diagnosis disimpan terpisah
   di `medical_record_diagnoses` dan merujuk ke `diseases`.
 - Layanan yang dikerjakan pada satu kunjungan ada di `visit_services`; resep pada satu
@@ -55,8 +56,10 @@ Arah relasi di atas mengikuti penamaan tabel; nama kolom foreign key yang tepat
   dipakai akun untuk kartu QR dan booking — **hanya satu** per akun, dijaga di
   aplikasi (`Patient::jadikanUtama()`), bukan oleh UNIQUE database. `patients.user_id`
   **tidak** UNIQUE lagi (indeks biasa `idx_patients_user`). **NIK tidak disimpan**
-  (kolom `patients.nik` dihapus); pembeda antar data diri hanya `patients.no_rm`
-  (unik, NOT NULL, dibuat otomatis oleh model). `patients.hubungan_keluarga`
+  (kolom `patients.nik` dihapus). Pembeda antar data diri adalah `patients.id`;
+  `patients.no_rm` unik tapi **nullable** dan baru terbit saat kunjungan pertama.
+  Tabel `patient_profile_requests` dihapus 16 Des 2026 — data diri dibuat pasien
+  sendiri tanpa approval admin (migrasi `2026_12_16_1000027_pendaftaran_diri_pasien`). `patients.hubungan_keluarga`
   menjelaskan pemilik data diri (`diri sendiri`, `pasangan`, `anak`, `orang tua`,
   `saudara`, `lainnya`).
 - **Slot jam kunjungan** disimpan di `visits.jam`. Satu dokter tidak boleh punya dua
@@ -73,9 +76,10 @@ Arah relasi di atas mengikuti penamaan tabel; nama kolom foreign key yang tepat
   gateway, verifikasi otomatis, atau pembayaran online. Kwitansi dicetak dari
   `payments.nomor_kwitansi`.
 - **Resep** disimpan sebagai teks bebas dari dokter (nama obat, dosis, aturan pakai).
-  `medicines` dan `prescription_items.medicine_id` tidak dipakai fitur saat ini — skema
-  masih mewajibkan `medicine_id` NOT NULL + foreign key, jadi migrasi perlu dibuat kalau
-  nanti diaktifkan.
+  `medicines` dan `prescription_items.medicine_id` tidak dipakai fitur saat ini; migrasi
+  `2026_12_04_1000027_ubah_prescription_items_untuk_teks_bebas` membuat `medicine_id`
+  nullable + `nama_obat` nullable di `prescription_items` (FK tetap ada, `nullOnDelete`).
+  Kalau `medicines` diaktifkan lagi, kolom itu tinggal dipakai kembali.
 - **Tanpa BPJS/asuransi**: aplikasi tidak mencatat data BPJS atau asuransi lain.
 - Catatan pemeriksaan hasil dikte ditandai **`medical_records.diinput_via_suara`**.
 - Verifikasi identitas pasien dicatat lewat status QR (`belum` → `terverifikasi`)

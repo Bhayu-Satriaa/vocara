@@ -2,9 +2,9 @@
 
 use App\Http\Controllers\Admin\AkunStafController;
 use App\Http\Controllers\Admin\JadwalDokterController;
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\PengetahuanChatbotController;
-use App\Http\Controllers\Admin\PersetujuanProfilController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,10 +26,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->
     Route::get('/pasien', [PasienController::class, 'index'])->name('pasien.index');
     Route::get('/pasien/{pasien}/detail', [PasienController::class, 'show'])->name('pasien.show');
 
-    // Permohonan persetujuan profil pasien baru (request dari pasien sebelum terbit No RM & QR)
-    Route::get('/persetujuan-profil', [PersetujuanProfilController::class, 'index'])->name('persetujuan-profil.index');
-    Route::post('/persetujuan-profil/{pengajuan}/approve', [PersetujuanProfilController::class, 'approve'])->name('persetujuan-profil.approve');
-    Route::post('/persetujuan-profil/{pengajuan}/reject', [PersetujuanProfilController::class, 'reject'])->name('persetujuan-profil.reject');
+    // Laporan rekap kunjungan + log aktivitas (ekspor CSV).
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
 
     // Akun staf (pasien tidak dibuat dari sini).
     Route::get('/akun-staf', [AkunStafController::class, 'index'])->name('akun-staf.index');

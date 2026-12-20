@@ -16,7 +16,7 @@ class DashboardController extends Controller
     /** Halaman utama setelah login; isinya menyesuaikan role. */
     public function index(): View
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         return view("dashboard.{$user->role}", [
@@ -25,7 +25,34 @@ class DashboardController extends Controller
             'analitik' => $user->punyaRole('admin') ? $this->analitikAdmin(request()->query('bulan', '')) : null,
             // Multi-profile: dashboard menampilkan data diri yang sedang dipakai akun ini.
             'pasien' => $user->punyaRole('pasien') ? $user->profilAktif() : null,
+            'dokterData' => $user->punyaRole('dokter') ? $this->ringkasanDokter($user) : null,
+            'ringkasan' => $user->punyaRole('pasien') ? $this->ringkasanPasien($user) : null,
         ]);
+    }
+
+    /** Ringkasan dashboard pasien: hanya data diri milik akun ini. */
+    private function ringkasanPasien(User $user): array
+    {
+        $kunjungan = Visit::query()->whereIn('patient_id', $user->patients()->pluck('id'));
+
+        return [
+            'janji' => (clone $kunjungan)
+                ->whereIn('status', ['booking', 'menunggu'])
+                ->whereDate('tgl_kunjungan', '>=', today())
+                ->with(['doctor.user', 'poli', 'patient'])
+                ->orderBy('tgl_kunjungan')
+                ->orderBy('jam')
+                ->limit(3)
+                ->get(),
+            'jumlahDataDiri' => $user->patients()->count(),
+            'terverifikasi' => $user->patients()->where('verification_status', 'terverifikasi')->count(),
+            'kunjungan' => (clone $kunjungan)->count(),
+            'kunjunganBulanIni' => (clone $kunjungan)
+                ->whereBetween('tgl_kunjungan', [today()->startOfMonth(), today()->endOfMonth()])
+                ->count(),
+            'terakhir' => (clone $kunjungan)->with('poli')->where('status', '!=', 'batal')
+                ->latest('tgl_kunjungan')->first(),
+        ];
     }
 
     /** Angka diambil langsung dari database, bukan dikira-kira. */
@@ -105,6 +132,42 @@ class DashboardController extends Controller
                 'poliTersibuk' => $perPoli->first()?->poli?->nama,
                 'kunjunganPoliTersibuk' => (int) ($perPoli->first()?->total ?? 0),
             ],
+        ];
+    }
+
+    /** Ringkasan antrean hari ini khusus untuk dokter yang sedang login. */
+    private function ringkasanDokter(User $user): ?array
+    {
+        $doctor = $user->doctor()->with('poli')->first();
+        if (! $doctor) {
+            return null;
+        }
+
+        $baseQuery = Visit::query()
+            ->where('doctor_id', $doctor->id)
+            ->whereDate('tgl_kunjungan', today())
+            ->whereNotIn('status', ['booking', 'batal']);
+
+        $berikutnya = Visit::query()
+            ->with(['patient', 'poli'])
+            ->where('doctor_id', $doctor->id)
+            ->whereDate('tgl_kunjungan', today())
+            ->whereIn('status', ['diperiksa', 'menunggu'])
+            ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 ELSE 2 END")
+            ->orderBy('no_antrian')
+            ->orderBy('jam')
+            ->limit(5)
+            ->get();
+
+        return [
+            'doctor' => $doctor,
+            'stats' => [
+                'total' => (clone $baseQuery)->count(),
+                'menunggu' => (clone $baseQuery)->where('status', 'menunggu')->count(),
+                'diperiksa' => (clone $baseQuery)->where('status', 'diperiksa')->count(),
+                'selesai' => (clone $baseQuery)->whereIn('status', ['farmasi', 'pembayaran', 'selesai'])->count(),
+            ],
+            'berikutnya' => $berikutnya,
         ];
     }
 }

@@ -28,7 +28,7 @@
                 </div>
                 <div class="flex justify-between gap-4">
                     <dt class="text-muted">Nomor rekam medis</dt>
-                    <dd class="font-mono font-semibold text-ink">{{ $pasien->no_rm }}</dd>
+                    <dd class="font-mono font-semibold text-ink">{{ $pasien->no_rm ?? 'Belum terbit' }}</dd>
                 </div>
                 <div class="flex justify-between gap-4 items-center">
                     <dt class="text-muted">Status</dt>

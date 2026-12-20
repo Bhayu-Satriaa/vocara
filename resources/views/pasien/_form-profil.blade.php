@@ -7,7 +7,7 @@
 
 @if ($pasien)
     <p class="mb-4 rounded-[10px] border border-line bg-surface px-4 py-3 text-sm text-muted shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-        Nomor rekam medis: <strong class="font-mono text-ink">{{ $pasien->no_rm }}</strong> &middot; kartu QR tetap memakai token yang lama.
+        Nomor rekam medis: <strong class="font-mono text-ink">{{ $pasien->no_rm ?? 'belum terbit' }}</strong> &middot; kartu QR tetap memakai token yang lama.
     </p>
 @endif
 
