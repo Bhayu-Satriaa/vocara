@@ -64,6 +64,7 @@ class StokController extends Controller
             'obat' => $obat,
             'ringkasan' => $ringkasan,
             'daftarKategori' => $daftarKategori,
+            'semuaObat' => Medicine::query()->where('is_active', true)->orderBy('nama')->get(['id', 'nama', 'satuan', 'stok']),
             'q' => $q,
             'kategori' => $kategori,
             'status' => $status,

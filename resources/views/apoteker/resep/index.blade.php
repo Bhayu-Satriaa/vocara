@@ -7,18 +7,18 @@
     <div class="space-y-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">Resep Masuk</h1>
-                <p class="text-sm text-muted">Resep dari dokter 7 hari terakhir. Siapkan obat, serahkan, lalu cetak etiket.</p>
+                <h1 class="page-title">Resep Masuk</h1>
+                <p class="page-sub">Resep dari dokter 7 hari terakhir. Siapkan obat, serahkan, lalu cetak etiket.</p>
             </div>
             <a href="{{ route('apoteker.scan') }}"
-               class="inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary-hover shadow-xs no-underline">
+               class="btn-primary shrink-0">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
                 Scan QR serah obat
             </a>
         </div>
 
         <div class="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-            <div class="rounded-2xl border border-line bg-surface p-4 shadow-xs">
+            <div class="card p-4">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-muted">Total Resep</span>
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
@@ -64,7 +64,7 @@
         </div>
 
         <form method="GET" action="{{ route('apoteker.resep.index') }}"
-              class="flex flex-wrap items-center gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-xs">
+              class="flex flex-wrap items-center gap-2.5 card p-3.5 shadow-xs">
             <div class="relative min-w-[220px] flex-1">
                 <input type="text" name="q" value="{{ $searchQuery }}" placeholder="Cari nama pasien atau no. RM..."
                        class="h-9 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-faint focus:border-primary focus:outline-none">
@@ -93,7 +93,7 @@
             @endif
         </form>
 
-        <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+        <div class="overflow-hidden card shadow-xs">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
                     <thead class="border-b border-line bg-canvas text-muted">
@@ -110,10 +110,10 @@
                         @forelse ($resep as $item)
                             @php
                                 $badge = [
-                                    'menunggu' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                    'disiapkan' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                    'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                ][$item->status] ?? 'bg-slate-100 text-slate-700 border-slate-200';
+                                    'menunggu' => 'bg-amber-soft text-amber-ink border-amber-soft',
+                                    'disiapkan' => 'bg-primary-soft text-primary border-primary-soft',
+                                    'selesai' => 'bg-green-soft text-green-ink border-green-soft',
+                                ][$item->status] ?? 'bg-slate-100 text-ink border-line';
                             @endphp
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-4 py-3.5">

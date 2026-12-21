@@ -4,18 +4,18 @@
 @section('crumb', 'Dashboard apoteker')
 
 @section('isi')
-    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <h1 class="text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">
+            <h1 class="page-title">
                 Dashboard apoteker
             </h1>
-            <p class="text-sm text-muted">
+            <p class="page-sub">
                 Selamat datang, {{ $user->name }}.
             </p>
         </div>
 
         <a href="{{ route('apoteker.resep.index') }}"
-           class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary-hover shadow-xs no-underline">
+           class="btn-primary shrink-0">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
             Buka Resep Masuk
         </a>
@@ -23,7 +23,7 @@
 
     {{-- Ringkasan Statistik --}}
     <div class="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <a href="{{ route('apoteker.resep.index', ['status' => 'semua']) }}" class="block rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline">
+        <a href="{{ route('apoteker.resep.index', ['status' => 'semua']) }}" class="block card p-4 no-underline hover:border-primary/40">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-muted">Total Resep</span>
                 <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
