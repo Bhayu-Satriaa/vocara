@@ -14,7 +14,7 @@
     <div class="grid items-start gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
         {{-- Kartu QR --}}
         <section class="card-lg p-5 lg:p-6">
-            <div class="flex flex-col items-stretch text-left sm:items-center sm:text-center">
+            <div class="flex flex-col items-center text-center">
                 <p class="text-[12px] font-medium text-muted">Nama</p>
                 <p class="mt-0.5 text-[20px] leading-[1.3] font-bold tracking-[-0.4px] text-ink">
                     {{ $pasien->nama_lengkap }}
@@ -24,11 +24,11 @@
                 </p>
                 <p class="mt-0.5 text-[13px] text-muted">Nomor rekam medis · <span class="font-mono font-semibold text-ink">{{ $pasien->no_rm ?? 'Belum terbit' }}</span></p>
 
-                <span class="{{ $terverifikasi ? 'pill-green' : 'pill-amber' }} mt-3 self-start sm:self-center">
+                <span class="{{ $terverifikasi ? 'pill-green' : 'pill-amber' }} mt-3 self-center">
                     {{ $terverifikasi ? 'Data Diri Terverifikasi' : 'Menunggu verifikasi KTP' }}
                 </span>
 
-                <div class="mt-5 flex w-fit self-start justify-center rounded-[12px] border border-line bg-white p-3 sm:self-center">
+                <div class="mt-5 flex w-fit self-center justify-center rounded-[12px] border border-line bg-white p-3">
                     {{-- Isi QR = token acak UUID. Data identitas dan data medis tidak boleh masuk QR. --}}
                     {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
                         ->size(200)
@@ -37,7 +37,7 @@
                 </div>
 
                 <p class="mt-4 text-[12px] font-medium text-muted">Token QR</p>
-                <p class="mt-1 w-full max-w-full break-all rounded-[8px] border border-line-soft bg-slate-50 px-3 py-1.5 text-left font-mono text-[12px] text-ink sm:w-auto sm:border-0 sm:bg-transparent sm:p-0 sm:text-center">{{ $pasien->qr_token }}</p>
+                <p class="mt-1 w-full max-w-full break-all rounded-[8px] border border-line-soft bg-slate-50 px-3 py-1.5 text-center font-mono text-[12px] text-ink sm:w-auto sm:border-0 sm:bg-transparent sm:p-0">{{ $pasien->qr_token }}</p>
 
                 <button type="button" onclick="window.print()" class="btn-secondary mt-5 w-full justify-center sm:hidden">Cetak kartu QR</button>
                 <button type="button" onclick="window.print()" class="btn-primary mt-5 hidden justify-center sm:inline-flex">Cetak kartu QR</button>
