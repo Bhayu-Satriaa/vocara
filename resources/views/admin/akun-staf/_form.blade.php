@@ -34,7 +34,7 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label for="password" class="label">Password {{ $isEdit ? '(opsional)' : '' }}</label>
+            <label for="password" class="label">Password @if (! $isEdit)<span class="required-star text-danger" hidden>*</span>@endif {{ $isEdit ? '(opsional)' : '' }}</label>
             <input id="password" name="password" type="password" @required(! $isEdit) class="input" autocomplete="new-password">
             @error('password') <p class="field-error">{{ $message }}</p> @enderror
         </div>
@@ -44,7 +44,7 @@
         </div>
     </div>
 
-    <p class="text-[12px] text-faint">Minimal 8 karakter. Kosongkan kalau tidak ingin mengganti password.</p>
+    <p class="text-[12px] text-faint">Minimal 8 karakter.{{ $isEdit ? ' Kosongkan kalau tidak ingin mengganti password.' : '' }}</p>
 
     <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink">
         <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active ?? true)) class="h-4 w-4 rounded border-line accent-primary">

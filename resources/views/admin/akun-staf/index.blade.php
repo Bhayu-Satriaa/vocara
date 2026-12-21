@@ -174,7 +174,7 @@
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="akun-password" class="label">Password <span class="text-faint" id="opsional-pass">(wajib)</span></label>
+                        <label for="akun-password" class="label">Password <span class="required-star text-danger" id="bintang-pass-akun" hidden>*</span> <span class="text-faint" id="opsional-pass">(wajib)</span></label>
                         <input id="akun-password" name="password" type="password" autocomplete="new-password" class="input">
                     </div>
                     <div>
@@ -182,7 +182,7 @@
                         <input id="akun-password2" name="password_confirmation" type="password" autocomplete="new-password" class="input">
                     </div>
                 </div>
-                <p class="text-[12px] text-faint">Minimal 8 karakter. Kosongkan kalau tidak ingin mengganti password.</p>
+                <p class="text-[12px] text-faint" id="hint-pass-akun">Minimal 8 karakter.</p>
 
                 <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
                     <button type="button" data-tutup-modal="modal-akun" class="btn-secondary btn-lg sm:w-auto">Batal</button>
@@ -237,6 +237,13 @@
                         document.getElementById('ikon-akun').textContent = ubah ? '✎' : '+';
                         document.getElementById('tombol-akun').textContent = ubah ? 'Simpan perubahan' : 'Buat akun';
                         document.getElementById('opsional-pass').textContent = ubah ? '(opsional)' : '(wajib)';
+                        document.getElementById('hint-pass-akun').textContent = ubah
+                            ? 'Minimal 8 karakter. Kosongkan kalau tidak ingin mengganti password.'
+                            : 'Minimal 8 karakter.';
+                        document.getElementById('akun-password').required = !ubah;
+                        document.getElementById('akun-password2').required = !ubah;
+                        const bintangPass = document.getElementById('bintang-pass-akun');
+                        if (bintangPass) bintangPass.hidden = true;
                         document.getElementById('akun-name').value = btn.dataset.name || '';
                         document.getElementById('akun-email').value = btn.dataset.email || '';
                         document.getElementById('akun-role').value = btn.dataset.role || 'petugas';
