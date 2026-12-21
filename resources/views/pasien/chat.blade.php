@@ -104,6 +104,15 @@
             (() => {
                 const daftar = document.getElementById('daftar-pesan');
                 if (daftar) daftar.scrollTop = daftar.scrollHeight;
+
+                // Enter mengirim pesan; Shift+Enter menambah baris baru.
+                const pesan = document.getElementById('pesan');
+                pesan?.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+                        event.preventDefault();
+                        pesan.form?.requestSubmit();
+                    }
+                });
             })();
         </script>
     @endpush
