@@ -17,12 +17,12 @@
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div class="space-y-4">
             {{-- Banner chatbot --}}
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-primary-soft bg-primary-soft px-5 py-4">
+            <div class="flex flex-col items-stretch gap-3 rounded-[14px] border border-primary-soft bg-primary-soft px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div class="min-w-0">
                     <p class="text-[15px] font-semibold text-ink">Buat janji temu dengan chatbot</p>
                     <p class="mt-0.5 text-[13px] leading-[1.5] text-muted">Ceritakan keluhanmu, chatbot memilihkan poli dan jam, lalu membuat janji di sistem yang sama.</p>
                 </div>
-                <a href="{{ route('pasien.chat') }}" class="btn-primary shrink-0">Buka chatbot</a>
+                <a href="{{ route('pasien.chat') }}" class="btn-primary w-full shrink-0 justify-center sm:w-auto">Buka chatbot</a>
             </div>
 
             {{-- Form booking manual --}}
@@ -70,7 +70,7 @@
                         </label>
 
                         <div class="flex items-end sm:col-span-2">
-                            <button type="submit" class="btn-primary">Lihat jam kosong</button>
+                            <button type="submit" class="btn-secondary w-full justify-center sm:w-auto">Lihat jam kosong</button>
                         </div>
                     </form>
 
@@ -93,11 +93,11 @@
                                     <input type="hidden" name="tanggal" value="{{ $tanggal }}">
 
                                     <p class="label">Jam kosong</p>
-                                    <div class="mb-4 flex flex-wrap gap-2">
+                                    <div class="mb-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
                                         @foreach ($slot as $jam)
-                                            <label class="cursor-pointer">
+                                            <label class="block cursor-pointer">
                                                 <input type="radio" name="jam" value="{{ $jam }}" class="peer sr-only" @checked(old('jam') === $jam)>
-                                                <span class="inline-flex h-[36px] items-center rounded-[9px] border border-line bg-surface px-3 text-[13px] font-semibold text-ink transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white">
+                                                <span class="flex h-[38px] w-full items-center justify-center rounded-[9px] border border-line bg-surface px-3 text-[13px] font-semibold text-ink transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white sm:w-auto">
                                                     {{ $jam }}
                                                 </span>
                                             </label>
@@ -109,8 +109,8 @@
                                         <textarea name="keluhan_awal" rows="2" maxlength="255" class="input" placeholder="Mis. demam 3 hari, batuk berdahak">{{ old('keluhan_awal') }}</textarea>
                                     </label>
 
-                                    <div class="flex justify-end">
-                                        <button type="submit" class="btn-primary">Simpan janji</button>
+                                    <div class="flex sm:justify-end">
+                                        <button type="submit" class="btn-primary w-full justify-center sm:w-auto">Simpan janji</button>
                                     </div>
                                 </form>
                             @endif

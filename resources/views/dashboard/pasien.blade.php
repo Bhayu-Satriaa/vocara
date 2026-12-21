@@ -59,9 +59,9 @@
         <div class="grid gap-3 sm:grid-cols-3">
             <div class="card p-4">
                 <p class="text-[12px] font-medium text-muted">Status data diri</p>
-                <p class="mt-1.5 text-[18px] leading-[1.25] font-bold tracking-[-0.3px] {{ $terverifikasi ? 'text-green-ink' : 'text-amber-ink' }}">
-                    {{ $terverifikasi ? 'Terverifikasi' : 'Belum terverifikasi' }}
-                </p>
+                <div class="mt-1.5">
+                    <span class="{{ $terverifikasi ? 'pill-green' : 'pill-amber' }}">{{ $terverifikasi ? 'Terverifikasi' : 'Belum terverifikasi' }}</span>
+                </div>
                 <p class="mt-1 text-[12px] leading-[1.4] text-muted">
                     {{ $terverifikasi ? 'Identitas sudah dicocokkan petugas.' : 'Cocokkan KTP di loket saat kunjungan pertama.' }}
                 </p>
@@ -92,8 +92,8 @@
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ($layanan as $item)
                     <a href="{{ $item['href'] }}"
-                       class="card flex flex-col gap-2 p-4 no-underline hover:border-primary/40">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                       class="card flex flex-col gap-2 p-4 no-underline hover:border-primary/40 {{ $loop->last ? 'col-span-2 sm:col-span-1' : '' }}">
+                        <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary sm:flex">
                             @switch($item['ikon'])
                                 @case('daftar')
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
@@ -125,7 +125,7 @@
                 <span class="block text-[16px] leading-[1.35] font-semibold text-ink">Ada keluhan? Tanya Asisten AI dulu</span>
                 <span class="mt-1 block text-[13px] leading-[1.5] text-muted">Ceritakan keluhanmu, chatbot pilihkan poli dan jam yang kosong.</span>
             </span>
-            <span class="btn-primary shrink-0">Tanya chatbot</span>
+            <span class="btn-primary w-full shrink-0 justify-center sm:w-auto">Tanya chatbot</span>
         </a>
     @else
         <div class="card p-8">

@@ -28,7 +28,7 @@
                     {{ $terverifikasi ? 'Data Diri Terverifikasi' : 'Menunggu verifikasi KTP' }}
                 </span>
 
-                <div class="mt-5 flex w-fit justify-center rounded-[12px] border border-line bg-white p-3">
+                <div class="mt-5 flex w-fit self-start justify-center rounded-[12px] border border-line bg-white p-3 sm:self-center">
                     {{-- Isi QR = token acak UUID. Data identitas dan data medis tidak boleh masuk QR. --}}
                     {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
                         ->size(220)
@@ -37,9 +37,9 @@
                 </div>
 
                 <p class="mt-4 text-[12px] font-medium text-muted">Token QR</p>
-                <p class="mt-1 max-w-full break-all font-mono text-[12px] text-ink">{{ $pasien->qr_token }}</p>
+                <p class="mt-1 max-w-full break-all rounded-[8px] border border-line-soft bg-slate-50 px-3 py-1.5 text-left font-mono text-[12px] text-ink sm:border-0 sm:bg-transparent sm:p-0 sm:text-center">{{ $pasien->qr_token }}</p>
 
-                <button type="button" onclick="window.print()" class="btn-primary mt-5">Cetak kartu QR</button>
+                <button type="button" onclick="window.print()" class="btn-primary mt-5 w-full justify-center sm:w-auto">Cetak kartu QR</button>
             </div>
         </section>
 
@@ -48,7 +48,7 @@
             <section class="card p-5">
                 <h2 class="text-[14px] leading-[1.4] font-semibold text-ink">Kartu ini memakai data diri {{ $pasien->nama_lengkap }}</h2>
                 <p class="mt-1 text-[12.5px] leading-[1.45] text-muted">Ganti data diri kalau yang mau dipakai orang lain.</p>
-                <a href="{{ route('pasien.profil') }}" class="btn-secondary btn-sm mt-3">Ganti data diri</a>
+                <a href="{{ route('pasien.profil') }}" class="btn-secondary btn-sm mt-3 w-full justify-center sm:w-auto">Ganti data diri</a>
             </section>
 
             <section class="card p-5">

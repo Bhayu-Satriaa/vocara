@@ -20,10 +20,12 @@
             <dt class="text-muted">Email</dt>
             <dd class="max-w-[168px] truncate text-right font-medium text-ink">{{ $user->email }}</dd>
         </div>
-        <div class="flex items-start justify-between gap-3">
-            <dt class="text-muted">Peran</dt>
-            <dd class="text-right font-medium text-ink">{{ $peranPanjang }}</dd>
-        </div>
+        @if (($user->role ?? null) !== 'pasien')
+            <div class="flex items-start justify-between gap-3">
+                <dt class="text-muted">Peran</dt>
+                <dd class="text-right font-medium text-ink">{{ $peranPanjang }}</dd>
+            </div>
+        @endif
         <div class="flex items-start justify-between gap-3">
             <dt class="text-muted">Status akun</dt>
             <dd class="text-right font-medium text-ink">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</dd>

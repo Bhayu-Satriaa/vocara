@@ -33,10 +33,10 @@
             </p>
         </div>
 
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="mb-3 flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <h2 class="section-title">Data diri di akun ini</h2>
             @if ($profil->count() < $maksDataDiri)
-                <button type="button" data-buka-modal="modal-tambah-data-diri" class="btn-primary btn-sm">
+                <button type="button" data-buka-modal="modal-tambah-data-diri" class="btn-primary btn-sm w-full justify-center sm:w-auto">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     Tambah data diri
                 </button>
@@ -68,16 +68,16 @@
                             </div>
                         </div>
 
-                        <div class="flex shrink-0 items-center gap-2">
+                        <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
                             @if ($item->is_utama)
-                                <a href="{{ route('pasien.qr') }}" class="btn-secondary btn-sm">Kartu QR</a>
+                                <a href="{{ route('pasien.qr') }}" class="btn-secondary btn-sm flex-1 justify-center sm:flex-none">Kartu QR</a>
                             @else
-                                <form method="POST" action="{{ route('pasien.profil.pakai', $item) }}">
+                                <form method="POST" action="{{ route('pasien.profil.pakai', $item) }}" class="flex-1 sm:flex-none">
                                     @csrf
-                                    <button type="submit" class="btn-primary btn-sm">Pakai</button>
+                                    <button type="submit" class="btn-primary btn-sm w-full justify-center">Pakai</button>
                                 </form>
                             @endif
-                            <a href="{{ route('pasien.profil.ubah', $item) }}" class="btn-secondary btn-sm">Ubah</a>
+                            <a href="{{ route('pasien.profil.ubah', $item) }}" class="btn-secondary btn-sm flex-1 justify-center sm:flex-none">Ubah</a>
                         </div>
                     </div>
                 @endforeach

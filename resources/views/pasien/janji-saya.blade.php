@@ -23,35 +23,31 @@
             <div class="space-y-3">
                 @foreach ($janji as $item)
                     <div class="rounded-[12px] border border-line bg-surface p-4">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <p class="text-[14px] font-semibold text-ink">
-                                        {{ $item->patient->nama_lengkap }} · {{ $item->doctor?->user?->name }}
-                                    </p>
-                                    <span class="{{ $item->status === 'booking' ? 'pill-primary' : 'pill-green' }}">
-                                        {{ $item->status === 'booking' ? 'Booking' : 'Check-in' }}
-                                    </span>
-                                </div>
-                                <p class="mt-1 text-[12.5px] text-muted">
-                                    {{ $item->poli?->nama }} · {{ $item->tgl_kunjungan?->locale('id')->translatedFormat('l, j F Y') }} · jam {{ substr((string) $item->jam, 0, 5) }}
-                                </p>
-                                @if ($item->keluhan_awal)
-                                    <p class="mt-0.5 text-[12.5px] text-muted">Keluhan: {{ $item->keluhan_awal }}</p>
-                                @endif
-                            </div>
-
-                            @if ($item->status === 'booking')
-                                @php $ajuan = $pembatalan[$item->id] ?? null; @endphp
-                                @if (! $ajuan)
-                                    <button type="button" data-batal-janji="{{ route('pasien.janji.batal', $item) }}"
-                                            data-nama="{{ $item->patient->nama_lengkap }}"
-                                            class="btn-secondary btn-sm shrink-0 text-danger">
-                                        Ajukan pembatalan
-                                    </button>
-                                @endif
-                            @endif
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <p class="min-w-0 flex-1 text-[14px] font-semibold text-ink">
+                                {{ $item->patient->nama_lengkap }} · {{ $item->doctor?->user?->name }}
+                            </p>
+                            <span class="{{ $item->status === 'booking' ? 'pill-primary' : 'pill-green' }} shrink-0">
+                                {{ $item->status === 'booking' ? 'Booking' : 'Check-in' }}
+                            </span>
                         </div>
+                        <p class="mt-1 text-[12.5px] text-muted">
+                            {{ $item->poli?->nama }} · {{ $item->tgl_kunjungan?->locale('id')->translatedFormat('l, j F Y') }} · jam {{ substr((string) $item->jam, 0, 5) }}
+                        </p>
+                        @if ($item->keluhan_awal)
+                            <p class="mt-0.5 text-[12.5px] text-muted">Keluhan: {{ $item->keluhan_awal }}</p>
+                        @endif
+
+                        @if ($item->status === 'booking')
+                            @php $ajuan = $pembatalan[$item->id] ?? null; @endphp
+                            @if (! $ajuan)
+                                <button type="button" data-batal-janji="{{ route('pasien.janji.batal', $item) }}"
+                                        data-nama="{{ $item->patient->nama_lengkap }}"
+                                        class="btn-secondary btn-sm mt-3 w-full justify-center text-danger sm:mt-2 sm:w-auto">
+                                    Ajukan pembatalan
+                                </button>
+                            @endif
+                        @endif
 
                         @if ($item->status === 'booking' && ($pembatalan[$item->id] ?? null))
                             <div class="mt-3 rounded-[10px] border border-amber-soft bg-amber-soft px-3.5 py-3 text-[13px] text-amber-ink">

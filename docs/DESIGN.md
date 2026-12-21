@@ -463,3 +463,11 @@ Catatan perilaku:
 - Janji temu: dua kolom — kiri banner chatbot "Buat janji temu dengan chatbot" + kartu "Pilih dokter dan jam sendiri" (Data diri, Dokter, Tanggal, Lihat jam kosong, jam kosong, Keluhan awal placeholder "Mis. demam 3 hari, batuk berdahak", Simpan janji); kanan "Syarat janji temu online" + "Data diri terverifikasi".
 - Janji Saya: kartu "Janji temu saya" + tombol "Buat janji"; item janji berisi nama · dokter + pill Booking/Check-in, poli · tanggal · jam, keluhan, tombol "Ajukan pembatalan" (modal konfirmasi tetap); box kuning "Menunggu persetujuan petugas" bila sudah diajukan.
 - Tanya chatbot: dua kolom — kiri kartu chat (header "Tanya chatbot" + pill "Asisten AI" + "Mulai ulang", gelembung pesan, input placeholder "Tulis pertanyaanmu...", tombol Kirim, catatan riwayat chatbot); kanan kartu "Janji temu aktif" (dokter · poli, tanggal · jam, pill Booking/Check-in) + kotak kuning disclaimer.
+### Mobile pasien & panel profil (Des 2026)
+
+- Dashboard: kartu ringkasan status data diri memakai pill hijau/kuning; Layanan di mobile 2 kolom (5 kartu, kartu "Tanya Asisten AI" membentang penuh), ikon hanya tampil di desktop; tombol "Tanya chatbot" full-width di mobile.
+- Profil: tombol "+ Tambah data diri" full-width di mobile; tombol aksi kartu (Kartu QR/Pakai + Ubah) sejajar 50:50 penuh di mobile.
+- Kartu QR mobile: kotak QR rata kiri (tengah di desktop), token dalam kotak abu-abu, tombol Cetak/Ganti data diri full-width.
+- Janji temu mobile: banner chatbot vertikal + tombol "Buka chatbot" full-width; "Lihat jam kosong" tombol sekunder full-width; jam kosong grid 3 kolom; "Simpan janji" full-width.
+- Janji Saya mobile: badge Booking/Check-in pindah ke kanan atas, tombol "Ajukan pembatalan" merah penuh di bawah kartu.
+- Panel dropdown profil: baris "Peran" tidak ditampilkan untuk role pasien (hanya staf).
