@@ -16,7 +16,8 @@
     }
 @endphp
 
-@if (count($toasts) > 0)
+{{-- Halaman login menaruh toast di dalam kartu login (lihat auth/login.blade.php). --}}
+@if (count($toasts) > 0 && ! request()->routeIs('login'))
     <div id="wadah-toast" class="pointer-events-none fixed top-4 left-1/2 z-[70] flex w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2">
         @foreach ($toasts as $t)
             <div data-toast role="{{ $t['role'] }}" aria-live="polite"
