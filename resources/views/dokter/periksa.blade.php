@@ -53,7 +53,7 @@
                         #{{ $visit->no_antrian ?? '-' }}
                     </span>
                     <div>
-                        <h1 class="text-[26px] leading-tight font-bold tracking-tight text-ink max-[820px]:text-2xl">
+                        <h1 class="page-title">
                             {{ $pasien->nama_lengkap }}
                         </h1>
                         <p class="mt-0.5 font-mono text-xs text-muted">
@@ -80,19 +80,19 @@
 
         {{-- Peringatan Alergi --}}
         @if ($pasien->alergi)
-            <div class="rounded-[14px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+            <div class="rounded-[14px] border border-danger/25 bg-danger-soft px-4 py-3 text-[13px] text-danger">
                 <span class="font-semibold">Perhatian Alergi Pasien:</span> {{ $pasien->alergi }}
             </div>
         @endif
 
         @if ($hanyaBaca)
-            <div class="rounded-[14px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+            <div class="rounded-[14px] border border-line bg-slate-50 px-4 py-3 text-[13px] text-muted">
                 Pemeriksaan kunjungan ini telah selesai (<span class="font-semibold capitalize">{{ $visit->status }}</span>). Data di bawah ditampilkan dalam mode baca saja.
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="rounded-[14px] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <div class="hidden">
                 <p class="font-semibold">Periksa kembali data pemeriksaan:</p>
                 <ul class="mt-1.5 list-disc space-y-0.5 pl-5 text-xs">
                     @foreach ($errors->all() as $error)
@@ -105,7 +105,7 @@
         <div class="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
             {{-- Kolom Kiri: Konteks Pasien, Triase Chatbot, & Riwayat Rekam Medis --}}
             <aside class="space-y-5">
-                <section class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5">
                     <h2 class="text-[15px] font-semibold tracking-tight text-ink">Informasi Kunjungan</h2>
                     <dl class="mt-3 space-y-2.5 text-xs">
                         <div>
@@ -147,7 +147,7 @@
                     </section>
                 @endif
 
-                <section class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-[15px] font-semibold tracking-tight text-ink">Riwayat Rekam Medis</h2>
                         <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-muted">
@@ -227,7 +227,7 @@
                 <input type="hidden" name="diinput_via_suara" value="{{ old('diinput_via_suara', $rekam?->diinput_via_suara ? '1' : '0') }}">
 
                 {{-- 1. Tanda Vital --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5 lg:p-6">
                     <h2 class="text-[17px] font-semibold tracking-tight text-ink">Tanda Vital</h2>
                     <p class="mt-0.5 text-[13px] text-muted">Catat hasil pengukuran fisik dasar pasien saat pemeriksaan.</p>
 
@@ -301,7 +301,7 @@
                 </section>
 
                 {{-- 2. Catatan SOAP --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5 lg:p-6">
                     <h2 class="text-[17px] font-semibold tracking-tight text-ink">Catatan Pemeriksaan (SOAP)</h2>
                     <p class="mt-0.5 text-[13px] text-muted">Subjective dan Assessment wajib diisi saat menyelesaikan pemeriksaan.</p>
 
@@ -357,7 +357,7 @@
                 </section>
 
                 {{-- 3. Diagnosis ICD-10 --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-[17px] font-semibold tracking-tight text-ink">Diagnosis ICD-10 <span class="text-red-600">*</span></h2>
@@ -434,7 +434,7 @@
                 </section>
 
                 {{-- 4. Resep Obat Teks Bebas --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-[17px] font-semibold tracking-tight text-ink">Resep Obat Elektronik (Teks Bebas)</h2>

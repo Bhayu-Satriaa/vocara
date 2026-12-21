@@ -8,10 +8,10 @@
         {{-- Header Halaman --}}
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">
-                    Daftar Pasien
+                <h1 class="page-title">
+                    Daftar pasien
                 </h1>
-                <p class="text-sm text-muted">
+                <p class="page-sub">
                     @if ($doctor)
                         {{ $doctor->poli?->nama ?? 'Poli' }}
                         @if ($doctor->spesialisasi)
@@ -25,7 +25,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
                 <a href="{{ route('dokter.scan') }}"
-                   class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-3.5 text-xs font-semibold text-white transition-all hover:bg-primary-hover shadow-xs no-underline">
+                   class="btn-primary shrink-0">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
                     Scan QR pasien
                 </a>
@@ -33,7 +33,7 @@
         </div>
 
         @if (! $doctor)
-            <div class="rounded-[14px] border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+            <div class="rounded-[14px] border border-amber-soft bg-amber-soft p-5 text-[13px] text-amber-ink">
                 <p class="font-semibold">Profil dokter belum tertaut</p>
                 <p class="mt-1 text-amber-800">
                     Akun Anda belum terhubung ke data dokter praktik. Hubungi admin untuk menautkan profil dokter Anda ke poli terkait.
@@ -42,7 +42,7 @@
         @else
             {{-- Kartu Statistik Ringkas --}}
             <div class="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-                <div class="rounded-2xl border border-line bg-surface p-4 shadow-xs">
+                <div class="card p-4">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-medium text-muted">Total Kunjungan</span>
                         <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
@@ -89,7 +89,7 @@
 
             {{-- Filter Bar --}}
             <form method="GET" action="{{ route('dokter.antrean.index') }}"
-                  class="flex flex-wrap items-center gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-xs">
+                  class="flex flex-wrap items-center gap-2.5 card-lg p-3.5 shadow-xs">
                 <div class="relative min-w-[200px] flex-1">
                     <input type="text" name="q" value="{{ $searchQuery }}"
                            placeholder="Cari nama pasien, no. RM, atau nomor antrean..."
@@ -127,7 +127,7 @@
             </form>
 
             {{-- Tabel Daftar Pasien --}}
-            <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+            <div class="overflow-hidden card-lg shadow-xs">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="border-b border-line bg-canvas text-muted">
