@@ -40,6 +40,12 @@ body {
     letter-spacing: -0.01em;
 }
 
+/* Cadangkan ruang scrollbar supaya lebar konten tidak meloncat saat tinggi
+   halaman berubah (mis. pindah tab Kamera -> Input manual di halaman Scan QR). */
+html {
+    scrollbar-gutter: stable;
+}
+
 /* ---------- Komponen dasar (dipakai lintas view) ---------- */
 @layer components {
     /* Kartu utama: putih, radius 14, border 1px, shadow tipis */
