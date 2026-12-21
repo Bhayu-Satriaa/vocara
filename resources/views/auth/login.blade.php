@@ -8,20 +8,10 @@
 
         <div class="flex items-center justify-center bg-surface px-6 py-10 sm:px-10 lg:px-16">
             <div class="w-full max-w-[420px]">
-                <div class="mb-10 flex items-center gap-2.5">
-                    <span class="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[10px] bg-primary text-white">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
-                    </span>
-                    <span>
-                        <span class="block text-[15px] font-bold tracking-tight text-ink">Klinik Sehat</span>
-                        <span class="block text-xs text-faint">Sistem Informasi</span>
-                    </span>
-                </div>
-
                 <h1 class="text-[24px] leading-tight font-bold tracking-tight text-ink">Selamat datang kembali</h1>
                 <p class="mt-1 text-sm text-muted">Masuk untuk mengelola layanan klinik.</p>
 
-                <form method="POST" action="{{ route('login.masuk') }}" class="mt-8 space-y-4">
+                <form method="POST" action="{{ route('login.masuk') }}" class="mt-6 space-y-4">
                     @csrf
 
                     <div>
