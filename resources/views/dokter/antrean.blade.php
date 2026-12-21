@@ -137,7 +137,7 @@
                                 <th class="px-4 py-3 font-semibold">Keluhan Awal</th>
                                 <th class="px-4 py-3 text-center font-semibold">Jadwal / Check-in</th>
                                 <th class="px-4 py-3 text-center font-semibold">Status</th>
-                                <th class="px-4 py-3 text-right font-semibold">Aksi</th>
+                                <th class="px-4 py-3 font-semibold">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line-soft">

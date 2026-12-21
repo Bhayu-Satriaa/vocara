@@ -87,7 +87,7 @@
                         <th class="px-4 py-3 font-semibold">Pasien</th>
                         <th class="px-4 py-3 font-semibold">Poli / Dokter</th>
                         <th class="px-4 py-3 font-semibold">Status</th>
-                        <th class="rounded-r-lg px-4 py-3 text-right font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">

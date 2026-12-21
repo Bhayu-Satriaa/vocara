@@ -51,7 +51,7 @@
                         <th class="px-4 py-3 font-semibold">Pertanyaan</th>
                         <th class="px-4 py-3 font-semibold">Jawaban</th>
                         <th class="px-4 py-3 font-semibold">Status</th>
-                        <th class="rounded-r-lg px-4 py-3 text-right font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">

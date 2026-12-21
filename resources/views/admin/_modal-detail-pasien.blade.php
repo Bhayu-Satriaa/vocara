@@ -89,7 +89,7 @@
                                     <th class="pb-2 font-medium">Tanggal</th>
                                     <th class="pb-2 font-medium">Poli &amp; dokter</th>
                                     <th class="pb-2 font-medium">Diagnosis</th>
-                                    <th class="pb-2 text-right font-medium">Aksi</th>
+                                    <th class="pb-2 font-medium">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line-soft text-[12.5px]" id="detail-riwayat">

@@ -33,7 +33,7 @@
                         <th class="px-4 py-3 font-semibold">Pasien</th>
                         <th class="px-4 py-3 font-semibold">Diagnosis</th>
                         <th class="px-4 py-3 text-center font-semibold">Resep</th>
-                        <th class="rounded-r-lg px-4 py-3 text-right font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">
