@@ -410,3 +410,6 @@ Catatan perilaku:
 - Pengetahuan chatbot: label jumlah `n pengetahuan`, aksi berteks Ubah / Hapus, paginasi 5 baris.
 - Laporan & log: dua panel terpisah (Rekap kunjungan per poli dengan filter tanggal + Ekspor CSV + baris Total; Log aktivitas dengan filter aksi + cari), log 5 baris per halaman.
 - Scan QR pasien (`resources/views/petugas/scan.blade.php`): konten penuh dua kolom (kartu scanner lebar + kartu "Scan terakhir" 320px), tab Kamera / Input manual di dalam kartu scanner, input token sejajar dengan tombol "Cari pasien".
+- Versi mobile halaman admin: tabel lebar (Data pasien, Antrean, Akun staf, Pengetahuan chatbot, Laporan rekap & log) diganti daftar kartu di bawah breakpoint `md`; tombol aksi header jadi lebar penuh di mobile; statistik di modal detail pasien ditumpuk vertikal; kalender jadwal dokter ditumpuk vertikal di mobile.
+- Panel detail profil (topbar): badge role sejajar di kanan baris header (avatar + nama/email), bukan baris terpisah di bawah; panel terbuka ke bawah rata kanan.
+- Dashboard admin tanpa tombol tambah akun di header.

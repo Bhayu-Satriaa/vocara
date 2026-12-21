@@ -8,7 +8,7 @@
             <h1 class="page-title">Pengetahuan Chatbot</h1>
             <p class="page-sub">Pertanyaan pasien dan jawaban yang dipakai chatbot.</p>
         </div>
-        <button type="button" data-buka-pengetahuan class="btn-primary shrink-0">
+        <button type="button" data-buka-pengetahuan class="btn-primary shrink-0 max-sm:w-full max-sm:justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Tambah pengetahuan
         </button>
@@ -17,7 +17,33 @@
     <div class="card-lg p-5 lg:p-6">
         <p class="mb-3 text-[13px] font-medium text-muted">{{ $pengetahuan->total() }} pengetahuan</p>
 
-        <div class="overflow-x-auto">
+
+        {{-- Versi mobile: daftar kartu --}}
+        <div class="space-y-2.5 md:hidden">
+            @forelse ($pengetahuan as $item)
+                <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="pill-primary">{{ $item->kategori }}</span>
+                        <span class="{{ $item->is_active ? 'pill-green' : 'pill-danger' }}">{{ $item->is_active ? 'Dipakai' : 'Tidak dipakai' }}</span>
+                    </div>
+                    <p class="mt-2 text-[13.5px] font-semibold text-ink">{{ $item->pertanyaan }}</p>
+                    <p class="mt-1 line-clamp-3 text-[12.5px] leading-[1.5] text-muted">{{ $item->jawaban }}</p>
+                    <div class="mt-3 flex justify-end gap-2">
+                        <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}"
+                                data-buka-pengetahuan data-id="{{ $item->id }}" data-kategori="{{ $item->kategori }}"
+                                data-pertanyaan="{{ $item->pertanyaan }}" data-jawaban="{{ $item->jawaban }}"
+                                data-aktif="{{ $item->is_active ? '1' : '0' }}" class="btn-secondary btn-sm">Ubah</button>
+                        <button type="button" aria-label="Hapus pengetahuan {{ $item->pertanyaan }}"
+                                data-buka-hapus-pengetahuan data-id="{{ $item->id }}" data-pertanyaan="{{ $item->pertanyaan }}"
+                                class="btn-secondary btn-sm text-danger">Hapus</button>
+                    </div>
+                </div>
+            @empty
+                <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada pengetahuan chatbot.</p>
+            @endforelse
+        </div>
+
+        <div class="hidden overflow-x-auto md:block">
             <table class="w-full min-w-[820px] text-left">
                 <thead>
                     <tr class="table-head">

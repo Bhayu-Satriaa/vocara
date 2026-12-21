@@ -65,15 +65,14 @@ class AdminDesainTest extends TestCase
         $this->assertStringContainsString('<svg', $qr);
     }
 
-    public function test_dashboard_admin_menautkan_ke_tambah_akun_staf(): void
+    public function test_dashboard_admin_tidak_lagi_menampilkan_tombol_tambah_akun(): void
     {
         $admin = $this->admin();
 
         $this->actingAs($admin)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Tambah akun')
-            ->assertSee(route('admin.akun-staf.create'))
-            ->assertDontSee(route('petugas.pasien.create'));
+            ->assertDontSee(route('admin.akun-staf.create'))
+            ->assertDontSee('Tambah akun');
     }
 
     public function test_admin_melihat_halaman_antrean_desain_baru_dan_petugas_tetap_punya_halaman_sendiri(): void

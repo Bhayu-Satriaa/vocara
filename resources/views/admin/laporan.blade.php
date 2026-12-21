@@ -48,7 +48,7 @@
                 <p class="pb-2.5 text-[12.5px] text-muted">Tanpa kunjungan batal.</p>
             </form>
 
-            <div class="mt-4 overflow-x-auto">
+            <div class="mt-4 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[560px] text-left">
                     <thead>
                         <tr class="table-head">
@@ -84,6 +84,41 @@
                     @endif
                 </table>
             </div>
+
+            {{-- Versi mobile rekap: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($rekap as $baris)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <p class="text-[14px] font-semibold text-ink">{{ $baris['poli'] }}</p>
+                        <div class="mt-2 grid grid-cols-3 gap-2 text-[12px]">
+                            <div>
+                                <p class="text-muted">Total</p>
+                                <p class="font-semibold text-ink">{{ $baris['total'] }}</p>
+                            </div>
+                            <div>
+                                <p class="text-muted">Lunas</p>
+                                <p class="font-semibold text-ink">{{ $baris['lunas'] }}</p>
+                            </div>
+                            <div>
+                                <p class="text-muted">Belum bayar</p>
+                                <p class="font-semibold text-ink">{{ $baris['belum'] }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada kunjungan pada periode ini.</p>
+                @endforelse
+                @if (count($rekap) > 0)
+                    <div class="rounded-[12px] border border-line bg-slate-50 p-3.5">
+                        <p class="text-[13px] font-bold text-ink">Total</p>
+                        <div class="mt-1.5 grid grid-cols-3 gap-2 text-[12px]">
+                            <p class="font-bold text-ink">{{ $totalRekap['total'] }}</p>
+                            <p class="font-bold text-ink">{{ $totalRekap['lunas'] }}</p>
+                            <p class="font-bold text-ink">{{ $totalRekap['belum'] }}</p>
+                        </div>
+                    </div>
+                @endif
+            </div>
         </section>
 
         {{-- Panel Log aktivitas --}}
@@ -107,7 +142,7 @@
                 <a href="{{ route('admin.laporan.index', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn-secondary">Reset</a>
             </form>
 
-            <div class="mt-4 overflow-x-auto">
+            <div class="mt-4 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[720px] text-left">
                     <thead>
                         <tr class="table-head">
@@ -134,6 +169,23 @@
                         @endforelse
                     </tbody>
                 </table>
+            </div>
+
+
+            {{-- Versi mobile log: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($log as $baris)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[13px] font-semibold text-ink">{{ $baris->user?->name ?? 'Sistem' }}</p>
+                            <span class="pill-neutral">{{ $baris->aksi }}</span>
+                        </div>
+                        <p class="mt-1.5 text-[12.5px] leading-[1.45] text-muted">{{ $baris->deskripsi ?? '-' }}</p>
+                        <p class="mt-1 text-[11.5px] text-faint">{{ $baris->created_at?->format('d/m/Y H:i') }}</p>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada aktivitas pada filter ini.</p>
+                @endforelse
             </div>
 
             <div class="mt-4">

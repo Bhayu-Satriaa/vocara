@@ -8,7 +8,7 @@
             <h1 class="page-title">Akun Staf</h1>
             <p class="page-sub">Buat dan ubah akun dokter, petugas, apoteker, dan admin.</p>
         </div>
-        <button type="button" data-buka-akun class="btn-primary shrink-0">
+        <button type="button" data-buka-akun class="btn-primary shrink-0 max-sm:w-full max-sm:justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Tambah akun
         </button>
@@ -28,7 +28,46 @@
             @endforeach
         </div>
 
-        <div class="overflow-x-auto">
+
+        {{-- Versi mobile: daftar kartu --}}
+        <div class="space-y-2.5 md:hidden">
+            @forelse ($akun as $u)
+                @php
+                    $inisialM = collect(explode(' ', $u->name))->filter()
+                        ->map(fn ($kata) => mb_substr($kata, 0, 1))->take(2)->implode('');
+                @endphp
+                <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="flex items-center gap-3">
+                        <span class="avatar">{{ $inisialM }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-[14px] font-semibold text-ink">{{ $u->name }}</p>
+                            <p class="truncate text-[12px] text-muted">{{ $u->email }}</p>
+                        </div>
+                        <span class="{{ $u->is_active ? 'pill-green' : 'pill-neutral' }} shrink-0">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <span class="pill-primary capitalize">{{ $u->role }}</span>
+                        <span class="ml-auto flex gap-2">
+                            <button type="button" aria-label="Ubah akun {{ $u->name }}"
+                                    data-buka-akun data-id="{{ $u->id }}" data-name="{{ $u->name }}" data-email="{{ $u->email }}"
+                                    data-role="{{ $u->role }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
+                                    class="btn-secondary btn-sm">Ubah</button>
+                            @if ($u->id !== auth()->id())
+                                <button type="button" aria-label="{{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $u->name }}"
+                                        data-buka-status data-id="{{ $u->id }}" data-nama="{{ $u->name }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
+                                        class="btn-secondary btn-sm {{ $u->is_active ? 'text-danger' : 'text-primary' }}">
+                                    {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            @endif
+                        </span>
+                    </div>
+                </div>
+            @empty
+                <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada akun staf.</p>
+            @endforelse
+        </div>
+
+        <div class="hidden overflow-x-auto md:block">
             <table class="w-full min-w-[760px] text-left">
                 <thead>
                     <tr class="table-head">

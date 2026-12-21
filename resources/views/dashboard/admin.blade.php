@@ -21,10 +21,6 @@
         </div>
         <div class="flex flex-wrap items-center gap-3 sm:pt-1.5">
             <p class="text-[13px] leading-[1.4] font-medium text-faint">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
-            <a href="{{ route('admin.akun-staf.create') }}" class="btn-primary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Tambah akun
-            </a>
         </div>
     </div>
 

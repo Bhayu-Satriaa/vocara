@@ -89,7 +89,115 @@
             <button type="submit" class="btn-primary">Filter</button>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+
+        {{-- Versi mobile: daftar kartu --}}
+        <div class="mt-4 space-y-2.5 md:hidden">
+            @forelse ($antreans as $v)
+                @php
+                    $pasienM = $v->patient;
+                    $belumVerifM = $pasienM && ! $pasienM->sudahTerverifikasi();
+
+                    if ($v->status === 'booking') {
+                        [$pillM, $labelM] = ['pill-indigo', 'Booking'];
+                    } elseif ($belumVerifM && ! in_array($v->status, ['selesai', 'batal'])) {
+                        [$pillM, $labelM] = ['pill-danger', 'Perlu verifikasi'];
+                    } else {
+                        [$pillM, $labelM] = match ($v->status) {
+                            'menunggu' => ['pill-amber', 'Menunggu'],
+                            'diperiksa' => ['pill-primary', 'Diperiksa'],
+                            'farmasi' => ['pill-indigo', 'Farmasi'],
+                            'pembayaran' => ['pill-indigo', 'Pembayaran'],
+                            'selesai' => ['pill-green', 'Selesai'],
+                            'batal' => ['pill-neutral', 'Batal'],
+                            default => ['pill-neutral', ucfirst($v->status)],
+                        };
+                    }
+
+                    $teksPanggilM = sprintf(
+                        'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+                        $v->no_antrian ?? '-',
+                        $pasienM?->nama_lengkap ?? 'pasien',
+                        $v->poli?->nama ?? 'ruang pemeriksaan'
+                    );
+                @endphp
+                <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[13px] font-bold text-ink">{{ $v->no_antrian !== null ? '#'.$v->no_antrian : '—' }}</span>
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $pasienM?->nama_lengkap ?? 'Pasien' }}</p>
+                            </div>
+                            @if ($pasienM?->no_rm)
+                                <p class="font-mono text-[11.5px] text-muted">{{ $pasienM->no_rm }}</p>
+                            @else
+                                <p class="text-[12px] font-medium text-amber-ink">Belum ada RM</p>
+                            @endif
+                        </div>
+                        <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
+                    </div>
+
+                    <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
+                        <div>
+                            <dt class="text-muted">Kontak</dt>
+                            <dd class="text-ink">{{ $pasienM?->no_wa ?? '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted">Tgl lahir</dt>
+                            <dd class="text-ink">{{ $pasienM?->tgl_lahir?->format('d/m/Y') ?? '-' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted">Poli</dt>
+                            <dd class="text-ink">{{ $v->poli?->nama ?? '—' }}@if ($v->doctor?->user?->name) · {{ $v->doctor->user->name }}@endif</dd>
+                        </div>
+                        <div>
+                            <dt class="text-muted">Terdaftar</dt>
+                            <dd class="text-ink">{{ $v->created_at?->format('H.i') }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="mt-3 flex flex-wrap justify-end gap-2">
+                        @if ($belumVerifM && ! in_array($v->status, ['selesai', 'batal', 'booking']))
+                            <button type="button" class="btn-primary btn-sm"
+                                    data-buka-verifikasi
+                                    data-url="{{ route('petugas.scan.verifikasi', $pasienM) }}"
+                                    data-nama="{{ $pasienM->nama_lengkap }}"
+                                    data-wa="{{ $pasienM->no_wa }}"
+                                    data-lahir="{{ $pasienM->tgl_lahir?->format('d/m/Y') ?? '-' }}">Verifikasi</button>
+                            <button type="button" class="btn-secondary btn-sm text-danger"
+                                    data-buka-tolak
+                                    data-url="{{ route('petugas.antrean.batal', $v) }}"
+                                    data-nama="{{ $pasienM->nama_lengkap }}"
+                                    data-wa="{{ $pasienM->no_wa }}">Tolak</button>
+                        @elseif ($v->status === 'menunggu')
+                            <button type="button" class="btn-primary btn-sm"
+                                    data-panggil="{{ $v->id }}"
+                                    data-teks="{{ $teksPanggilM }}">Panggil</button>
+                        @elseif ($v->status === 'booking')
+                            <form method="POST" action="{{ route('petugas.antrean.konfirmasi', $v) }}">
+                                @csrf
+                                <button type="submit" class="btn-primary btn-sm">Konfirmasi</button>
+                            </form>
+                        @elseif ($pasienM)
+                            <button type="button" data-detail-pasien="{{ $pasienM->id }}"
+                                    data-detail-url="{{ route('admin.pasien.show', $pasienM) }}"
+                                    class="btn-secondary btn-sm">Lihat detail</button>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
+                    @if ($tab === 'booking')
+                        Tidak ada booking online untuk hari ini.
+                    @elseif ($tab === 'perlu_verifikasi')
+                        Tidak ada data diri yang perlu diverifikasi.
+                    @else
+                        Belum ada antrean pasien hari ini.
+                    @endif
+                </p>
+            @endforelse
+        </div>
+
+        <div class="mt-4 hidden overflow-x-auto md:block">
             <table class="w-full min-w-[980px] text-left">
                 <thead>
                     <tr class="table-head">

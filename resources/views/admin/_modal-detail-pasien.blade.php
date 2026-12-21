@@ -65,7 +65,7 @@
 
             {{-- Kolom kanan: ringkasan + riwayat kunjungan --}}
             <div class="space-y-4">
-                <div class="grid grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                     <div class="rounded-[12px] border border-line bg-surface p-3">
                         <p class="text-[11.5px] leading-[1.4] text-muted">Total kunjungan</p>
                         <p class="mt-0.5 text-[15px] font-bold text-ink" id="detail-total">—</p>
