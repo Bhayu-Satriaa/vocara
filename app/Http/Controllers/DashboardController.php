@@ -236,6 +236,7 @@ class DashboardController extends Controller
         return [
             'stats' => [
                 'menunggu' => (clone $antreanHariIni)->where('status', 'menunggu')->count(),
+                'diperiksa' => (clone $antreanHariIni)->where('status', 'diperiksa')->count(),
                 'booking_pending' => Visit::query()
                     ->where('status', 'booking')
                     ->whereDate('tgl_kunjungan', '>=', today())
@@ -246,9 +247,14 @@ class DashboardController extends Controller
             'antrean' => Visit::query()
                 ->with(['patient', 'poli', 'doctor.user'])
                 ->whereDate('tgl_kunjungan', today())
-                ->whereIn('status', ['menunggu', 'diperiksa', 'pembayaran'])
-                ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 ELSE 3 END")
+                ->whereIn('status', ['menunggu', 'diperiksa', 'farmasi', 'pembayaran'])
+                ->orderByRaw("CASE status WHEN 'menunggu' THEN 1 WHEN 'diperiksa' THEN 2 ELSE 3 END")
                 ->orderBy('no_antrian')
+                ->limit(7)
+                ->get(),
+            'perluVerifikasi' => Patient::query()
+                ->where('verification_status', 'belum')
+                ->orderByDesc('created_at')
                 ->limit(5)
                 ->get(),
             'booking' => Visit::query()

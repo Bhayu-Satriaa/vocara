@@ -4,7 +4,7 @@
 
 @section('isi')
     <div class="mb-5">
-        <h1 class="page-title">Panggil antrean</h1>
+        <h1 class="page-title">Panggil Antrean</h1>
         <p class="page-sub">Panggil pasien dengan suara otomatis sesuai nomor antrean.</p>
     </div>
 
@@ -17,10 +17,20 @@
                     <p class="mt-2 text-[34px] leading-[1.1] font-bold tracking-[-2px] text-ink">{{ $sedang->no_antrian ? '#'.$sedang->no_antrian : '—' }}</p>
                     <p class="mt-1 text-[14px] font-semibold text-ink">{{ $sedang->patient?->nama_lengkap ?? 'Pasien' }} · {{ $sedang->poli?->nama ?? 'Poli' }}</p>
                     <p class="mt-1 text-[13px] text-muted">Panggilan diputar otomatis lewat pengeras suara.</p>
-                    <button type="button" class="btn-secondary btn-sm mt-3" data-ulang
-                            data-teks="Nomor antrean {{ $sedang->no_antrian ?? '-' }}, atas nama {{ $sedang->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $sedang->poli?->nama ?? 'ruang pemeriksaan' }}.">
-                        Putar ulang panggilan
-                    </button>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" class="btn-secondary btn-sm" data-ulang
+                                data-teks="Nomor antrean {{ $sedang->no_antrian ?? '-' }}, atas nama {{ $sedang->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $sedang->poli?->nama ?? 'ruang pemeriksaan' }}.">
+                            Ulangi panggilan
+                        </button>
+                        @if ($siap->isNotEmpty())
+                            @php $berikut = $siap->first(); @endphp
+                            <button type="button" class="btn-primary btn-sm"
+                                    data-panggil="{{ $berikut->id }}"
+                                    data-teks="Nomor antrean {{ $berikut->no_antrian ?? '-' }}, atas nama {{ $berikut->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $berikut->poli?->nama ?? 'ruang pemeriksaan' }}.">
+                                Panggil berikutnya
+                            </button>
+                        @endif
+                    </div>
                 @else
                     <p class="mt-2 text-[14px] font-semibold text-ink">Belum ada antrean yang dipanggil hari ini.</p>
                     <p class="mt-1 text-[13px] text-muted">Pilih pasien dari antrean siap dipanggil di bawah.</p>

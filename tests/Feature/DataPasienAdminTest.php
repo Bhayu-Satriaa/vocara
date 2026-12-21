@@ -43,23 +43,24 @@ class DataPasienAdminTest extends TestCase
         $budi = $this->pasien('Budi Santoso', '081111111111');
         $this->pasien('Sari Aminah', '082222222222');
 
+        // Placeholder form modal berisi contoh "Budi Santoso", jadi cek nama sebagai isi sel/teks utuh.
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['cari' => 'Budi']))
             ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertDontSee('Sari Aminah');
+            ->assertDontSee('>Sari Aminah<', false);
 
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['cari' => $budi->no_rm]))
             ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertDontSee('Sari Aminah');
+            ->assertDontSee('>Sari Aminah<', false);
 
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['cari' => '082222222222']))
             ->assertOk()
             ->assertSee('Sari Aminah')
-            ->assertDontSee('Budi Santoso');
+            ->assertDontSee('>Budi Santoso<', false);
     }
 
     public function test_admin_melihat_detail_data_diri_pasien(): void

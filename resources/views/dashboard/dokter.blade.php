@@ -55,7 +55,7 @@
                     <h2 class="section-title">Antrean pasien aktif hari ini</h2>
                     <p class="mt-0.5 text-[12.5px] text-muted">Pasien yang sedang diperiksa atau menunggu giliran di {{ $dokterData['doctor']->poli?->nama ?? 'poli Anda' }}.</p>
                 </div>
-                <a href="{{ route('dokter.antrean.index') }}" class="shrink-0 text-[12.5px] font-semibold text-primary no-underline hover:underline">Lihat semua &rarr;</a>
+                <a href="{{ route('dokter.antrean.index') }}" class="shrink-0 text-[12.5px] font-semibold text-primary no-underline hover:underline">Lihat semua</a>
             </div>
 
             @forelse ($dokterData['berikutnya'] as $item)

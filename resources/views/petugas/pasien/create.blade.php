@@ -3,21 +3,39 @@
 @section('judul', 'Pendaftaran Pasien Walk-in')
 
 @section('isi')
-    <div class="mx-auto max-w-2xl">
-        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <h1 class="page-title">Pendaftaran pasien walk-in</h1>
-                <p class="page-sub">Daftarkan pasien yang datang langsung ke klinik tanpa akun online. QR dan nomor RM dibuat otomatis.</p>
-            </div>
-            <a href="{{ route('dashboard') }}" class="btn-secondary btn-sm shrink-0">&larr; Kembali</a>
-        </div>
+    <div class="mb-5">
+        <h1 class="page-title">Pendaftaran Pasien Walk-in</h1>
+        <p class="page-sub">Daftarkan pasien yang datang langsung ke klinik tanpa akun online.</p>
+    </div>
 
-        <div class="card p-5 lg:p-6">
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="card-lg p-5 lg:p-6">
+            <div class="mb-4">
+                <h2 class="section-title">Data diri pasien</h2>
+                <p class="mt-0.5 text-[12.5px] text-muted">Lengkapi data diri sesuai KTP yang dibawa pasien.</p>
+            </div>
+
             @include('petugas.pasien._form', [
                 'aksi' => route('petugas.pasien.store'),
                 'tombol' => 'Daftarkan & Buat Kartu QR',
                 'batalUrl' => route('dashboard'),
             ])
         </div>
+
+        <aside class="card p-5">
+            <h2 class="section-title">Alur pendaftaran</h2>
+            <ol class="mt-4 space-y-4">
+                @foreach ([
+                    'Data diri & verifikasi KTP',
+                    'QR pasien dibuat otomatis',
+                    'Nomor rekam medis terbit saat kunjungan pertama',
+                ] as $i => $langkah)
+                    <li class="flex items-start gap-3">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary">{{ $i + 1 }}</span>
+                        <span class="pt-1 text-[13px] leading-[1.45] text-ink">{{ $langkah }}</span>
+                    </li>
+                @endforeach
+            </ol>
+        </aside>
     </div>
 @endsection

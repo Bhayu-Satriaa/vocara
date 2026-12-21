@@ -76,7 +76,7 @@
                 <p class="mt-0.5 text-[13px] text-muted">Resep masuk terbaru yang belum diserahkan ke pasien.</p>
             </div>
             <a href="{{ route('apoteker.resep.index') }}" class="text-[13px] font-semibold text-primary no-underline hover:underline">
-                Lihat semua &rarr;
+                Lihat semua
             </a>
         </div>
 

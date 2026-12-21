@@ -101,8 +101,9 @@ class AdminDesainTest extends TestCase
 
         $this->actingAs($petugas)->get(route('petugas.antrean.index'))
             ->assertOk()
-            ->assertSee('Kelola antrean pasien')
-            ->assertDontSee('Booking online (');
+            ->assertSee('Cari data pasien terdaftar sekaligus pantau antrean hari ini.')
+            ->assertSee('Booking online (')
+            ->assertSee('Antrean hari ini');
     }
 
     public function test_jadwal_dokter_tampil_sebagai_kalender_mingguan(): void

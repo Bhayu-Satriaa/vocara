@@ -7,11 +7,23 @@
         $kalender = $tampilan !== 'daftar';
         $labelRentang = $senin->locale('id')->translatedFormat('j').' – '.$senin->copy()->addDays(6)->locale('id')->translatedFormat('j F Y');
         $hariIni = today()->toDateString();
+
+        // Warna kartu booking mengikuti poli (sama dengan pil poli di Figma).
+        $warnaPoli = function (?string $nama): array {
+            $n = strtolower((string) $nama);
+            return match (true) {
+                str_contains($n, 'umum') => ['bg-primary-soft border-primary/25', 'text-primary'],
+                str_contains($n, 'gigi') => ['bg-amber-soft border-amber-soft', 'text-amber-ink'],
+                str_contains($n, 'anak') => ['bg-indigo-soft border-indigo-soft', 'text-indigo-ink'],
+                str_contains($n, 'kandungan') => ['bg-green-soft border-green-soft', 'text-green-ink'],
+                default => ['bg-slate-100 border-line', 'text-muted'],
+            };
+        };
     @endphp
 
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <h1 class="page-title">Konfirmasi booking online</h1>
+            <h1 class="page-title">Konfirmasi Booking Online</h1>
             <p class="page-sub">Konfirmasi atau tolak janji temu yang diajukan pasien.</p>
         </div>
         <a href="{{ route('petugas.booking.index', array_filter(['minggu' => $senin->toDateString(), 'poli_id' => $poliId, 'tampilan' => $kalender ? 'daftar' : 'kalender'])) }}"
@@ -36,8 +48,9 @@
                 <a href="{{ route('petugas.booking.index', array_filter(['minggu' => $senin->toDateString(), 'tampilan' => $tampilan])) }}"
                    class="{{ ! $poliId ? 'bg-primary-soft text-primary' : 'border border-line bg-surface text-muted hover:text-ink' }} rounded-lg px-3 py-1.5 text-[12px] font-semibold no-underline">Semua poli</a>
                 @foreach ($polis as $poli)
+                    @php [$boxPoli, $teksPoli] = $warnaPoli($poli->nama); @endphp
                     <a href="{{ route('petugas.booking.index', array_filter(['minggu' => $senin->toDateString(), 'poli_id' => $poli->id, 'tampilan' => $tampilan])) }}"
-                       class="{{ $poliId === $poli->id ? 'bg-primary-soft text-primary' : 'border border-line bg-surface text-muted hover:text-ink' }} rounded-lg px-3 py-1.5 text-[12px] font-semibold no-underline">{{ $poli->nama }}</a>
+                       class="{{ $boxPoli }} {{ $teksPoli }} {{ $poliId === $poli->id ? 'ring-2 ring-primary/30' : '' }} rounded-lg px-3 py-1.5 text-[12px] font-semibold no-underline">{{ $poli->nama }}</a>
                 @endforeach
             </div>
         </div>
@@ -50,17 +63,16 @@
                         <p class="text-[13px] font-semibold text-ink">{{ $tgl->locale('id')->translatedFormat('l') }}</p>
                         <p class="mb-2 text-[12px] text-muted">{{ $tgl->locale('id')->translatedFormat('j M') }}</p>
                         @forelse ($daftarHari as $b)
-                            <div class="mb-2 rounded-lg border border-line bg-surface p-2">
-                                <p class="text-[11.5px] font-semibold text-primary">{{ substr((string) $b->jam, 0, 5) }} · {{ $b->poli?->nama ?? '—' }}</p>
+                            @php [$boxBooking, $teksBooking] = $warnaPoli($b->poli?->nama); @endphp
+                            <button type="button" data-konfirmasi="{{ $b->id }}" data-nama="{{ $b->patient?->nama_lengkap }}"
+                                    class="mb-2 block w-full rounded-[10px] border p-2 text-left transition hover:shadow-sm {{ $boxBooking }}">
+                                <p class="text-[11.5px] font-semibold {{ $teksBooking }}">{{ substr((string) $b->jam, 0, 5) }}</p>
                                 <p class="truncate text-[12px] font-semibold text-ink">{{ $b->patient?->nama_lengkap ?? 'Pasien' }}</p>
-                                <p class="truncate text-[11px] text-muted">{{ $b->doctor?->user?->name ?? '—' }}</p>
-                                <div class="mt-1.5 flex gap-1">
-                                    <button type="button" data-konfirmasi="{{ $b->id }}" data-nama="{{ $b->patient?->nama_lengkap }}"
-                                            class="flex-1 rounded-md bg-primary px-1.5 py-1 text-[10.5px] font-semibold text-white">Konfirmasi</button>
-                                    <button type="button" data-tolak="{{ $b->id }}" data-nama="{{ $b->patient?->nama_lengkap }}"
-                                            class="rounded-md border border-line px-1.5 py-1 text-[10.5px] font-semibold text-danger">Tolak</button>
-                                </div>
-                            </div>
+                                <p class="mt-0.5 truncate text-[11px] text-muted">{{ $b->doctor?->user?->name ?? '—' }}</p>
+                                <p class="mt-1 text-[11px] font-semibold {{ $b->status === 'booking' ? 'text-amber-ink' : 'text-green-ink' }}">
+                                    {{ $b->status === 'booking' ? 'Menunggu' : 'Terkonfirmasi' }}
+                                </p>
+                            </button>
                         @empty
                             <p class="py-3 text-center text-[11px] text-faint">—</p>
                         @endforelse
@@ -128,6 +140,7 @@
             <form method="POST" action="" id="form-konfirmasi" class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                 @csrf
                 <button type="button" data-tutup-modal="modal-konfirmasi" class="btn-secondary btn-lg sm:w-auto">Batal</button>
+                <button type="button" id="tolak-dari-konfirmasi" class="btn-secondary btn-lg text-danger sm:w-auto">Tolak booking</button>
                 <button type="submit" class="btn-primary btn-lg sm:w-auto">Ya, konfirmasi</button>
             </form>
         </div>
@@ -167,12 +180,21 @@
     @push('scripts')
         <script>
             (() => {
+                let bookingTerpilih = null;
                 document.querySelectorAll('[data-konfirmasi]').forEach((btn) => {
                     btn.addEventListener('click', () => {
-                        document.getElementById('form-konfirmasi').action = `/dashboard/antrean/${btn.dataset.konfirmasi}/konfirmasi`;
-                        document.getElementById('teks-konfirmasi').textContent = `Kedatangan ${btn.dataset.nama} dikonfirmasi dan masuk antrean hari ini.`;
+                        bookingTerpilih = { id: btn.dataset.konfirmasi, nama: btn.dataset.nama };
+                        document.getElementById('form-konfirmasi').action = `/dashboard/antrean/${bookingTerpilih.id}/konfirmasi`;
+                        document.getElementById('teks-konfirmasi').textContent = `Kedatangan ${bookingTerpilih.nama} dikonfirmasi dan masuk antrean hari ini.`;
                         window.bukaModal('modal-konfirmasi');
                     });
+                });
+                document.getElementById('tolak-dari-konfirmasi')?.addEventListener('click', () => {
+                    if (!bookingTerpilih) return;
+                    window.tutupModal('modal-konfirmasi');
+                    document.getElementById('form-tolak').action = `/dashboard/antrean/${bookingTerpilih.id}/batal`;
+                    document.getElementById('judul-tolak').textContent = `Tolak booking ${bookingTerpilih.nama}?`;
+                    window.bukaModal('modal-tolak');
                 });
                 document.querySelectorAll('[data-tolak]').forEach((btn) => {
                     btn.addEventListener('click', () => {

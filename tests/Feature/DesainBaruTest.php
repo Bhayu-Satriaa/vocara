@@ -81,10 +81,10 @@ class DesainBaruTest extends TestCase
         $petugas = User::factory()->role('petugas')->create();
 
         $this->actingAs($petugas)->get(route('petugas.booking.index'))
-            ->assertOk()->assertSee('Konfirmasi booking online');
+            ->assertOk()->assertSee('Konfirmasi Booking Online');
 
         $this->actingAs($petugas)->get(route('petugas.panggil.index'))
-            ->assertOk()->assertSee('Panggil antrean');
+            ->assertOk()->assertSee('Panggil Antrean');
     }
 
     public function test_apoteker_membuka_halaman_cetak_etiket(): void

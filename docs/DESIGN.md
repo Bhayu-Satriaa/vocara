@@ -415,3 +415,12 @@ Catatan perilaku:
 - Dashboard admin tanpa tombol tambah akun di header.
 - Asterisk field wajib (`*` merah) di semua form disembunyikan secara default (`span.required-star[hidden]`); baru tampil ketika pengguna mencoba menyimpan dengan field kosong (event `invalid` HTML5) atau server mengembalikan error validasi untuk field kosong itu (`window.tandaiBintangErrorServer`). Logikanya di `resources/js/app.js`.
 - Notifikasi informasi (`session('sukses')`, `session('peringatan')`, `session('error')`) tampil sebagai toast melayang kanan atas (`layouts/_flash.blade.php`, wadah `#wadah-toast`): latar `slate-100`, radius 12, ikon 18, teks 13 `ink`, tombol tutup 16, hilang otomatis setelah 4 detik (atau saat tombol tutup diklik) lewat `resources/js/app.js`. Ringkasan error validasi tetap inline di atas form (kecuali halaman login memakai error per-field). Halaman login memakai toast global yang sama.
+### Pembaruan desain petugas (Des 2026)
+
+- Dashboard petugas: 5 kartu KPI gradien (Antrean menunggu, Sedang diperiksa, Booking menunggu, Verifikasi KTP, Scan QR hari ini), tab Antrean / Booking online / Verifikasi KTP + tombol Filter lanjutan, tabel "Antrean hari ini" (Pasien, Poli & dokter, Status, Aksi Panggil/chevron) dan kartu samping "Booking menunggu" serta "Verifikasi KTP".
+- Antrean petugas (`petugas/antrean/index.blade.php`): 5 KPI gradien (Total antrean, Menunggu, Diperiksa, Selesai, Booking online), tab Antrean hari ini / Booking online (n) / Cari pasien (n), filter cari + poli + status + tombol Filter, kolom No. antrean, Pasien, Poli, Dokter, Status, Aksi (Panggil + Batal untuk menunggu, chevron untuk lainnya), 6 baris per halaman.
+- Pasien walk-in: judul "Pendaftaran Pasien Walk-in", kartu form "Data diri pasien" + kartu "Alur pendaftaran" berisi 3 langkah.
+- Pasien terdaftar: halaman dua kolom (profil + QR + data + tombol Pasien Baru Lagi/Cetak Kartu/Kirim WhatsApp/Lanjut Check-in Antrean, kartu "Ringkasan pasien" di kanan).
+- Hasil scan pasien: dua kolom, kartu data pasien + verifikasi KTP + tombol Scan pasien lain, kartu check-in/antrean, kartu "Status kunjungan" di kanan.
+- Konfirmasi booking: kalender 7 kolom dengan kartu booking berwarna per poli (jam, pasien, dokter, status Menunggu/Terkonfirmasi); klik kartu membuka modal konfirmasi yang juga punya tombol Tolak booking. Panggil antrean: tombol Ulangi panggilan dan Panggil berikutnya.
+- Semua tanda panah "→" pada teks dan tombol dihapus.

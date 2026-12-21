@@ -26,76 +26,109 @@ class AntreanController extends Controller
 
         $tanggal = $request->input('tanggal', today()->toDateString());
         $poliId = $request->input('poli_id');
-        $status = $request->input('status', 'aktif');
+        $status = $request->input('status', 'semua');
         $q = trim($request->input('q', ''));
+        $tab = (string) $request->input('tab', 'antrean');
+        if (! in_array($tab, ['antrean', 'booking', 'cari'], true)) {
+            $tab = 'antrean';
+        }
 
-        // Query antrean
-        $antreanQuery = Visit::with(['patient', 'poli', 'doctor.user'])
-            ->whereDate('tgl_kunjungan', $tanggal);
-
+        $hariIni = today()->toDateString();
+        $baseHariIni = Visit::query()->whereDate('tgl_kunjungan', $hariIni);
         if ($poliId) {
-            $antreanQuery->where('poli_id', $poliId);
-        }
-
-        if ($status === 'aktif') {
-            $antreanQuery->whereIn('status', ['menunggu', 'diperiksa', 'farmasi', 'pembayaran']);
-        } elseif ($status !== 'semua' && in_array($status, Visit::STATUS)) {
-            $antreanQuery->where('status', $status);
-        }
-
-        if ($q !== '') {
-            $antreanQuery->where(function ($query) use ($q) {
-                if (is_numeric($q)) {
-                    $query->where('no_antrian', (int) $q);
-                }
-                $query->orWhereHas('patient', function ($pQuery) use ($q) {
-                    $pQuery->where('nama_lengkap', 'like', "%{$q}%")
-                        ->orWhere('no_rm', 'like', "%{$q}%");
-                });
-            });
-        }
-
-        // Urutkan status aktif terlebih dahulu, baru nomor antrean
-        $antreans = $antreanQuery
-            ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 WHEN 'farmasi' THEN 3 WHEN 'pembayaran' THEN 4 WHEN 'selesai' THEN 5 WHEN 'batal' THEN 6 WHEN 'booking' THEN 7 ELSE 8 END")
-            ->orderBy('no_antrian', 'asc')
-            ->paginate(20)
-            ->withQueryString();
-
-        // Statistik ringkas hari ini
-        $baseStatQuery = Visit::whereDate('tgl_kunjungan', $tanggal);
-        if ($poliId) {
-            $baseStatQuery->where('poli_id', $poliId);
+            $baseHariIni->where('poli_id', $poliId);
         }
 
         $stats = [
-            'total' => (clone $baseStatQuery)->where('status', '!=', 'booking')->count(),
-            'menunggu' => (clone $baseStatQuery)->where('status', 'menunggu')->count(),
-            'diperiksa' => (clone $baseStatQuery)->where('status', 'diperiksa')->count(),
-            'selesai' => (clone $baseStatQuery)->where('status', 'selesai')->count(),
-            'batal' => (clone $baseStatQuery)->where('status', 'batal')->count(),
-            'booking_pending' => Visit::where('status', 'booking')->whereDate('tgl_kunjungan', '>=', today())->count(),
+            'total' => (clone $baseHariIni)->whereNotIn('status', ['booking'])->count(),
+            'menunggu' => (clone $baseHariIni)->where('status', 'menunggu')->count(),
+            'diperiksa' => (clone $baseHariIni)->where('status', 'diperiksa')->count(),
+            'selesai' => (clone $baseHariIni)->where('status', 'selesai')->count(),
+            'batal' => (clone $baseHariIni)->where('status', 'batal')->count(),
+            'booking_pending' => Visit::query()
+                ->where('status', 'booking')
+                ->whereDate('tgl_kunjungan', '>=', today())
+                ->when($poliId, fn ($query) => $query->where('poli_id', $poliId))
+                ->count(),
         ];
 
-        // Daftar booking online yang menunggu konfirmasi (status booking)
-        $bookingQuery = Visit::with(['patient', 'poli', 'doctor.user'])
-            ->where('status', 'booking')
-            ->whereDate('tgl_kunjungan', '>=', today())
-            ->orderBy('tgl_kunjungan', 'asc')
-            ->orderBy('jam', 'asc');
+        $antreans = null;
+        $bookingList = null;
+        $pasienList = null;
 
-        if ($poliId) {
-            $bookingQuery->where('poli_id', $poliId);
+        if ($tab === 'booking') {
+            $bookingQuery = Visit::with(['patient', 'poli', 'doctor.user'])
+                ->where('status', 'booking')
+                ->whereDate('tgl_kunjungan', '>=', today());
+
+            if ($poliId) {
+                $bookingQuery->where('poli_id', $poliId);
+            }
+            if ($q !== '') {
+                $bookingQuery->whereHas('patient', function ($p) use ($q) {
+                    $p->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('no_rm', 'like', "%{$q}%")
+                        ->orWhere('no_wa', 'like', "%{$q}%");
+                });
+            }
+
+            $bookingList = $bookingQuery
+                ->orderBy('tgl_kunjungan')
+                ->orderBy('jam')
+                ->paginate(6, ['*'], 'halaman')
+                ->withQueryString();
+        } elseif ($tab === 'cari') {
+            $pasienList = \App\Models\Patient::query()
+                ->when($q !== '', function ($query) use ($q) {
+                    $query->where(function ($sub) use ($q) {
+                        $sub->where('nama_lengkap', 'like', "%{$q}%")
+                            ->orWhere('no_rm', 'like', "%{$q}%")
+                            ->orWhere('no_wa', 'like', "%{$q}%");
+                    });
+                })
+                ->orderBy('nama_lengkap')
+                ->paginate(6, ['*'], 'halaman')
+                ->withQueryString();
+        } else {
+            $antreanQuery = Visit::with(['patient', 'poli', 'doctor.user'])
+                ->whereDate('tgl_kunjungan', $hariIni)
+                ->where('status', '!=', 'booking');
+
+            if ($poliId) {
+                $antreanQuery->where('poli_id', $poliId);
+            }
+            if ($status !== 'semua' && in_array($status, Visit::STATUS, true)) {
+                $antreanQuery->where('status', $status);
+            }
+            if ($q !== '') {
+                $antreanQuery->where(function ($query) use ($q) {
+                    if (is_numeric($q)) {
+                        $query->where('no_antrian', (int) $q);
+                    }
+                    $query->orWhereHas('patient', function ($pQuery) use ($q) {
+                        $pQuery->where('nama_lengkap', 'like', "%{$q}%")
+                            ->orWhere('no_rm', 'like', "%{$q}%")
+                            ->orWhere('no_wa', 'like', "%{$q}%");
+                    });
+                });
+            }
+
+            $antreans = $antreanQuery
+                ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 WHEN 'farmasi' THEN 3 WHEN 'pembayaran' THEN 4 WHEN 'selesai' THEN 5 WHEN 'batal' THEN 6 ELSE 7 END")
+                ->orderBy('no_antrian', 'asc')
+                ->paginate(6)
+                ->withQueryString();
         }
-
-        $bookingList = $bookingQuery->limit(20)->get();
 
         $polis = Poli::where('is_active', true)->orderBy('nama')->get();
 
         return view('petugas.antrean.index', [
+            'tab' => $tab,
             'antreans' => $antreans,
-            'stats' => $stats,
             'bookingList' => $bookingList,
+            'pasienList' => $pasienList,
+            'totalPasien' => \App\Models\Patient::query()->count(),
+            'stats' => $stats,
             'polis' => $polis,
             'filterTanggal' => $tanggal,
             'filterPoliId' => $poliId,
