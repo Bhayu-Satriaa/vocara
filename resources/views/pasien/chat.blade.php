@@ -16,20 +16,25 @@
                     <h2 class="section-title">Tanya chatbot</h2>
                     <span class="pill-primary">Asisten AI</span>
                 </div>
-                <a href="{{ route('pasien.chat') }}" class="text-[12.5px] font-semibold text-primary no-underline hover:underline">Mulai ulang</a>
+                <a href="{{ route('pasien.chat') }}" title="Muat ulang percakapan" aria-label="Muat ulang percakapan"
+                   class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-muted no-underline transition hover:bg-slate-50 hover:text-ink">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                </a>
             </div>
 
             <div id="daftar-pesan" class="max-h-[420px] space-y-3 overflow-y-auto py-4">
                 @forelse ($pesan as $baris)
                     @if ($baris->pengirim === 'pengguna')
                         <div class="flex justify-end">
-                            <div class="max-w-[85%] rounded-[12px] rounded-br-[4px] bg-primary px-3.5 py-2.5 text-[13px] leading-[1.45] text-white">
+                            <div class="chat-bubble max-w-[85%] rounded-[12px] rounded-br-[4px] bg-primary px-3.5 py-2.5 text-[13px] leading-[1.45] text-white"
+                                 style="animation-delay: {{ min($loop->index * 45, 270) }}ms">
                                 {{ $baris->isi }}
                             </div>
                         </div>
                     @else
                         <div class="flex justify-start">
-                            <div class="max-w-[85%] rounded-[12px] rounded-bl-[4px] border border-line-soft bg-slate-50 px-3.5 py-2.5 text-[13px] leading-[1.45] text-ink">
+                            <div class="chat-bubble max-w-[85%] rounded-[12px] rounded-bl-[4px] border border-line-soft bg-slate-50 px-3.5 py-2.5 text-[13px] leading-[1.45] text-ink"
+                                 style="animation-delay: {{ min($loop->index * 45, 270) }}ms">
                                 {{ $baris->isi }}
                             </div>
                         </div>
@@ -93,4 +98,13 @@
             </div>
         </aside>
     </div>
+
+    @push('scripts')
+        <script>
+            (() => {
+                const daftar = document.getElementById('daftar-pesan');
+                if (daftar) daftar.scrollTop = daftar.scrollHeight;
+            })();
+        </script>
+    @endpush
 @endsection
