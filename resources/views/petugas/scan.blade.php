@@ -4,16 +4,16 @@
 @section('crumb', 'Scan QR pasien')
 
 @section('isi')
-    <div class="mb-5">
+    <div class="mb-4">
         <h1 class="page-title">Scan QR Pasien</h1>
         <p class="page-sub">Pindai kartu QR pasien untuk check-in dan verifikasi identitas.</p>
     </div>
 
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         {{-- Kolom kiri: kartu scanner --}}
-        <div class="card-lg p-5 lg:p-6">
+        <div class="card-lg p-5">
             {{-- Tab di dalam kartu (Kamera / Input manual) --}}
-            <div class="mb-4 flex flex-wrap items-center gap-1.5">
+            <div class="mb-3 flex flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-kamera-btn"
                         class="flex items-center justify-center gap-2 rounded-lg bg-primary-soft px-3.5 py-2 text-[13.5px] font-semibold text-primary transition-all">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -36,7 +36,7 @@
 
                 {{-- Panel Kamera --}}
                 <div id="panel-kamera">
-                    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="mb-2.5 flex flex-wrap items-center justify-between gap-3">
                         <label for="camera-select" class="text-xs font-semibold text-muted">Pilih perangkat kamera:</label>
                         <select id="camera-select" class="h-8 max-w-[240px] rounded-lg border border-line bg-canvas px-2.5 text-xs text-ink focus:border-primary focus:outline-none">
                             <option value="">Memuat daftar kamera...</option>
@@ -44,7 +44,7 @@
                     </div>
 
                     <div class="relative w-full overflow-hidden rounded-xl border border-line bg-slate-950">
-                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[21/9]"></div>
+                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[24/9]"></div>
 
                         <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
                             <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-xs">
@@ -69,7 +69,7 @@
                         </div>
                     </div>
 
-                    <div class="mt-4 flex flex-col items-center gap-2.5 sm:flex-row">
+                    <div class="mt-3 flex flex-col items-center gap-2.5 sm:flex-row">
                         <button type="button" id="btn-toggle-camera"
                                 class="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover sm:w-auto sm:px-5">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -82,7 +82,7 @@
 
                     <div id="camera-error" class="mt-3 hidden rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"></div>
 
-                    <div class="mt-4 rounded-xl border border-line-soft bg-slate-50/70 p-3.5 text-[12.5px] text-muted">
+                    <div class="mt-3 rounded-xl border border-line-soft bg-slate-50/70 p-3 text-[12px] text-muted">
                         <p class="mb-1 flex items-center gap-1.5 font-medium text-ink">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                             Petunjuk pemindaian
@@ -277,8 +277,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const size = Math.floor(minDim * 0.72);
                     return { width: size, height: size };
                 },
-                // Samakan rasio dengan kotak viewport: 21:9 di desktop, 4:3 di mobile.
-                aspectRatio: window.innerWidth >= 640 ? 2.333 : 1.333
+                // Samakan rasio dengan kotak viewport: 24:9 di desktop, 4:3 di mobile.
+                aspectRatio: window.innerWidth >= 640 ? 2.667 : 1.333
             };
 
             await html5QrCode.start(
