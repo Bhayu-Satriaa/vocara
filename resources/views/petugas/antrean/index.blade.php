@@ -60,11 +60,11 @@
     </div>
 
     <div class="card-lg mt-5 p-5 lg:p-6">
-        {{-- Tab: Antrean hari ini / Booking online / Cari pasien --}}
+        {{-- Tab: Antrean hari ini / Booking online / Data pasien --}}
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ $tautanTab('antrean') }}" class="{{ $tab === 'antrean' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Antrean hari ini</a>
             <a href="{{ $tautanTab('booking') }}" class="{{ $tab === 'booking' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Booking online ({{ $stats['booking_pending'] }})</a>
-            <a href="{{ $tautanTab('cari') }}" class="{{ $tab === 'cari' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Cari pasien ({{ $totalPasien }})</a>
+            <a href="{{ $tautanTab('cari') }}" class="{{ $tab === 'cari' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Data pasien ({{ $totalPasien }})</a>
         </div>
 
         <form method="GET" action="{{ route('petugas.antrean.index') }}" class="mt-4 flex flex-wrap items-center gap-2.5">
