@@ -15,7 +15,7 @@
             {{-- Tab di dalam kartu (Kamera / Input manual) --}}
             <div class="mb-3 flex flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-kamera-btn"
-                        class="flex items-center justify-center gap-2 rounded-lg bg-primary-soft px-3.5 py-2 text-[13.5px] font-semibold text-primary transition-all">
+                        class="flex items-center justify-center gap-2 rounded-lg bg-primary-soft px-3 py-1.5 text-[13px] font-semibold text-primary transition-all">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                         <circle cx="12" cy="13" r="4"/>
@@ -23,7 +23,7 @@
                     Kamera
                 </button>
                 <button type="button" id="tab-manual-btn"
-                        class="flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13.5px] font-medium text-muted transition-all hover:text-ink">
+                        class="flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
                     </svg>
@@ -44,10 +44,10 @@
                     </div>
 
                     <div class="relative w-full overflow-hidden rounded-xl border border-line bg-slate-950">
-                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[24/9]"></div>
+                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[28/9]"></div>
 
-                        <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
-                            <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-xs">
+                        <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-4 text-center text-white">
+                            <div class="mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-xs">
                                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
                                     <path d="M12 8v8M8 12h8"/>
@@ -57,7 +57,7 @@
                             <p class="mt-1 max-w-md text-xs text-slate-300">Arahkan kamera ke kode QR pada kartu pasien.</p>
                         </div>
 
-                        <div id="scanner-processing" class="absolute inset-0 hidden flex-col items-center justify-center gap-0 bg-emerald-950/90 p-6 text-center text-white backdrop-blur-xs [&:not(.hidden)]:flex">
+                        <div id="scanner-processing" class="absolute inset-0 hidden flex-col items-center justify-center gap-0 bg-emerald-950/90 p-4 text-center text-white backdrop-blur-xs [&:not(.hidden)]:flex">
                             <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
                                 <svg class="h-8 w-8 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
@@ -71,7 +71,7 @@
 
                     <div class="mt-3 flex flex-col items-center gap-2.5 sm:flex-row">
                         <button type="button" id="btn-toggle-camera"
-                                class="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover sm:w-auto sm:px-5">
+                                class="btn-primary h-9 w-full shrink-0 cursor-pointer justify-center sm:w-auto sm:px-5">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <polygon points="5 3 19 12 5 21 5 3"/>
                             </svg>
@@ -82,7 +82,7 @@
 
                     <div id="camera-error" class="mt-3 hidden rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"></div>
 
-                    <div class="mt-3 rounded-xl border border-line-soft bg-slate-50/70 p-3 text-[12px] text-muted">
+                    <div class="mt-2.5 rounded-xl border border-line-soft bg-slate-50/70 p-2.5 text-[11.5px] text-muted">
                         <p class="mb-1 flex items-center gap-1.5 font-medium text-ink">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                             Petunjuk pemindaian
@@ -195,13 +195,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // Switch tab functions
     function switchTab(mode) {
         if (mode === 'kamera') {
-            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-all bg-primary-soft text-primary';
-            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13.5px] font-medium text-muted transition-all hover:text-ink';
+            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all bg-primary-soft text-primary';
+            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink';
             panelKamera.classList.remove('hidden');
             panelManual.classList.add('hidden');
         } else {
-            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-all bg-primary-soft text-primary';
-            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13.5px] font-medium text-muted transition-all hover:text-ink';
+            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all bg-primary-soft text-primary';
+            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink';
             panelManual.classList.remove('hidden');
             panelKamera.classList.add('hidden');
             stopCamera();
@@ -277,8 +277,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const size = Math.floor(minDim * 0.72);
                     return { width: size, height: size };
                 },
-                // Samakan rasio dengan kotak viewport: 24:9 di desktop, 4:3 di mobile.
-                aspectRatio: window.innerWidth >= 640 ? 2.667 : 1.333
+                // Samakan rasio dengan kotak viewport: 28:9 di desktop, 4:3 di mobile.
+                aspectRatio: window.innerWidth >= 640 ? 3.111 : 1.333
             };
 
             await html5QrCode.start(
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </svg>
                 <span>Hentikan Kamera</span>
             `;
-            btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-800 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-slate-900 sm:w-auto sm:px-5';
+            btnToggleCamera.className = 'flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-800 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-slate-900 sm:w-auto sm:px-5';
         } catch (err) {
             console.error('Error menyalakan kamera:', err);
             isScanning = false;
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </svg>
             <span>Mulai Kamera</span>
         `;
-        btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover sm:w-auto sm:px-5';
+        btnToggleCamera.className = 'btn-primary h-9 w-full shrink-0 cursor-pointer justify-center sm:w-auto sm:px-5';
     }
 
     // Handler saat scan berhasil
