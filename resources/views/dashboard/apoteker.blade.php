@@ -52,7 +52,7 @@
     <section class="card-lg mt-5 p-5 lg:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="section-title">Resep masuk terbaru</h2>
-            <a href="{{ route('apoteker.resep.index') }}" class="btn-secondary btn-sm">Lihat semua resep</a>
+            <a href="{{ route('apoteker.resep.index') }}" class="text-[12.5px] font-semibold text-primary no-underline hover:underline sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:px-3 sm:py-1.5 sm:text-muted sm:hover:text-ink">Lihat semua resep</a>
         </div>
 
         @if ($apotekerData['resep']->isEmpty())
@@ -71,24 +71,26 @@
                             default => ['pill-neutral', ucfirst((string) $item->status)],
                         };
                     @endphp
-                    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-line px-4 py-3">
-                        <div class="min-w-0">
-                            <p class="truncate text-[14px] font-semibold text-ink">{{ $kode }} · {{ $item->visit->patient->nama_lengkap }}</p>
-                            <p class="mt-0.5 truncate text-[12.5px] text-muted">
-                                {{ $item->visit->doctor?->user?->name ?? 'Dokter' }} · {{ $item->visit->poli?->nama ?? 'Poli' }} · {{ $item->created_at?->format('H.i') }}
-                            </p>
+                    <div class="rounded-[12px] border border-line px-4 py-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="min-w-0 truncate text-[14px] font-semibold text-ink">{{ $kode }} · {{ $item->visit->patient->nama_lengkap }}</p>
+                            <span class="{{ $pill }} shrink-0">{{ $label }}</span>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <span class="{{ $pill }}">{{ $label }}</span>
-                            @if ($item->status === 'menunggu')
-                                <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm">Proses</a>
-                            @else
+                        <p class="mt-0.5 truncate text-[12.5px] text-muted">
+                            {{ $item->visit->doctor?->user?->name ?? 'Dokter' }} · {{ $item->visit->poli?->nama ?? 'Poli' }} · {{ $item->created_at?->format('H.i') }}
+                        </p>
+                        @if ($item->status === 'menunggu')
+                            <div class="mt-3 flex justify-end">
+                                <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm w-full justify-center sm:w-auto">Proses</a>
+                            </div>
+                        @else
+                            <div class="mt-1 flex justify-end">
                                 <a href="{{ route('apoteker.resep.show', $item) }}" aria-label="Buka {{ $kode }}"
                                    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted no-underline hover:bg-slate-50 hover:text-ink">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                                 </a>
-                            @endif
-                        </div>
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>

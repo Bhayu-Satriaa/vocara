@@ -435,3 +435,10 @@ Catatan perilaku:
 - Stok obat: tombol "Stok masuk" & "Tambah obat" dipindah ke baris filter di dalam kartu, filter utama "Filter" (bukan Terapkan), KPI memakai ikon, tabel jadi kartu di mobile.
 - Cetak etiket: tombol cetak rata kanan, panel kanan dipecah jadi kartu "Status resep" dan "Isi etiket" terpisah.
 - Migrasi `2026_12_21_1000028_create_pembatalan_janji_table` & `tambah_kategori_dan_kedaluwarsa_medicines` sudah dijalankan di MySQL lokal (perbaikan QueryException kolom `kategori` pada stok obat).
+### Mobile apoteker (Des 2026)
+
+- Dashboard: KPI 2×2, "Lihat semua resep" jadi tautan teks biru di mobile, kartu resep masuk terbaru bertumpuk (judul `RSP-xxxx · nama` + pill status di kanan, meta dokter · poli · jam, tombol Proses lebar penuh untuk menunggu / chevron kanan bawah untuk lainnya).
+- Daftar resep: tab status & pencarian penuh di mobile, filter poli / tanggal (bawaan "Hari ini") / tombol Filter; kartu resep berisi pill kode biru + pill status, nama pasien, `RM · dokter · poli`, nama obat, `n obat · aturan pakai`, tombol Proses lebar penuh untuk menunggu (status lain tanpa tombol).
+- Stok obat: filter kategori & status auto-submit (tanpa tombol Filter di mobile), tombol "Stok masuk" & "+ Tambah obat" 50:50 di baris sendiri, kartu obat tanpa tombol (seluruh kartu membuka detail) dengan ringkasan `stok satuan · min X · ED tanggal`.
+- Cetak etiket: satu kolom; tombol "Cetak N etiket" lebar penuh di mobile; badge status menempel di kanan judul "Status resep"; pratinjau etiket judul normal dan nama pasien · RM semi-bold.
+- Scan penyerahan: sama dengan halaman Scan QR pasien (lihat bagian petugas) — kartu kanan (Resep siap diserahkan, Scan terakhir) menumpuk di bawah kamera pada mobile.

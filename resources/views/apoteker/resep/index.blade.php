@@ -83,8 +83,8 @@
                 @endforeach
             </select>
             <select name="tanggal" aria-label="Filter tanggal" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
-                <option value="" @selected($filterTanggal === '')>7 hari terakhir</option>
                 <option value="hari_ini" @selected($filterTanggal === 'hari_ini')>Hari ini</option>
+                <option value="" @selected($filterTanggal === '')>7 hari terakhir</option>
             </select>
             <button type="submit" class="btn-primary h-10 flex-1 justify-center px-4 sm:flex-none">Filter</button>
         </form>
@@ -173,25 +173,20 @@
                 @endphp
                 <div class="rounded-[12px] border border-line p-3.5">
                     <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="font-mono text-[12.5px] font-semibold text-ink">{{ $kode }}</p>
-                            <p class="mt-0.5 truncate text-[14px] font-semibold text-ink">{{ $item->visit->patient->nama_lengkap }}</p>
-                            <p class="text-[12px] text-muted">{{ $item->visit->patient->no_rm ?? 'RM belum terbit' }}</p>
-                        </div>
+                        <span class="pill-primary font-mono">{{ $kode }}</span>
                         <span class="{{ $pill }} shrink-0">{{ $label }}</span>
                     </div>
-                    <p class="mt-2 text-[12px] text-muted">{{ $item->visit->doctor?->user?->name ?? '—' }} · {{ $item->visit->poli?->nama ?? '—' }}</p>
+                    <p class="mt-2 truncate text-[14px] font-semibold text-ink">{{ $item->visit->patient->nama_lengkap }}</p>
+                    <p class="text-[12px] text-muted">
+                        {{ $item->visit->patient->no_rm ?? 'RM belum terbit' }} · {{ $item->visit->doctor?->user?->name ?? '—' }} · {{ $item->visit->poli?->nama ?? '—' }}
+                    </p>
                     @if ($obatPertama)
-                        <p class="mt-1 text-[12.5px] font-semibold text-ink">{{ $obatPertama->nama_obat ?: $obatPertama->medicine?->nama }}</p>
-                        <p class="text-[12px] text-muted">{{ $item->items->count() }} obat · {{ $obatPertama->dosis ?: 'dosis —' }} · {{ $obatPertama->aturan_pakai ?: 'aturan pakai —' }}</p>
+                        <p class="mt-2 text-[12.5px] font-semibold text-ink">{{ $obatPertama->nama_obat ?: $obatPertama->medicine?->nama }}</p>
+                        <p class="text-[12px] text-muted">{{ $item->items->count() }} obat · {{ $obatPertama->aturan_pakai ?: 'aturan pakai —' }}</p>
                     @endif
-                    <div class="mt-3 flex justify-end">
-                        @if ($item->status === 'menunggu')
-                            <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm">Proses</a>
-                        @else
-                            <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-secondary btn-sm">Lihat detail</a>
-                        @endif
-                    </div>
+                    @if ($item->status === 'menunggu')
+                        <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm mt-3 w-full justify-center">Proses</a>
+                    @endif
                 </div>
             @empty
                 <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada resep pada filter ini.</p>

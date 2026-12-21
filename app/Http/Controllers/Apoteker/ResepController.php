@@ -27,7 +27,7 @@ class ResepController extends Controller
     {
         $status = (string) $request->input('status', 'semua');
         $q = trim((string) $request->input('q', ''));
-        $tanggal = (string) $request->input('tanggal', '');
+        $tanggal = (string) $request->input('tanggal', 'hari_ini');
 
         // Filter dokter (opsional). Nilai asing/terhapus diabaikan -> semua dokter.
         $daftarDokter = Doctor::query()
@@ -53,7 +53,7 @@ class ResepController extends Controller
             $status = 'semua';
         }
         if (! in_array($tanggal, ['', 'hari_ini'], true)) {
-            $tanggal = '';
+            $tanggal = 'hari_ini';
         }
 
         $query = Prescription::with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])

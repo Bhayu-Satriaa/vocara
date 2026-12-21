@@ -46,20 +46,20 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama obat..." class="h-10 w-full rounded-[8px] border border-line bg-surface pr-3 pl-9 text-[13px] text-ink placeholder:text-muted focus:border-primary focus:outline-none">
             </label>
-            <select name="kategori" aria-label="Filter kategori" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+            <select name="kategori" aria-label="Filter kategori" onchange="this.form.submit()" class="h-10 min-w-0 flex-none rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:px-3 sm:text-[13px]">
                 <option value="">Semua kategori</option>
                 @foreach ($daftarKategori as $kat)
                     <option value="{{ $kat }}" @selected($kategori === $kat)>{{ $kat }}</option>
                 @endforeach
             </select>
-            <select name="status" aria-label="Filter status" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+            <select name="status" aria-label="Filter status" onchange="this.form.submit()" class="h-10 min-w-0 flex-none rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:px-3 sm:text-[13px]">
                 <option value="semua" @selected($status === 'semua')>Semua status</option>
                 <option value="aman" @selected($status === 'aman')>Aman</option>
                 <option value="menipis" @selected($status === 'menipis')>Menipis</option>
                 <option value="habis" @selected($status === 'habis')>Habis</option>
                 <option value="kedaluwarsa" @selected($status === 'kedaluwarsa')>Segera kedaluwarsa</option>
             </select>
-            <button type="submit" class="btn-primary h-10 flex-1 justify-center px-4 sm:flex-none">Filter</button>
+            <button type="submit" class="btn-primary hidden h-10 justify-center px-4 sm:inline-flex">Filter</button>
             @if ($q !== '' || $kategori !== '' || $status !== 'semua')
                 <a href="{{ route('apoteker.stok.index') }}" class="text-[12.5px] text-muted hover:text-ink no-underline">Reset</a>
             @endif
@@ -117,23 +117,18 @@
         <div class="mt-4 space-y-2.5 md:hidden">
             @forelse ($obat as $m)
                 @php [$pillM, $labelM] = $statusPill($m); @endphp
-                <div class="rounded-[12px] border border-line p-3.5">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="truncate text-[14px] font-semibold text-ink">{{ $m->nama }}</p>
-                            <p class="font-mono text-[11.5px] text-muted">{{ $m->kode }} · {{ $m->kategori ?: '—' }}</p>
-                        </div>
+                <button type="button" data-detail-obat="{{ $m->id }}" class="block w-full rounded-[12px] border border-line p-3.5 text-left">
+                    <span class="flex items-start justify-between gap-3">
+                        <span class="min-w-0">
+                            <span class="block truncate text-[14px] font-semibold text-ink">{{ $m->nama }}</span>
+                            <span class="block font-mono text-[11.5px] text-muted">{{ $m->kode }} · {{ $m->kategori ?: '—' }}</span>
+                        </span>
                         <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
-                    </div>
-                    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
-                        <span>Stok <b class="text-ink">{{ $m->stok }} {{ $m->satuan }}</b></span>
-                        <span>Min <b class="text-ink">{{ $m->stok_minimum }}</b></span>
-                        <span>ED {{ $m->tgl_kedaluwarsa?->locale('id')->translatedFormat('d M Y') ?? '—' }}</span>
-                    </div>
-                    <div class="mt-3 flex justify-end">
-                        <button type="button" data-detail-obat="{{ $m->id }}" class="btn-secondary btn-sm">Lihat detail</button>
-                    </div>
-                </div>
+                    </span>
+                    <span class="mt-2 block text-[12px] text-muted">
+                        <b class="font-semibold text-ink">{{ $m->stok }} {{ $m->satuan }}</b> · min {{ $m->stok_minimum }} · {{ $m->tgl_kedaluwarsa?->locale('id')->translatedFormat('d M Y') ?? '—' }}
+                    </span>
+                </button>
             @empty
                 <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada obat yang cocok.</p>
             @endforelse
