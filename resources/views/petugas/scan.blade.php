@@ -43,7 +43,7 @@
                         </select>
                     </div>
 
-                    <div class="relative mx-auto w-full max-w-[720px] overflow-hidden rounded-xl border border-line bg-slate-950">
+                    <div class="relative w-full overflow-hidden rounded-xl border border-line bg-slate-950">
                         <div id="reader" class="aspect-[4/3] w-full sm:aspect-[16/9]"></div>
 
                         <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
