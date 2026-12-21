@@ -11,6 +11,13 @@
             'petugas' => 'pill-green',
             'apoteker' => 'pill-amber',
         ];
+        // Avatar lingkaran ikut warna role masing-masing.
+        $warnaAvatar = [
+            'admin' => 'bg-primary-soft text-primary',
+            'dokter' => 'bg-indigo-soft text-indigo-ink',
+            'petugas' => 'bg-green-soft text-green-ink',
+            'apoteker' => 'bg-amber-soft text-amber-ink',
+        ];
     @endphp
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -47,7 +54,7 @@
                 @endphp
                 <div class="rounded-[12px] border border-line p-3.5">
                     <div class="flex items-center gap-3">
-                        <span class="avatar">{{ $inisialM }}</span>
+                        <span class="avatar {{ $warnaAvatar[$u->role] ?? '' }}">{{ $inisialM }}</span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-[14px] font-semibold text-ink">{{ $u->name }}</p>
                             <p class="truncate text-[12px] text-muted">{{ $u->email }}</p>
@@ -95,7 +102,7 @@
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
-                                    <span class="avatar">{{ $inisial }}</span>
+                                    <span class="avatar {{ $warnaAvatar[$u->role] ?? '' }}">{{ $inisial }}</span>
                                     <div class="min-w-0">
                                         <p class="cell-strong truncate">{{ $u->name }}</p>
                                         <p class="cell-muted truncate">{{ $u->email }}</p>
