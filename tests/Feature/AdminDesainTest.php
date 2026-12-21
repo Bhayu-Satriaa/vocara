@@ -150,4 +150,24 @@ class AdminDesainTest extends TestCase
             ->assertSee('Semua aksi')
             ->assertSee('Cari pengguna atau detail...');
     }
+
+    public function test_scan_qr_pasien_lebar_dua_kolom_dengan_scan_terakhir(): void
+    {
+        $admin = $this->admin();
+        $pasien = Patient::query()->create([
+            'nama_lengkap' => 'Siti Aminah', 'no_rm' => 'RM-000214', 'no_wa' => '081234567890',
+            'tgl_lahir' => '1992-03-12', 'jenis_kelamin' => 'P', 'qr_token' => (string) Str::uuid(),
+            'verification_status' => 'terverifikasi',
+        ]);
+        \App\Models\QrScanLog::query()->create([
+            'patient_id' => $pasien->id, 'scanned_by' => $admin->id, 'konteks' => 'checkin',
+        ]);
+
+        $this->actingAs($admin)->get(route('petugas.scan'))
+            ->assertOk()
+            ->assertSee('Pindai kartu QR pasien untuk check-in dan verifikasi identitas.')
+            ->assertSee('Scan terakhir')
+            ->assertSee('Berhasil')
+            ->assertSee('RM-000214');
+    }
 }

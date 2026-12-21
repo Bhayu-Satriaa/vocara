@@ -23,10 +23,12 @@ use Illuminate\View\View;
  */
 class PemindaianQrController extends Controller
 {
-    /** Form input token QR. */
+    /** Form input token QR + riwayat scan terakhir. */
     public function form(): View
     {
-        return view('petugas.scan');
+        return view('petugas.scan', [
+            'scanTerakhir' => QrScanLog::query()->with('patient')->latest('id')->limit(5)->get(),
+        ]);
     }
 
     /** Cari pasien dari token hasil scan, lalu catat scan-nya. */
