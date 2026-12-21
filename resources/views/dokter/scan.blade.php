@@ -191,13 +191,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // Switch tab functions
     function switchTab(mode) {
         if (mode === 'kamera') {
-            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all bg-primary-soft text-primary';
-            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink';
+            tabKameraBtn.className = 'flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all bg-primary-soft text-primary';
+            tabManualBtn.className = 'flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink';
             panelKamera.classList.remove('hidden');
             panelManual.classList.add('hidden');
         } else {
-            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all bg-primary-soft text-primary';
-            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink';
+            tabManualBtn.className = 'flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition-all bg-primary-soft text-primary';
+            tabKameraBtn.className = 'flex items-center justify-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-medium text-muted transition-all hover:text-ink';
             panelManual.classList.remove('hidden');
             panelKamera.classList.add('hidden');
             stopCamera();
