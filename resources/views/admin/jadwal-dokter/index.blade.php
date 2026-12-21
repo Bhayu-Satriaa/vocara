@@ -337,6 +337,10 @@
                                 </select>
                             </div>`;
                     isi.innerHTML = `
+                        <button type="button" data-kembali-kalender class="mb-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary hover:underline">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                            Kembali ke detail jadwal
+                        </button>
                         <form method="POST" action="${action}" class="space-y-4">
                             <input type="hidden" name="_token" value="${esc(csrf)}">
                             ${mode === 'ubah' ? '<input type="hidden" name="_method" value="PUT">' : ''}
@@ -367,7 +371,7 @@
                                 Jadwal aktif
                             </label>
                             <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-                                <button type="button" id="kembali-kalender" class="btn-secondary btn-lg sm:w-auto">Kembali ke kalender</button>
+                                <button type="button" data-kembali-kalender class="btn-secondary btn-lg sm:w-auto">Kembali ke detail jadwal</button>
                                 <button type="submit" class="btn-primary btn-lg sm:w-auto">${mode === 'ubah' ? 'Simpan perubahan' : 'Simpan jadwal'}</button>
                             </div>
                         </form>`;
@@ -392,7 +396,7 @@
 
                     if (e.target.id === 'tombol-tambah-hari-dokter' && dokterAktif) {
                         formJadwal('tambah', dokterAktif);
-                    } else if (e.target.id === 'kembali-kalender' && dokterAktif) {
+                    } else if (e.target.closest('[data-kembali-kalender]') && dokterAktif) {
                         renderKalender(dokterAktif);
                     } else if (e.target.closest('[data-ubah-jadwal]') && dokterAktif) {
                         const id = Number(e.target.closest('[data-ubah-jadwal]').dataset.ubahJadwal);
