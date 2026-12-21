@@ -11,7 +11,7 @@
             ['label' => 'Janji Saya', 'sub' => 'Cek & batalkan janji', 'href' => route('pasien.janji.saya'), 'ikon' => 'daftar'],
             ['label' => 'Kartu QR', 'sub' => 'QR untuk check-in', 'href' => route('pasien.qr'), 'ikon' => 'kartu'],
             ['label' => 'Data Diri', 'sub' => 'Profil anggota keluarga', 'href' => route('pasien.profil'), 'ikon' => 'user'],
-            ['label' => 'Tanya Asisten AI', 'sub' => 'Keluhan & pilih poli', 'href' => route('pasien.chat'), 'ikon' => 'chat'],
+            ['label' => 'Tanya Chatbot', 'sub' => 'Buat janji temu & FAQ', 'href' => route('pasien.chat'), 'ikon' => 'chat'],
         ];
         $janjiBerikut = $pasien ? ($ringkasan['janji']->first() ?? null) : null;
         $terakhir = $pasien ? $ringkasan['terakhir'] : null;

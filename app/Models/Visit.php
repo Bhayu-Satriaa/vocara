@@ -83,6 +83,11 @@ class Visit extends Model
         return $this->hasOne(TriageResult::class);
     }
 
+    public function pembatalanJanji(): HasMany
+    {
+        return $this->hasMany(PembatalanJanji::class, 'visit_id');
+    }
+
     public function dibatalkan(): bool
     {
         return $this->status === 'batal';
