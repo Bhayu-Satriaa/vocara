@@ -5,7 +5,7 @@
 @section('isi')
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <h1 class="page-title">Akun staf</h1>
+            <h1 class="page-title">Akun Staf</h1>
             <p class="page-sub">Buat dan ubah akun dokter, petugas, apoteker, dan admin.</p>
         </div>
         <button type="button" data-buka-akun class="btn-primary shrink-0">
@@ -22,8 +22,8 @@
             </a>
             @foreach (\App\Models\User::ROLE_STAF as $r)
                 <a href="{{ route('admin.akun-staf.index', ['role' => $r]) }}"
-                   class="{{ $roleFilter === $r ? 'bg-primary-soft text-primary' : 'border border-line bg-surface text-muted hover:text-ink' }} rounded-lg px-3 py-2 text-[12.5px] font-semibold no-underline capitalize">
-                    {{ $r }}
+                   class="{{ $roleFilter === $r ? 'bg-primary-soft text-primary' : 'border border-line bg-surface text-muted hover:text-ink' }} rounded-lg px-3 py-2 text-[12.5px] font-semibold no-underline">
+                    {{ $r }} ({{ $jumlahRole[$r] ?? 0 }})
                 </a>
             @endforeach
         </div>
@@ -33,7 +33,6 @@
                 <thead>
                     <tr class="table-head">
                         <th class="rounded-l-lg px-4 py-3 font-semibold">Nama</th>
-                        <th class="px-4 py-3 font-semibold">Email</th>
                         <th class="px-4 py-3 font-semibold">Role</th>
                         <th class="px-4 py-3 font-semibold">Status</th>
                         <th class="rounded-r-lg px-4 py-3 text-right font-semibold">Aksi</th>
@@ -49,31 +48,27 @@
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
                                     <span class="avatar">{{ $inisial }}</span>
-                                    <span class="cell-strong">{{ $u->name }}</span>
+                                    <div class="min-w-0">
+                                        <p class="cell-strong truncate">{{ $u->name }}</p>
+                                        <p class="cell-muted truncate">{{ $u->email }}</p>
+                                    </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-3 text-[12.5px] text-muted">{{ $u->email }}</td>
                             <td class="px-4 py-3"><span class="pill-primary capitalize">{{ $u->role }}</span></td>
                             <td class="px-4 py-3">
-                                <span class="{{ $u->is_active ? 'pill-green' : 'pill-danger' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                <span class="{{ $u->is_active ? 'pill-green' : 'pill-neutral' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-1">
+                                <div class="flex items-center justify-end gap-2">
                                     <button type="button" aria-label="Ubah akun {{ $u->name }}"
                                             data-buka-akun data-id="{{ $u->id }}" data-name="{{ $u->name }}" data-email="{{ $u->email }}"
                                             data-role="{{ $u->role }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
-                                            class="icon-btn">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-                                    </button>
+                                            class="btn-secondary btn-sm">Ubah</button>
                                     @if ($u->id !== auth()->id())
                                         <button type="button" aria-label="{{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $u->name }}"
                                                 data-buka-status data-id="{{ $u->id }}" data-nama="{{ $u->name }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
-                                                class="icon-btn {{ $u->is_active ? 'hover:text-danger' : 'hover:text-green-ink' }}">
-                                            @if ($u->is_active)
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>
-                                            @else
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                                            @endif
+                                                class="btn-secondary btn-sm {{ $u->is_active ? 'text-danger' : 'text-primary' }}">
+                                            {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     @endif
                                 </div>
@@ -81,7 +76,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-10 text-center text-[13px] text-muted">Belum ada akun staf.</td>
+                            <td colspan="4" class="px-4 py-10 text-center text-[13px] text-muted">Belum ada akun staf.</td>
                         </tr>
                     @endforelse
                 </tbody>

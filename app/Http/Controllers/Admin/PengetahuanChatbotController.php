@@ -15,7 +15,7 @@ class PengetahuanChatbotController extends Controller
         $pengetahuan = ChatbotKnowledge::query()
             ->orderBy('kategori')
             ->orderBy('pertanyaan')
-            ->paginate(15);
+            ->paginate(5);
 
         return view('admin.pengetahuan-chatbot.index', ['pengetahuan' => $pengetahuan]);
     }

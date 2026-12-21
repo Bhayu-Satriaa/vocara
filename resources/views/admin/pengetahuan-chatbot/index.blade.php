@@ -5,7 +5,7 @@
 @section('isi')
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <h1 class="page-title">Pengetahuan chatbot</h1>
+            <h1 class="page-title">Pengetahuan Chatbot</h1>
             <p class="page-sub">Pertanyaan pasien dan jawaban yang dipakai chatbot.</p>
         </div>
         <button type="button" data-buka-pengetahuan class="btn-primary shrink-0">
@@ -15,6 +15,8 @@
     </div>
 
     <div class="card-lg p-5 lg:p-6">
+        <p class="mb-3 text-[13px] font-medium text-muted">{{ $pengetahuan->total() }} pengetahuan</p>
+
         <div class="overflow-x-auto">
             <table class="w-full min-w-[820px] text-left">
                 <thead>
@@ -36,18 +38,14 @@
                                 <span class="{{ $item->is_active ? 'pill-green' : 'pill-danger' }}">{{ $item->is_active ? 'Dipakai' : 'Tidak dipakai' }}</span>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-1">
+                                <div class="flex items-center justify-end gap-2">
                                     <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}"
                                             data-buka-pengetahuan data-id="{{ $item->id }}" data-kategori="{{ $item->kategori }}"
                                             data-pertanyaan="{{ $item->pertanyaan }}" data-jawaban="{{ $item->jawaban }}"
-                                            data-aktif="{{ $item->is_active ? '1' : '0' }}" class="icon-btn">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-                                    </button>
+                                            data-aktif="{{ $item->is_active ? '1' : '0' }}" class="btn-secondary btn-sm">Ubah</button>
                                     <button type="button" aria-label="Hapus pengetahuan {{ $item->pertanyaan }}"
                                             data-buka-hapus-pengetahuan data-id="{{ $item->id }}" data-pertanyaan="{{ $item->pertanyaan }}"
-                                            class="icon-btn hover:text-danger">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                                    </button>
+                                            class="btn-secondary btn-sm text-danger">Hapus</button>
                                 </div>
                             </td>
                         </tr>

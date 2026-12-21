@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -51,11 +52,69 @@ class PasienController extends Controller
         ]);
     }
 
-    /** Detail data diri satu pasien. */
-    public function show(Patient $pasien): View
+    /** Detail data diri satu pasien (halaman penuh atau JSON untuk modal di halaman Data pasien). */
+    public function show(Request $request, Patient $pasien): View|JsonResponse
     {
-        return view('admin.pasien-detail', [
-            'pasien' => $pasien->load(['user', 'verifier']),
+        $pasien->load([
+            'user',
+            'verifier',
+            'visits' => fn ($query) => $query
+                ->with(['poli', 'doctor.user', 'medicalRecord.diagnoses.disease'])
+                ->orderByDesc('tgl_kunjungan')
+                ->orderByDesc('jam'),
+        ]);
+
+        if (! $request->wantsJson() && $request->query('format') !== 'json') {
+            return view('admin.pasien-detail', ['pasien' => $pasien]);
+        }
+
+        $kunjungan = $pasien->visits->where('status', '!=', 'batal')->values();
+        $terakhir = $kunjungan->first();
+
+        $inisial = collect(explode(' ', (string) $pasien->nama_lengkap))
+            ->filter()
+            ->map(fn ($kata) => mb_substr($kata, 0, 1))
+            ->take(2)
+            ->implode('');
+
+        $riwayat = $pasien->visits->map(function ($visit) {
+            $diagnosis = collect($visit->medicalRecord?->diagnoses ?? [])
+                ->map(fn ($d) => trim(($d->disease?->kode_icd10 ?? '').' — '.($d->disease?->nama ?? ''), ' —'))
+                ->filter()
+                ->implode(', ');
+
+            return [
+                'tanggal' => $visit->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') ?? '-',
+                'poli' => $visit->poli?->nama ?? '-',
+                'dokter' => $visit->doctor?->user?->name ?? '-',
+                'diagnosis' => $diagnosis !== '' ? $diagnosis : '—',
+            ];
+        })->values()->all();
+
+        return response()->json([
+            'nama_lengkap' => $pasien->nama_lengkap,
+            'inisial' => $inisial,
+            'no_rm' => $pasien->no_rm,
+            'no_wa' => $pasien->no_wa,
+            'tgl_lahir' => $pasien->tgl_lahir?->format('d/m/Y') ?? '-',
+            'jenis_kelamin' => $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
+            'golongan_darah' => $pasien->golongan_darah ?: '-',
+            'alamat' => $pasien->alamat ?: '-',
+            'alergi' => $pasien->alergi ?: 'Tidak ada',
+            'terverifikasi' => $pasien->sudahTerverifikasi(),
+            'verifikator' => $pasien->verifier?->name,
+            'qr_token' => $pasien->qr_token,
+            'qr_svg' => \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+                ->size(140)
+                ->margin(1)
+                ->generate($pasien->qr_token ?: ($pasien->no_rm ?: (string) $pasien->id)),
+            'statistik' => [
+                'total_kunjungan' => $kunjungan->count(),
+                'kunjungan_terakhir' => $terakhir?->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') ?? '—',
+                'poli_terakhir' => $terakhir?->poli?->nama ?? '—',
+            ],
+            'riwayat' => $riwayat,
+            'cetak_url' => route('petugas.pasien.kartu', $pasien),
         ]);
     }
 }

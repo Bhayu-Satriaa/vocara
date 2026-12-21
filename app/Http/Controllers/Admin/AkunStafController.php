@@ -16,19 +16,25 @@ class AkunStafController extends Controller
     {
         $role = $request->query('role', 'semua');
         $jumlah = User::query()->whereIn('role', User::ROLE_STAF)->count();
+        $jumlahRole = User::query()
+            ->whereIn('role', User::ROLE_STAF)
+            ->selectRaw('role, count(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
 
         $akun = User::query()
             ->whereIn('role', User::ROLE_STAF)
             ->when(in_array($role, User::ROLE_STAF, true), fn ($query) => $query->where('role', $role))
             ->orderBy('role')
             ->orderBy('name')
-            ->paginate(15)
+            ->paginate(6)
             ->withQueryString();
 
         return view('admin.akun-staf.index', [
             'akun' => $akun,
             'roleFilter' => in_array($role, User::ROLE_STAF, true) ? $role : 'semua',
             'jumlah' => $jumlah,
+            'jumlahRole' => $jumlahRole,
         ]);
     }
 

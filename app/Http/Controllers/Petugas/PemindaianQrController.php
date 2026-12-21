@@ -101,7 +101,9 @@ class PemindaianQrController extends Controller
         );
 
         return redirect()
-            ->route('petugas.scan.hasil', $pasien)
+            ->to($request->input('kembali') === 'antrean'
+                ? route('petugas.antrean.index')
+                : route('petugas.scan.hasil', $pasien))
             ->with('sukses', "Identitas {$pasien->nama_lengkap} ({$pasien->no_rm}) berhasil diverifikasi.");
     }
 

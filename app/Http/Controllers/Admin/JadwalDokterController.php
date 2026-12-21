@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
+use App\Models\Poli;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -14,16 +16,51 @@ class JadwalDokterController extends Controller
 {
     public const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
 
-    /** Daftar dokter, pilih satu untuk mengatur jadwalnya. */
-    public function index(): View
+    /** Kalender praktik dokter mingguan per poli (desain Figma 06 · Jadwal Dokter). */
+    public function index(Request $request): View
     {
-        $dokter = Doctor::query()
-            ->with(['user', 'poli'])
-            ->withCount(['schedules as jadwal_aktif_count' => fn ($q) => $q->where('is_active', true)])
-            ->orderBy('id')
-            ->paginate(15);
+        $mingguInput = (string) $request->query('minggu', '');
+        $senin = today()->startOfWeek(Carbon::MONDAY);
 
-        return view('admin.jadwal-dokter.index', ['dokter' => $dokter]);
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $mingguInput, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            $senin = Carbon::createFromDate((int) $m[1], (int) $m[2], (int) $m[3])->startOfWeek(Carbon::MONDAY);
+        }
+
+        $sampai = $senin->copy()->addDays(6);
+
+        $polis = Poli::query()->where('is_active', true)->orderBy('nama')->get();
+        $poliId = (int) $request->query('poli_id');
+        if (! $polis->contains('id', $poliId)) {
+            $poliId = null;
+        }
+
+        $semuaJadwal = DoctorSchedule::query()
+            ->with(['doctor.user', 'doctor.poli'])
+            ->where('is_active', true)
+            ->when($poliId, fn ($query) => $query->whereHas('doctor', fn ($d) => $d->where('poli_id', $poliId)))
+            ->orderBy('jam_mulai')
+            ->get();
+
+        $dokter = Doctor::query()
+            ->with(['user', 'poli', 'schedules' => fn ($q) => $q->where('is_active', true)])
+            ->orderBy('id')
+            ->get();
+
+        return view('admin.jadwal-dokter.index', [
+            'senin' => $senin,
+            'sampai' => $sampai,
+            'hari' => collect(range(0, 6))->map(fn ($i) => $senin->copy()->addDays($i)),
+            'jadwalPerHari' => $semuaJadwal->groupBy('hari'),
+            'polis' => $polis,
+            'poliId' => $poliId,
+            'dokterUntukModal' => $dokter->map(fn (Doctor $d) => [
+                'id' => $d->id,
+                'nama' => $d->user->name ?? '-',
+                'poli' => $d->poli->nama ?? '-',
+                'hari_terpakai' => $d->schedules->pluck('hari')->all(),
+            ])->values(),
+        ]);
     }
 
     /** Jadwal satu dokter + form tambah. */

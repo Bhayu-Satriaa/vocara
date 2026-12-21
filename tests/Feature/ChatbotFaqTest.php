@@ -80,7 +80,7 @@ class ChatbotFaqTest extends TestCase
         $this->actingAs(User::factory()->role('admin')->create())
             ->get(route('admin.pengetahuan-chatbot.index'))
             ->assertOk()
-            ->assertSee('Pengetahuan chatbot');
+            ->assertSee('Pengetahuan Chatbot');
     }
 
     public function test_staf_di_luar_admin_tidak_bisa_membuka_kelola_pengetahuan(): void

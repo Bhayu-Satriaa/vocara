@@ -127,10 +127,12 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3">
-                                <a href="{{ route('admin.pasien.show', $p) }}" aria-label="Detail {{ $p->nama_lengkap }}"
-                                   class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
+                                <button type="button" data-detail-pasien="{{ $p->id }}" data-detail-url="{{ route('admin.pasien.show', $p) }}"
+                                        data-nama="{{ $p->nama_lengkap }}"
+                                        aria-label="Detail {{ $p->nama_lengkap }}"
+                                        class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                </a>
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -177,6 +179,8 @@
             ])
         </div>
     </dialog>
+
+    @include('admin._modal-detail-pasien')
 
     @if ($errors->any())
         @push('scripts')

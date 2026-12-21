@@ -108,7 +108,7 @@ class LaporanController extends Controller
             })
             ->latest('created_at')
             ->orderByDesc('id')
-            ->paginate(20)
+            ->paginate(5)
             ->withQueryString();
     }
 }

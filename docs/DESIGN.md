@@ -399,3 +399,13 @@ Catatan perilaku:
 4. Tabel/kartu mengikuti pola Figma (radius, border, shadow, pill status, paginasi panah).
 5. Tersedia versi mobile 390 (kartu stacked, bottom sheet untuk modal, dropdown profil).
 6. `npm run build`, lalu cek lebar 1440px dan 390px.
+
+### Pembaruan desain admin (Des 2026)
+
+- Dashboard admin: tombol kanan atas `+ Tambah akun` (menuju halaman Tambah akun staf), bukan lagi Pasien walk-in.
+- Data pasien: detail pasien tampil sebagai modal lebar (`admin/_modal-detail-pasien.blade.php`, data dari `admin.pasien.show?format=json`) berisi kartu profil, kartu QR, 3 statistik kunjungan, dan riwayat kunjungan. Halaman `/dashboard/pasien/{id}/detail` tetap ada untuk akses langsung.
+- Antrean admin (`resources/views/admin/antrean.blade.php`): 5 kartu KPI gradien, tab Semua antrean / Perlu verifikasi (n) / Booking online (n), filter cari + poli + status, kolom No., Pasien, Kontak & tgl lahir, Poli, Terdaftar, Status, Aksi, plus modal Verifikasi data diri (04a) dan Tolak pendaftaran (04b). Petugas memakai halaman antreannya sendiri (`petugas/antrean/index.blade.php`).
+- Jadwal dokter: kalender praktik mingguan 7 kolom per poli dengan warna poli, navigasi minggu, filter poli, pil poli, kartu jadwal (jam, dokter, kuota) yang menaut ke halaman atur jadwal dokter, dan modal Tambah jadwal dengan pilihan dokter + hari tersedia.
+- Akun staf: tanpa kartu statistik, tab role dengan jumlah `Semua (n)` / `dokter (n)` dst, tabel Nama (avatar + email), Role, Status, Aksi berteks Ubah / Nonaktifkan / Aktifkan, paginasi 6 baris.
+- Pengetahuan chatbot: label jumlah `n pengetahuan`, aksi berteks Ubah / Hapus, paginasi 5 baris.
+- Laporan & log: dua panel terpisah (Rekap kunjungan per poli dengan filter tanggal + Ekspor CSV + baris Total; Log aktivitas dengan filter aksi + cari), log 5 baris per halaman.
