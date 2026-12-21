@@ -218,7 +218,7 @@
                             @endswitch
                             <span class="hide-collapsed">{{ $item['label'] }}</span>
                             @if (! empty($item['badge']))
-                                <span class="hide-collapsed ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10.5px] leading-none font-semibold tracking-normal tabular-nums {{ $item['aktif'] ? 'bg-primary text-white' : 'bg-white/20 text-white' }}">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
+                                <span class="hide-collapsed ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1 pt-[1.5px] text-[10.5px] leading-none font-semibold tracking-normal tabular-nums {{ $item['aktif'] ? 'bg-primary text-white' : 'bg-white/20 text-white' }}">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
                             @endif
                         </a>
                     @endforeach
