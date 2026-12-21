@@ -69,7 +69,7 @@
         </div>
 
         <div class="mt-5 overflow-x-auto">
-            <div class="grid min-w-[1080px] grid-cols-7 gap-2.5">
+            <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:min-w-[1080px] lg:grid-cols-7">
                 @foreach ($hari as $tanggal)
                     @php
                         $namaHari = $tanggal->locale('id')->translatedFormat('l');
@@ -83,7 +83,7 @@
                         </div>
 
                         @if ($namaHari === 'Minggu' && $daftar->isEmpty())
-                            <div class="flex min-h-[340px] items-center justify-center rounded-[10px] bg-slate-100">
+                            <div class="flex min-h-[88px] items-center justify-center rounded-[10px] bg-slate-100 sm:min-h-[340px]">
                                 <span class="text-[12.5px] font-medium text-faint">Tutup</span>
                             </div>
                         @else
@@ -303,8 +303,8 @@
                                     </div>
                                 </div>`).join('')
                             : (hari === 'Minggu'
-                                ? '<div class="flex min-h-[120px] items-center justify-center rounded-[10px] bg-slate-100 text-[11.5px] font-medium text-faint">Tutup</div>'
-                                : '<div class="flex min-h-[120px] items-center justify-center rounded-[10px] border border-dashed border-line text-[11.5px] text-faint">Kosong</div>');
+                                ? '<div class="flex min-h-[72px] items-center justify-center rounded-[10px] bg-slate-100 text-[11.5px] font-medium text-faint sm:min-h-[120px]">Tutup</div>'
+                                : '<div class="flex min-h-[72px] items-center justify-center rounded-[10px] border border-dashed border-line text-[11.5px] text-faint sm:min-h-[120px]">Kosong</div>');
                         return `
                             <div class="min-w-0 rounded-[12px] border border-line-soft p-2">
                                 <p class="mb-2 truncate px-1 text-[12px] font-semibold text-ink">${esc(hari)}</p>
@@ -314,7 +314,7 @@
 
                     isi.innerHTML = `
                         <div class="overflow-x-auto">
-                            <div class="grid min-w-[820px] grid-cols-7 gap-2">${kolom}</div>
+                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-7 sm:min-w-[820px]">${kolom}</div>
                         </div>
                         <div class="mt-4 flex flex-wrap justify-end gap-2.5">
                             ${d.hari_tersedia.length
