@@ -25,22 +25,23 @@
             ])
         </div>
     @else
-        <div class="mx-auto max-w-4xl">
-            <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <h1 class="page-title">Profil</h1>
-                    <p class="page-sub">
-                        {{ $profil->count() }} dari {{ $maksDataDiri }} data diri di akun ini. Yang bertanda
-                        <strong class="text-ink">Dipakai</strong> adalah identitas pada kartu QR.
-                    </p>
-                </div>
-                @if ($profil->count() < $maksDataDiri)
-                    <button type="button" data-buka-modal="modal-tambah-data-diri" class="btn-primary shrink-0">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                        Tambah data diri
-                    </button>
-                @endif
-            </div>
+        <div class="mb-5">
+            <h1 class="page-title">Profil</h1>
+            <p class="page-sub">
+                {{ $profil->count() }} dari {{ $maksDataDiri }} data diri di akun ini. Yang bertanda
+                <strong class="text-ink">Dipakai</strong> adalah identitas pada kartu QR.
+            </p>
+        </div>
+
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="section-title">Data diri di akun ini</h2>
+            @if ($profil->count() < $maksDataDiri)
+                <button type="button" data-buka-modal="modal-tambah-data-diri" class="btn-primary btn-sm">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Tambah data diri
+                </button>
+            @endif
+        </div>
 
             {{-- Daftar data diri: satu baris per data diri; detail lengkap ada di halaman Ubah. --}}
             <div class="space-y-2.5">
