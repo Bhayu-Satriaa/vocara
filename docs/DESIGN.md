@@ -361,6 +361,36 @@ Aturan wajib:
 - Jangan memakai hex lepas di view — tambahkan token di `@theme` bila belum ada.
 - Navigasi & tombol jangan menunjuk halaman yang belum ada route-nya.
 
+## Status implementasi di web
+
+Redesign web sudah memakai token dan pola di dokumen ini (Blade + Tailwind v4, JS vanilla).
+
+| Halaman | View | Route |
+| --- | --- | --- |
+| Login staf | `auth/login.blade.php` | `login` |
+| Dashboard admin/petugas/dokter/apoteker/pasien | `dashboard/*.blade.php` | `dashboard` |
+| Data Pasien + modal Pasien Baru | `admin/pasien.blade.php` | `admin.pasien.index` |
+| Detail data pasien | `admin/pasien-detail.blade.php` | `admin.pasien.show` |
+| Laporan & log | `admin/laporan.blade.php` | `admin.laporan.index` |
+| Pencarian admin (pasien/akun) | `admin/pencarian.blade.php` | `admin.cari` |
+| Antrean petugas | `petugas/antrean/index.blade.php` | `petugas.antrean.index` |
+| Konfirmasi booking (kalender mingguan + daftar) | `petugas/booking.blade.php` | `petugas.booking.index` |
+| Panggil antrean (TTS + pengaturan suara) | `petugas/panggil.blade.php` | `petugas.panggil.index` |
+| Antrean verifikasi | `petugas/verifikasi.blade.php` | `petugas.verifikasi.index` |
+| Daftar pasien dokter & riwayat | `dokter/antrean.blade.php`, `dokter/riwayat.blade.php` | `dokter.antrean.index`, `dokter.riwayat` |
+| Profil & data diri pasien (modal tambah data diri) | `pasien/profil.blade.php`, `pasien/_form-profil.blade.php` | `pasien.profil.index` |
+| Janji temu saya (modal batal janji) | `pasien/janji-saya.blade.php` | `pasien.janji.saya` |
+| Stok obat (kartu KPI, filter, modal tambah/stok masuk/detail) | `apoteker/stok/index.blade.php` | `apoteker.stok.index` |
+| Cetak etiket (pilih resep + pratinjau) | `apoteker/etiket-index.blade.php` | `apoteker.etiket.index` |
+
+Catatan perilaku:
+
+- Sidebar desktop 240px, collapse 76px (`data-collapsed` + `localStorage`), drawer mobile 280px di bawah 1024px.
+- Modal memakai `<dialog>` dengan kelas `modal-app modal-center` + `sheet-panel`; buka lewat `window.bukaModal(id)`, tutup lewat `data-tutup-modal`.
+- Label wajib memakai `*` merah (`.text-danger`), field wajib validasi HTML5.
+- Pencarian topbar mengarah ke pencarian sesuai role: admin (`admin.cari`), petugas (`petugas.antrean.index?q=`), dokter (`dokter.riwayat?q=`), apoteker (`apoteker.stok.index?q=`), pasien (`pasien.janji.index?q=`).
+- Tabel obat apoteker menambah kolom `kategori` dan `tgl_kedaluwarsa` di `medicines` (migrasi `add_kategori_dan_kedaluwarsa_to_medicines_table`).
+
 ## Checklist halaman baru
 
 1. `@extends('layouts.app')`, isi di `@section('isi')`.

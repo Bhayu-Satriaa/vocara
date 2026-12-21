@@ -114,3 +114,13 @@ ALTER TABLE patients MODIFY nik CHAR(16) NOT NULL;   -- opsional, setelah semua 
 
 ERD bisa dibuat dengan menempelkan isi `klinik_schema.sql` ke ChartDB (chartdb.io),
 dbdiagram.io, atau MySQL Workbench (Reverse Engineer).
+
+## Stok obat (Des 2026)
+
+`medicines` mendapat dua kolom baru lewat migrasi `add_kategori_dan_kedaluwarsa_to_medicines_table`:
+
+- `kategori` (string 60, nullable) — pengelompokan obat di halaman Stok obat.
+- `tgl_kedaluwarsa` (date, nullable) — dipakai kartu "Segera kedaluwarsa" (90 hari ke depan).
+
+`medicine_stock_movements` dipakai untuk mencatat obat masuk/keluar dari halaman Stok obat
+(`tipe`, `jumlah`, `stok_sebelum`, `stok_sesudah`, `keterangan`, `user_id`).

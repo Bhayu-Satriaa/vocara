@@ -25,30 +25,30 @@
                     @csrf
 
                     <div>
-                        <label for="email" class="block text-[13px] font-semibold text-ink">
-                            Email <span data-wajib="email" class="hidden text-rose-500">*</span>
+                        <label for="email" class="label">
+                            Email <span class="text-danger">*</span>
                         </label>
                         <div class="relative mt-1.5">
                             <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
                                    placeholder="Masukkan alamat email"
-                                   class="h-[38px] w-full rounded-lg border border-line bg-slate-50 pl-3.5 pr-10 text-sm text-ink placeholder:text-faint focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
+                                   class="input pr-10">
                             <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-faint">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
                             </span>
                         </div>
                         @error('email')
-                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                            <p class="field-error">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div>
-                        <label for="password" class="block text-[13px] font-semibold text-ink">
-                            Password <span data-wajib="password" class="hidden text-rose-500">*</span>
+                        <label for="password" class="label">
+                            Password <span class="text-danger">*</span>
                         </label>
                         <div class="relative mt-1.5">
                             <input id="password" name="password" type="password" required
                                    placeholder="Masukkan password"
-                                   class="h-[38px] w-full rounded-lg border border-line bg-slate-50 pl-3.5 pr-10 text-sm text-ink placeholder:text-faint focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
+                                   class="input pr-10">
                             <button id="lihat-password" type="button" aria-label="Tampilkan password" aria-pressed="false"
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-faint hover:text-ink">
                                 <svg id="ikon-mata" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -56,7 +56,7 @@
                             </button>
                         </div>
                         @error('password')
-                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                            <p class="field-error">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -69,7 +69,7 @@
                     </div>
 
                     <button type="submit"
-                            class="flex h-[38px] w-full items-center justify-center rounded-[9px] bg-primary text-sm font-semibold text-white hover:bg-primary-hover">
+                            class="btn-primary btn-lg w-full">
                         Masuk
                     </button>
                 </form>
@@ -81,7 +81,7 @@
                 </div>
 
                 <a href="{{ route('google.arahkan') }}"
-                   class="flex h-[38px] w-full items-center justify-center gap-2.5 rounded-[9px] border border-line bg-surface text-sm font-semibold text-ink no-underline hover:bg-slate-50">
+                   class="btn-secondary btn-lg w-full no-underline">
                     <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true">
                         <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/>
                         <path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z"/>
@@ -128,9 +128,6 @@
         });
 
         document.querySelectorAll('#email, #password').forEach((el) => {
-            el.addEventListener('invalid', () => {
-                document.querySelector(`[data-wajib="${el.id}"]`)?.classList.remove('hidden');
-            });
         });
 
         const toastLogin = document.querySelector('#toast-login');
