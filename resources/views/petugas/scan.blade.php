@@ -229,6 +229,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }).catch(err => {
             console.warn('Gagal memuat kamera:', err);
             cameraSelect.innerHTML = '<option value="">Kamera bawaan / Default</option>';
+            const nama = (err && (err.name || err.message)) ? (err.name || err.message) : 'UnknownError';
+            showError('Browser gagal mendaftar kamera (' + nama + '). Biasanya karena izin kamera diblokir: klik ikon kunci/kamera di address bar → izinkan Kamera, lalu refresh. Untuk kamera laptop, cek juga Windows Settings → Privacy & security → Camera → izinkan Desktop apps.');
         });
     }
 

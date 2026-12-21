@@ -31,6 +31,10 @@
                 $menu[] = ['label' => 'Scan QR rekam medis', 'href' => route('dokter.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('dokter.scan*'), 'grup' => 'Pemeriksaan'];
                 $menu[] = ['label' => 'Riwayat rekam medis', 'href' => route('dokter.riwayat'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('dokter.riwayat'), 'grup' => 'Pemeriksaan'];
             }
+            if (auth()->user()->punyaRole('apoteker')) {
+                $menu[] = ['label' => 'Resep masuk', 'href' => route('apoteker.resep.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('apoteker.resep*'), 'grup' => 'Farmasi'];
+                $menu[] = ['label' => 'Scan QR serah obat', 'href' => route('apoteker.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('apoteker.scan*'), 'grup' => 'Farmasi'];
+            }
             if (auth()->user()->punyaRole('admin')) {
                 $menu[] = ['label' => 'Jadwal dokter', 'href' => route('admin.jadwal-dokter.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('admin.jadwal-dokter*'), 'grup' => 'Kelola'];
                 $menu[] = ['label' => 'Akun staf', 'href' => route('admin.akun-staf.index'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('admin.akun-staf*'), 'grup' => 'Kelola'];
