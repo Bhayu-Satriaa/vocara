@@ -294,27 +294,27 @@
                         const daftar = d.jadwal.filter((j) => j.hari === hari);
                         const isiHari = daftar.length
                             ? daftar.map((j) => `
-                                <div class="rounded-[10px] border p-2.5 ${warnaKartu} ${j.is_active ? '' : 'opacity-60'}">
+                                <div class="min-w-0 rounded-[10px] border p-2.5 ${warnaKartu} ${j.is_active ? '' : 'opacity-60'}">
                                     <p class="text-[11.5px] font-semibold">${esc(String(j.jam_mulai).replace(':', '.'))}–${esc(String(j.jam_selesai).replace(':', '.'))}</p>
                                     <p class="text-[11.5px] ${j.is_active ? 'text-muted' : 'text-faint'}">Kuota ${esc(j.kuota)}${j.is_active ? '' : ' · nonaktif'}</p>
-                                    <div class="mt-2 flex gap-1.5">
-                                        <button type="button" data-ubah-jadwal="${esc(j.id)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-ink shadow-xs">Ubah</button>
-                                        <button type="button" data-hapus-jadwal="${esc(j.id)}" data-hari="${esc(j.hari)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-danger shadow-xs">Hapus</button>
+                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                        <button type="button" data-ubah-jadwal="${esc(j.id)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-ink shadow-xs">Ubah</button>
+                                        <button type="button" data-hapus-jadwal="${esc(j.id)}" data-hari="${esc(j.hari)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-danger shadow-xs">Hapus</button>
                                     </div>
                                 </div>`).join('')
                             : (hari === 'Minggu'
                                 ? '<div class="flex min-h-[120px] items-center justify-center rounded-[10px] bg-slate-100 text-[11.5px] font-medium text-faint">Tutup</div>'
                                 : '<div class="flex min-h-[120px] items-center justify-center rounded-[10px] border border-dashed border-line text-[11.5px] text-faint">Kosong</div>');
                         return `
-                            <div class="rounded-[12px] border border-line-soft p-2">
-                                <p class="mb-2 px-1 text-[12px] font-semibold text-ink">${esc(hari)}</p>
+                            <div class="min-w-0 rounded-[12px] border border-line-soft p-2">
+                                <p class="mb-2 truncate px-1 text-[12px] font-semibold text-ink">${esc(hari)}</p>
                                 <div class="space-y-2">${isiHari}</div>
                             </div>`;
                     }).join('');
 
                     isi.innerHTML = `
                         <div class="overflow-x-auto">
-                            <div class="grid min-w-[720px] grid-cols-7 gap-2">${kolom}</div>
+                            <div class="grid min-w-[820px] grid-cols-7 gap-2">${kolom}</div>
                         </div>
                         <div class="mt-4 flex flex-wrap justify-end gap-2.5">
                             ${d.hari_tersedia.length
