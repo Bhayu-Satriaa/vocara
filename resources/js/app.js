@@ -69,7 +69,27 @@ window.bukaModal = (id) => {
 };
 window.tutupModal = (id) => {
     const dialog = document.getElementById(id);
-    if (dialog?.open) dialog.close();
+    if (!dialog?.open || dialog.dataset.menutup === '1') return;
+
+    // Tanpa animasi untuk pengguna yang memilih reduced motion.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dialog.close();
+        return;
+    }
+
+    // Mainkan animasi keluar dulu, baru tutup <dialog>-nya.
+    dialog.dataset.menutup = '1';
+    dialog.classList.add('modal-menutup');
+    let selesai = false;
+    const akhiri = () => {
+        if (selesai) return;
+        selesai = true;
+        dialog.classList.remove('modal-menutup');
+        delete dialog.dataset.menutup;
+        if (dialog.open) dialog.close();
+    };
+    dialog.querySelector('.sheet-panel')?.addEventListener('animationend', akhiri, { once: true });
+    setTimeout(akhiri, 260); // cadangan kalau animationend tidak terpanggil
 };
 document.addEventListener('click', (event) => {
     const buka = event.target.closest('[data-buka-modal]');
@@ -85,9 +105,18 @@ document.addEventListener('click', (event) => {
         return;
     }
     if (event.target.matches?.('dialog.modal-app')) {
-        event.target.close();
+        window.tutupModal(event.target.id);
     }
 });
+
+// Tombol Escape pada <dialog>: tahan dulu supaya animasi keluar bisa jalan.
+document.addEventListener('cancel', (event) => {
+    const dialog = event.target;
+    if (dialog?.matches?.('dialog.modal-app') && dialog.open && !dialog.dataset.menutup) {
+        event.preventDefault();
+        window.tutupModal(dialog.id);
+    }
+}, true);
 
 // Asterisk (*) field wajib: tersembunyi sampai pengguna mencoba menyimpan dalam keadaan kosong
 // (validasi HTML5) atau server mengembalikan error validasi untuk field itu.

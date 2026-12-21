@@ -340,9 +340,13 @@ tbody tr { transition: background-color .12s ease; }
 /* Modal: panel masuk (fade + naik sedikit) & backdrop fade */
 @keyframes modal-masuk { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 @keyframes backdrop-masuk { from { opacity: 0; } }
+@keyframes modal-keluar { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes backdrop-keluar { to { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
     dialog.modal-app[open] .sheet-panel { animation: modal-masuk .2s cubic-bezier(.22, 1, .36, 1) both; }
     dialog.modal-app[open]::backdrop { animation: backdrop-masuk .18s ease-out both; }
+    dialog.modal-app.modal-menutup .sheet-panel { animation: modal-keluar .16s ease-in both; }
+    dialog.modal-app.modal-menutup::backdrop { animation: backdrop-keluar .16s ease-in both; }
 }
 
 /* Toast: turun halus saat muncul (fade-out tetap lewat transition opacity di app.js) */
