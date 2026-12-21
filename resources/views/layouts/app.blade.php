@@ -137,11 +137,11 @@
             $menu[] = ['label' => 'Stok obat', 'href' => route('apoteker.stok.index'), 'ikon' => 'stok', 'aktif' => request()->routeIs('apoteker.stok*'), 'grup' => 'Farmasi'];
             $menu[] = ['label' => 'Cetak etiket', 'href' => route('apoteker.etiket.index'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('apoteker.etiket*'), 'grup' => 'Farmasi'];
         } else {
+            $menu[] = ['label' => 'Profil', 'href' => route('pasien.profil'), 'ikon' => 'user', 'aktif' => request()->routeIs('pasien.profil*'), 'grup' => 'Layanan'];
             $menu[] = ['label' => 'Kartu QR', 'href' => route('pasien.qr'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('pasien.qr'), 'grup' => 'Layanan'];
             $menu[] = ['label' => 'Janji temu', 'href' => route('pasien.janji.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('pasien.janji*'), 'grup' => 'Layanan'];
             $menu[] = ['label' => 'Kunjungan', 'href' => route('pasien.antrean'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('pasien.antrean', 'pasien.riwayat', 'pasien.resep', 'pasien.tagihan'), 'grup' => 'Layanan'];
             $menu[] = ['label' => 'Tanya chatbot', 'href' => route('pasien.chat'), 'ikon' => 'chat', 'aktif' => request()->routeIs('pasien.chat*'), 'grup' => 'Layanan'];
-            $menu[] = ['label' => 'Profil', 'href' => route('pasien.profil'), 'ikon' => 'user', 'aktif' => request()->routeIs('pasien.profil*'), 'grup' => 'Data diri'];
         }
         $menuPerGrup = collect($menu)->groupBy('grup');
     @endphp

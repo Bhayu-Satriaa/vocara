@@ -11,7 +11,7 @@
         <p class="page-sub">Tunjukkan kode ini ke petugas. Setiap pemindaian tercatat di sistem.</p>
     </div>
 
-    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div class="grid items-start gap-4 lg:grid-cols-[400px_minmax(0,1fr)]">
         {{-- Kartu QR --}}
         <section class="card-lg p-5 lg:p-6">
             <div class="flex flex-col items-center text-center">
@@ -37,12 +37,9 @@
                 </div>
 
                 <p class="mt-4 text-[12px] font-medium text-muted">Token QR</p>
-                <p class="mt-1 max-w-full break-all rounded-[8px] border border-line-soft bg-slate-50 px-3 py-1.5 font-mono text-[12px] text-ink">{{ $pasien->qr_token }}</p>
+                <p class="mt-1 max-w-full break-all font-mono text-[12px] text-ink">{{ $pasien->qr_token }}</p>
 
-                <button type="button" onclick="window.print()" class="btn-primary mt-5 w-full justify-center sm:w-auto sm:px-6">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                    Cetak kartu QR
-                </button>
+                <button type="button" onclick="window.print()" class="btn-primary mt-5">Cetak kartu QR</button>
             </div>
         </section>
 
@@ -51,11 +48,7 @@
             <section class="card p-5">
                 <h2 class="text-[14px] leading-[1.4] font-semibold text-ink">Kartu ini memakai data diri {{ $pasien->nama_lengkap }}</h2>
                 <p class="mt-1 text-[12.5px] leading-[1.45] text-muted">Ganti data diri kalau yang mau dipakai orang lain.</p>
-                @if ($jumlahProfil > 1)
-                    <a href="{{ route('pasien.profil') }}" class="btn-secondary btn-sm mt-3">Ganti data diri</a>
-                @else
-                    <a href="{{ route('pasien.profil') }}" class="btn-secondary btn-sm mt-3">Kelola data diri</a>
-                @endif
+                <a href="{{ route('pasien.profil') }}" class="btn-secondary btn-sm mt-3">Ganti data diri</a>
             </section>
 
             <section class="card p-5">
