@@ -308,7 +308,7 @@
                     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label for="subjective" class="block text-xs font-semibold text-ink">
-                                Subjective (Keluhan Utama &amp; Anamnesis) <span class="text-red-600">*</span>
+                                Subjective (Keluhan Utama &amp; Anamnesis) <span class="required-star text-danger" hidden>*</span>
                             </label>
                             <textarea id="subjective" name="subjective" rows="3" @disabled($hanyaBaca)
                                       placeholder="Keluhan pasien, durasi gejala, riwayat penyakit terkait..."
@@ -332,7 +332,7 @@
 
                         <div>
                             <label for="assessment" class="block text-xs font-semibold text-ink">
-                                Assessment (Penilaian Klinis) <span class="text-red-600">*</span>
+                                Assessment (Penilaian Klinis) <span class="required-star text-danger" hidden>*</span>
                             </label>
                             <textarea id="assessment" name="assessment" rows="3" @disabled($hanyaBaca)
                                       placeholder="Ringkasan kesimpulan klinis / diagnosis kerja..."
@@ -360,7 +360,7 @@
                 <section class="card p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-[17px] font-semibold tracking-tight text-ink">Diagnosis ICD-10 <span class="text-red-600">*</span></h2>
+                            <h2 class="text-[17px] font-semibold tracking-tight text-ink">Diagnosis ICD-10 <span class="required-star text-danger" hidden>*</span></h2>
                             <p class="mt-0.5 text-[13px] text-muted">Pilih diagnosis dari daftar kode ICD-10 yang tersedia di klinik.</p>
                         </div>
                         @unless ($hanyaBaca)

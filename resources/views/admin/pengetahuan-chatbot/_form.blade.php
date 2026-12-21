@@ -10,21 +10,21 @@
     @endif
 
     <div>
-        <label for="kategori" class="label">Kategori <span class="text-danger">*</span></label>
+        <label for="kategori" class="label">Kategori <span class="required-star text-danger" hidden>*</span></label>
         <input id="kategori" name="kategori" type="text" value="{{ old('kategori', $item->kategori) }}" required maxlength="50"
                placeholder="Mis. Pendaftaran, Kartu QR, Layanan, Biaya" class="input">
         @error('kategori') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
     <div>
-        <label for="pertanyaan" class="label">Pertanyaan pasien <span class="text-danger">*</span></label>
+        <label for="pertanyaan" class="label">Pertanyaan pasien <span class="required-star text-danger" hidden>*</span></label>
         <input id="pertanyaan" name="pertanyaan" type="text" value="{{ old('pertanyaan', $item->pertanyaan) }}" required maxlength="255"
                placeholder='Mis. "syarat daftar berobat apa saja"' class="input">
         @error('pertanyaan') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
     <div>
-        <label for="jawaban" class="label">Jawaban <span class="text-danger">*</span></label>
+        <label for="jawaban" class="label">Jawaban <span class="required-star text-danger" hidden>*</span></label>
         <textarea id="jawaban" name="jawaban" rows="4" required class="input">{{ old('jawaban', $item->jawaban) }}</textarea>
         @error('jawaban') <p class="field-error">{{ $message }}</p> @enderror
     </div>

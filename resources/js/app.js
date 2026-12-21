@@ -88,3 +88,50 @@ document.addEventListener('click', (event) => {
         event.target.close();
     }
 });
+
+// Asterisk (*) field wajib: tersembunyi sampai pengguna mencoba menyimpan dalam keadaan kosong
+// (validasi HTML5) atau server mengembalikan error validasi untuk field itu.
+(() => {
+    const bintangField = (field) => {
+        if (!field) return null;
+        if (field.id) {
+            const dariFor = document.querySelector(`label[for="${CSS.escape(field.id)}"] .required-star`);
+            if (dariFor) return dariFor;
+        }
+        return field.closest('label')?.querySelector('.required-star')
+            || field.parentElement?.querySelector('.required-star')
+            || null;
+    };
+
+    const tampil = (field) => { const b = bintangField(field); if (b) b.hidden = false; };
+    const kosong = (field) => {
+        if (field.type === 'checkbox' || field.type === 'radio') return field.required && !field.checked;
+        return !String(field.value || '').trim();
+    };
+
+    // Browser memicu 'invalid' untuk field required yang kosong saat form dipaksa submit.
+    document.addEventListener('invalid', (event) => {
+        if (event.target.matches?.('input, select, textarea')) tampil(event.target);
+    }, true);
+
+    // Begitu field diisi, bintangnya disembunyikan lagi.
+    const cekIsi = (event) => {
+        const el = event.target;
+        if (!el.matches?.('input, select, textarea')) return;
+        const b = bintangField(el);
+        if (b && !kosong(el)) b.hidden = true;
+    };
+    document.addEventListener('input', cekIsi, true);
+    document.addEventListener('change', cekIsi, true);
+
+    // Error validasi dari server (halaman redirect back): bintang muncul di field yang masih kosong.
+    window.tandaiBintangErrorServer = (namaField = null) => {
+        const daftar = namaField
+            ? [namaField]
+            : Array.from(document.querySelectorAll('.field-error')).map((err) => err.parentElement?.querySelector('[name]')?.getAttribute('name')).filter(Boolean);
+        daftar.forEach((nama) => {
+            const field = document.querySelector(`[name="${CSS.escape(nama)}"]`);
+            if (field && kosong(field)) tampil(field);
+        });
+    };
+})();

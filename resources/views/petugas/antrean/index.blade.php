@@ -169,7 +169,7 @@
             <form method="POST" action="" id="form-batal" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="alasan-batal" class="label">Alasan pembatalan <span class="text-danger">*</span></label>
+                    <label for="alasan-batal" class="label">Alasan pembatalan <span class="required-star text-danger" hidden>*</span></label>
                     <textarea id="alasan-batal" name="alasan" rows="2" required class="input" placeholder="Cth: Pasien tidak hadir setelah dipanggil berulang kali"></textarea>
                 </div>
                 <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">

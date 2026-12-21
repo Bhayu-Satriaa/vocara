@@ -3,7 +3,7 @@
     @csrf
 
     <div>
-        <label for="nama_lengkap" class="label">Nama lengkap <span class="text-danger">*</span></label>
+        <label for="nama_lengkap" class="label">Nama lengkap <span class="required-star text-danger" hidden>*</span></label>
         <input type="text" id="nama_lengkap" name="nama_lengkap" value="{{ old('nama_lengkap') }}" required
                class="input" placeholder="Nama sesuai KTP">
         @error('nama_lengkap') <p class="field-error">{{ $message }}</p> @enderror
@@ -11,12 +11,12 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label for="tgl_lahir" class="label">Tanggal lahir <span class="text-danger">*</span></label>
+            <label for="tgl_lahir" class="label">Tanggal lahir <span class="required-star text-danger" hidden>*</span></label>
             <input type="date" id="tgl_lahir" name="tgl_lahir" value="{{ old('tgl_lahir') }}" required class="input">
             @error('tgl_lahir') <p class="field-error">{{ $message }}</p> @enderror
         </div>
         <div>
-            <label for="jenis_kelamin" class="label">Jenis kelamin <span class="text-danger">*</span></label>
+            <label for="jenis_kelamin" class="label">Jenis kelamin <span class="required-star text-danger" hidden>*</span></label>
             <select id="jenis_kelamin" name="jenis_kelamin" required class="input">
                 <option value="">Pilih jenis kelamin</option>
                 <option value="L" @selected(old('jenis_kelamin') === 'L')>Laki-laki</option>
@@ -28,7 +28,7 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label for="no_wa" class="label">No. WhatsApp / HP <span class="text-danger">*</span></label>
+            <label for="no_wa" class="label">No. WhatsApp / HP <span class="required-star text-danger" hidden>*</span></label>
             <input type="text" id="no_wa" name="no_wa" value="{{ old('no_wa') }}" required class="input" placeholder="Contoh: 081234567890">
             @error('no_wa') <p class="field-error">{{ $message }}</p> @enderror
         </div>

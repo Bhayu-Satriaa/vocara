@@ -110,15 +110,15 @@
                 @csrf
                 <input type="hidden" name="_method" value="POST" id="metode-pengetahuan">
                 <div>
-                    <label for="p-kategori" class="label">Kategori <span class="text-danger">*</span></label>
+                    <label for="p-kategori" class="label">Kategori <span class="required-star text-danger" hidden>*</span></label>
                     <input id="p-kategori" name="kategori" type="text" required maxlength="50" class="input" placeholder="Mis. Pendaftaran, Kartu QR, Layanan, Biaya">
                 </div>
                 <div>
-                    <label for="p-pertanyaan" class="label">Pertanyaan pasien <span class="text-danger">*</span></label>
+                    <label for="p-pertanyaan" class="label">Pertanyaan pasien <span class="required-star text-danger" hidden>*</span></label>
                     <input id="p-pertanyaan" name="pertanyaan" type="text" required maxlength="255" class="input" placeholder='Mis. "syarat daftar berobat apa saja"'>
                 </div>
                 <div>
-                    <label for="p-jawaban" class="label">Jawaban <span class="text-danger">*</span></label>
+                    <label for="p-jawaban" class="label">Jawaban <span class="required-star text-danger" hidden>*</span></label>
                     <textarea id="p-jawaban" name="jawaban" rows="4" required class="input"></textarea>
                 </div>
                 <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink">

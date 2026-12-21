@@ -128,12 +128,12 @@
             <form method="POST" action="{{ route('apoteker.stok.store') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="o-nama" class="label">Nama obat <span class="text-danger">*</span></label>
+                    <label for="o-nama" class="label">Nama obat <span class="required-star text-danger" hidden>*</span></label>
                     <input id="o-nama" name="nama" type="text" required maxlength="150" class="input" placeholder="Contoh: Amoksisilin 500 mg">
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="o-kategori" class="label">Kategori <span class="text-danger">*</span></label>
+                        <label for="o-kategori" class="label">Kategori <span class="required-star text-danger" hidden>*</span></label>
                         <input id="o-kategori" name="kategori" type="text" required maxlength="60" class="input" list="daftar-kategori" placeholder="Pilih atau tulis kategori">
                         <datalist id="daftar-kategori">
                             @foreach ($daftarKategori as $kat)
@@ -142,7 +142,7 @@
                         </datalist>
                     </div>
                     <div>
-                        <label for="o-satuan" class="label">Satuan <span class="text-danger">*</span></label>
+                        <label for="o-satuan" class="label">Satuan <span class="required-star text-danger" hidden>*</span></label>
                         <select id="o-satuan" name="satuan" required class="input">
                             <option value="">Pilih satuan</option>
                             @foreach (['tablet', 'kapsul', 'sachet', 'botol', 'tube', 'strip'] as $satuan)
@@ -153,16 +153,16 @@
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="o-stok" class="label">Stok awal <span class="text-danger">*</span></label>
+                        <label for="o-stok" class="label">Stok awal <span class="required-star text-danger" hidden>*</span></label>
                         <input id="o-stok" name="stok_awal" type="number" min="0" value="0" required class="input">
                     </div>
                     <div>
-                        <label for="o-min" class="label">Stok minimum <span class="text-danger">*</span></label>
+                        <label for="o-min" class="label">Stok minimum <span class="required-star text-danger" hidden>*</span></label>
                         <input id="o-min" name="stok_minimum" type="number" min="0" value="50" required class="input">
                     </div>
                 </div>
                 <div>
-                    <label for="o-exp" class="label">Kedaluwarsa <span class="text-danger">*</span></label>
+                    <label for="o-exp" class="label">Kedaluwarsa <span class="required-star text-danger" hidden>*</span></label>
                     <input id="o-exp" name="tgl_kedaluwarsa" type="date" required class="input">
                 </div>
                 <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
@@ -192,7 +192,7 @@
             <form method="POST" action="" id="form-stok-masuk" class="space-y-4">
                 @csrf
                 <div id="pilih-obat-masuk">
-                    <label for="m-obat" class="label">Obat <span class="text-danger">*</span></label>
+                    <label for="m-obat" class="label">Obat <span class="required-star text-danger" hidden>*</span></label>
                     <select id="m-obat" class="input">
                         <option value="">Pilih obat</option>
                         @foreach ($semuaObat as $so)
@@ -202,7 +202,7 @@
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="m-jumlah" class="label">Jumlah masuk <span class="text-danger">*</span></label>
+                        <label for="m-jumlah" class="label">Jumlah masuk <span class="required-star text-danger" hidden>*</span></label>
                         <input id="m-jumlah" name="jumlah" type="number" min="1" required class="input">
                     </div>
                     <div>

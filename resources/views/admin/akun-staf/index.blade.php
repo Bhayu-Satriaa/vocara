@@ -148,17 +148,17 @@
                 <input type="hidden" name="_method" value="POST" id="metode-akun">
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="akun-name" class="label">Nama <span class="text-danger">*</span></label>
+                        <label for="akun-name" class="label">Nama <span class="required-star text-danger" hidden>*</span></label>
                         <input id="akun-name" name="name" type="text" required class="input" placeholder="Nama lengkap">
                     </div>
                     <div>
-                        <label for="akun-email" class="label">Email <span class="text-danger">*</span></label>
+                        <label for="akun-email" class="label">Email <span class="required-star text-danger" hidden>*</span></label>
                         <input id="akun-email" name="email" type="email" required class="input" placeholder="nama@klinik.id">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="akun-role" class="label">Role <span class="text-danger">*</span></label>
+                        <label for="akun-role" class="label">Role <span class="required-star text-danger" hidden>*</span></label>
                         <select id="akun-role" name="role" required class="input">
                             @foreach (\App\Models\User::ROLE_STAF as $role)
                                 <option value="{{ $role }}">{{ ucfirst($role) }}</option>

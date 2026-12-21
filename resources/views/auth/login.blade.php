@@ -26,7 +26,7 @@
 
                     <div>
                         <label for="email" class="label">
-                            Email <span class="text-danger">*</span>
+                            Email <span class="required-star text-danger" hidden>*</span>
                         </label>
                         <div class="relative mt-1.5">
                             <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
@@ -43,7 +43,7 @@
 
                     <div>
                         <label for="password" class="label">
-                            Password <span class="text-danger">*</span>
+                            Password <span class="required-star text-danger" hidden>*</span>
                         </label>
                         <div class="relative mt-1.5">
                             <input id="password" name="password" type="password" required

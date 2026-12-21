@@ -18,13 +18,13 @@
     @endif
 
     <div>
-        <label for="nama_lengkap" class="label">Nama lengkap (sesuai KTP) <span class="text-danger">*</span></label>
+        <label for="nama_lengkap" class="label">Nama lengkap (sesuai KTP) <span class="required-star text-danger" hidden>*</span></label>
         <input id="nama_lengkap" name="nama_lengkap" type="text" required value="{{ old('nama_lengkap', $pasien->nama_lengkap ?? $namaDefault) }}" class="input">
         @error('nama_lengkap') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
     <div>
-        <label for="hubungan_keluarga" class="label">Data diri ini milik siapa <span class="text-danger">*</span></label>
+        <label for="hubungan_keluarga" class="label">Data diri ini milik siapa <span class="required-star text-danger" hidden>*</span></label>
         <select id="hubungan_keluarga" name="hubungan_keluarga" required class="input">
             @if ($hubungan === null)
                 <option value="" disabled @selected(! old('hubungan_keluarga', $pasien?->hubungan_keluarga))>-- pilih --</option>
@@ -37,19 +37,19 @@
     </div>
 
     <div>
-        <label for="no_wa" class="label">Nomor WA aktif <span class="text-danger">*</span></label>
+        <label for="no_wa" class="label">Nomor WA aktif <span class="required-star text-danger" hidden>*</span></label>
         <input id="no_wa" name="no_wa" type="text" required value="{{ old('no_wa', $pasien->no_wa ?? '') }}" class="input" placeholder="Contoh: 081234567890">
         @error('no_wa') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label for="tgl_lahir" class="label">Tanggal lahir <span class="text-danger">*</span></label>
+            <label for="tgl_lahir" class="label">Tanggal lahir <span class="required-star text-danger" hidden>*</span></label>
             <input id="tgl_lahir" name="tgl_lahir" type="date" required value="{{ old('tgl_lahir', isset($pasien) ? $pasien->tgl_lahir?->format('Y-m-d') : '') }}" class="input">
             @error('tgl_lahir') <p class="field-error">{{ $message }}</p> @enderror
         </div>
         <div>
-            <label for="jenis_kelamin" class="label">Jenis kelamin <span class="text-danger">*</span></label>
+            <label for="jenis_kelamin" class="label">Jenis kelamin <span class="required-star text-danger" hidden>*</span></label>
             <select id="jenis_kelamin" name="jenis_kelamin" required class="input">
                 <option value="L" @selected(old('jenis_kelamin', $pasien->jenis_kelamin ?? '') === 'L')>Laki-laki</option>
                 <option value="P" @selected(old('jenis_kelamin', $pasien->jenis_kelamin ?? '') === 'P')>Perempuan</option>

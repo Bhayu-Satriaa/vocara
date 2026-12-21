@@ -96,7 +96,7 @@
                     @csrf
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="j-hari" class="label">Hari <span class="text-danger">*</span></label>
+                            <label for="j-hari" class="label">Hari <span class="required-star text-danger" hidden>*</span></label>
                             <select id="j-hari" name="hari" required class="input">
                                 @foreach ($hariTersedia as $h)
                                     <option value="{{ $h }}">{{ $h }}</option>
@@ -104,21 +104,21 @@
                             </select>
                         </div>
                         <div>
-                            <label for="j-durasi" class="label">Slot (menit) <span class="text-danger">*</span></label>
+                            <label for="j-durasi" class="label">Slot (menit) <span class="required-star text-danger" hidden>*</span></label>
                             <input id="j-durasi" type="number" name="durasi_slot" value="30" min="5" max="480" required class="input">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div>
-                            <label for="j-mulai" class="label">Mulai <span class="text-danger">*</span></label>
+                            <label for="j-mulai" class="label">Mulai <span class="required-star text-danger" hidden>*</span></label>
                             <input id="j-mulai" type="time" name="jam_mulai" value="08:00" required class="input">
                         </div>
                         <div>
-                            <label for="j-selesai" class="label">Selesai <span class="text-danger">*</span></label>
+                            <label for="j-selesai" class="label">Selesai <span class="required-star text-danger" hidden>*</span></label>
                             <input id="j-selesai" type="time" name="jam_selesai" value="12:00" required class="input">
                         </div>
                         <div>
-                            <label for="j-kuota" class="label">Kuota <span class="text-danger">*</span></label>
+                            <label for="j-kuota" class="label">Kuota <span class="required-star text-danger" hidden>*</span></label>
                             <input id="j-kuota" type="number" name="kuota" value="8" min="1" max="500" required class="input">
                         </div>
                     </div>

@@ -413,3 +413,4 @@ Catatan perilaku:
 - Versi mobile halaman admin: tabel lebar (Data pasien, Antrean, Akun staf, Pengetahuan chatbot, Laporan rekap & log) diganti daftar kartu di bawah breakpoint `md`; tombol aksi header jadi lebar penuh di mobile; statistik di modal detail pasien ditumpuk vertikal; kalender jadwal dokter ditumpuk vertikal di mobile.
 - Panel detail profil (topbar): badge role sejajar di kanan baris header (avatar + nama/email), bukan baris terpisah di bawah; panel terbuka ke bawah rata kanan.
 - Dashboard admin tanpa tombol tambah akun di header.
+- Asterisk field wajib (`*` merah) di semua form disembunyikan secara default (`span.required-star[hidden]`); baru tampil ketika pengguna mencoba menyimpan dengan field kosong (event `invalid` HTML5) atau server mengembalikan error validasi untuk field kosong itu (`window.tandaiBintangErrorServer`). Logikanya di `resources/js/app.js`.

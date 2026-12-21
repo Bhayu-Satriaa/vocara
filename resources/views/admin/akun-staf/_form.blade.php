@@ -11,19 +11,19 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label for="name" class="label">Nama <span class="text-danger">*</span></label>
+            <label for="name" class="label">Nama <span class="required-star text-danger" hidden>*</span></label>
             <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required class="input">
             @error('name') <p class="field-error">{{ $message }}</p> @enderror
         </div>
         <div>
-            <label for="email" class="label">Email <span class="text-danger">*</span></label>
+            <label for="email" class="label">Email <span class="required-star text-danger" hidden>*</span></label>
             <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required class="input">
             @error('email') <p class="field-error">{{ $message }}</p> @enderror
         </div>
     </div>
 
     <div>
-        <label for="role" class="label">Role <span class="text-danger">*</span></label>
+        <label for="role" class="label">Role <span class="required-star text-danger" hidden>*</span></label>
         <select id="role" name="role" required class="input">
             @foreach (\App\Models\User::ROLE_STAF as $role)
                 <option value="{{ $role }}" @selected(old('role', $user->role) === $role)>{{ ucfirst($role) }}</option>

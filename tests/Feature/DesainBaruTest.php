@@ -94,4 +94,14 @@ class DesainBaruTest extends TestCase
         $this->actingAs($apoteker)->get(route('apoteker.etiket.index'))
             ->assertOk()->assertSee('Cetak etiket');
     }
+
+    public function test_asterisk_field_wajib_tersembunyi_sampai_validasi(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+
+        $this->actingAs($admin)->get(route('admin.akun-staf.index'))
+            ->assertOk()
+            ->assertSee('required-star text-danger" hidden', false)
+            ->assertDontSee('<span class="text-danger">*</span>', false);
+    }
 }

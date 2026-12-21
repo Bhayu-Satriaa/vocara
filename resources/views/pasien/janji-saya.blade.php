@@ -82,7 +82,7 @@
             <form method="POST" action="" id="form-batal-janji" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="alasan-batal-janji" class="label">Alasan pembatalan <span class="text-danger">*</span></label>
+                    <label for="alasan-batal-janji" class="label">Alasan pembatalan <span class="required-star text-danger" hidden>*</span></label>
                     <textarea id="alasan-batal-janji" name="alasan" rows="2" maxlength="255" required placeholder="Alasan pembatalan (wajib)" class="input"></textarea>
                     @error('alasan') <p class="field-error">{{ $message }}</p> @enderror
                 </div>

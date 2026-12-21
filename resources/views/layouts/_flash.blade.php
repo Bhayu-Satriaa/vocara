@@ -30,3 +30,10 @@
         </ul>
     </div>
 @endif
+    @if ($errors->any())
+        @push('scripts')
+            <script>
+                window.tandaiBintangErrorServer?.(@json($errors->keys()));
+            </script>
+        @endpush
+    @endif

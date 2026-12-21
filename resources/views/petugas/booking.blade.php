@@ -153,7 +153,7 @@
             <form method="POST" action="" id="form-tolak" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="alasan-tolak" class="label">Alasan penolakan <span class="text-danger">*</span></label>
+                    <label for="alasan-tolak" class="label">Alasan penolakan <span class="required-star text-danger" hidden>*</span></label>
                     <textarea id="alasan-tolak" name="alasan" rows="2" required class="input" placeholder="Cth: Dokter berhalangan praktik pada jam tersebut"></textarea>
                 </div>
                 <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
