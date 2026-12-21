@@ -37,7 +37,7 @@
     @else
         {{-- Ringkasan Statistik Hari Ini --}}
         <div class="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-            <div class="rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+            <a href="{{ route('dokter.antrean.index', ['status' => 'semua']) }}" class="rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline block">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-muted">Total Pasien Hari Ini</span>
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
@@ -46,9 +46,9 @@
                 </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-ink">{{ $dokterData['stats']['total'] }}</p>
                 <span class="text-[11px] text-faint">Sudah check-in</span>
-            </div>
+            </a>
 
-            <div class="rounded-[14px] border border-amber-200/80 bg-amber-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+            <a href="{{ route('dokter.antrean.index', ['status' => 'menunggu']) }}" class="rounded-[14px] border border-amber-200/80 bg-amber-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline block">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-amber-900">Menunggu</span>
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
@@ -57,9 +57,9 @@
                 </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">{{ $dokterData['stats']['menunggu'] }}</p>
                 <span class="text-[11px] text-amber-700">Siap dipanggil/diperiksa</span>
-            </div>
+            </a>
 
-            <div class="rounded-[14px] border border-blue-200/80 bg-blue-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+            <a href="{{ route('dokter.antrean.index', ['status' => 'diperiksa']) }}" class="rounded-[14px] border border-blue-200/80 bg-blue-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline block">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-blue-900">Sedang Diperiksa</span>
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
@@ -68,9 +68,9 @@
                 </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-blue-950">{{ $dokterData['stats']['diperiksa'] }}</p>
                 <span class="text-[11px] text-blue-700">Dalam ruang konsultasi</span>
-            </div>
+            </a>
 
-            <div class="rounded-[14px] border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+            <a href="{{ route('dokter.antrean.index', ['status' => 'selesai_periksa']) }}" class="rounded-[14px] border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline block">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-medium text-emerald-900">Selesai Diperiksa</span>
                     <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
@@ -79,7 +79,7 @@
                 </div>
                 <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">{{ $dokterData['stats']['selesai'] }}</p>
                 <span class="text-[11px] text-emerald-700">Lanjut farmasi / pembayaran</span>
-            </div>
+            </a>
         </div>
 
         {{-- Daftar Pasien Berikutnya --}}
