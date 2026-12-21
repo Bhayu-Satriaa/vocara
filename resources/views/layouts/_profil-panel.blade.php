@@ -2,12 +2,12 @@
 <div data-dropdown-panel role="menu" aria-label="Detail profil pengguna"
      class="dropdown-panel absolute right-0 top-[calc(100%+8px)] z-50 w-[288px] rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(15,23,42,.12)]">
     <div class="flex items-center gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12.5px] leading-[1.3] font-semibold text-primary">{{ $inisial }}</span>
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $warnaPeran }} text-[12.5px] leading-[1.3] font-semibold">{{ $inisial }}</span>
         <div class="min-w-0 flex-1">
             <p class="truncate text-[14px] leading-[1.4] font-semibold text-ink">{{ $user->name }}</p>
             <p class="truncate text-[12px] leading-[1.45] text-muted">{{ $user->email }}</p>
         </div>
-        <span class="shrink-0 rounded-md bg-primary-soft px-2 py-0.5 text-[11px] leading-[1.3] font-semibold text-primary">{{ $peranBadge }}</span>
+        <span class="shrink-0 rounded-[6px] px-2 py-0.5 text-[11px] leading-[1.3] font-semibold {{ $warnaPeran }}">{{ $peranBadge }}</span>
     </div>
 
     <div class="mt-3 border-t border-line-soft"></div>

@@ -31,6 +31,16 @@
         };
         $peranTopbar = $user->role === 'admin' ? 'admin' : $peranPanjang;
 
+        // Warna avatar & badge profil mengikuti role (sama dengan halaman Akun staf).
+        // Biru (primary) khusus pasien; admin rose, dokter indigo, petugas hijau, apoteker kuning.
+        $warnaPeran = [
+            'admin' => 'bg-rose-50 text-rose-700',
+            'dokter' => 'bg-indigo-soft text-indigo-ink',
+            'petugas' => 'bg-green-soft text-green-ink',
+            'apoteker' => 'bg-amber-soft text-amber-ink',
+            'pasien' => 'bg-primary-soft text-primary',
+        ][$user->role] ?? 'bg-primary-soft text-primary';
+
         // ---------- Notifikasi nyata dari data (bukan angka karangan) ----------
         $notif = [];
         if ($user->punyaRole('admin')) {
@@ -228,7 +238,7 @@
             <div class="relative" data-dropdown>
                 <button type="button" data-dropdown-tombol aria-haspopup="true" aria-expanded="false" aria-label="Menu profil {{ $user->name }}"
                         class="flex h-12 w-[74px] items-center justify-center gap-1.5 rounded-[12px] border border-line bg-surface hover:bg-slate-50">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[11.5px] leading-[1.3] font-semibold text-primary">{{ $inisial }}</span>
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $warnaPeran }} text-[11.5px] leading-[1.3] font-semibold">{{ $inisial }}</span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-faint" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 @include('layouts._profil-panel', ['uid' => 'mobile'])
@@ -279,7 +289,7 @@
                         <div class="relative" data-dropdown>
                             <button type="button" data-dropdown-tombol aria-haspopup="true" aria-expanded="false" aria-label="Menu profil {{ $user->name }}"
                                     class="flex h-[38px] items-center gap-2.5 rounded-xl hover:bg-slate-50">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[11.5px] leading-[1.3] font-semibold text-primary">{{ $inisial }}</span>
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $warnaPeran }} text-[11.5px] leading-[1.3] font-semibold">{{ $inisial }}</span>
                                 <span class="text-left leading-[1.3]">
                                     <span class="block max-w-[140px] truncate text-[14px] leading-[1.5] font-semibold tracking-[-0.2px] text-ink">{{ $user->name }}</span>
                                     <span class="block text-[12px] leading-[1.45] text-muted">{{ $peranTopbar }}</span>
