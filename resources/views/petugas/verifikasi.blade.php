@@ -22,7 +22,35 @@
             @endif
         </form>
 
-        <div class="overflow-x-auto">
+
+        {{-- Versi mobile: daftar kartu --}}
+        <div class="space-y-2.5 md:hidden">
+            @forelse ($pasien as $pM)
+                <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-[14px] font-semibold text-ink">{{ $pM->nama_lengkap }}</p>
+                            <p class="text-[12px] text-muted">{{ $pM->hubungan_keluarga }} · {{ $pM->no_wa }}</p>
+                        </div>
+                        <span class="pill-amber shrink-0">Belum verifikasi</span>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                        <span>Lahir {{ $pM->tgl_lahir?->format('d/m/Y') ?? '-' }}</span>
+                        <a href="{{ route('petugas.scan.hasil', $pM) }}" class="btn-secondary btn-sm">Buka data</a>
+                    </div>
+                </div>
+            @empty
+                <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
+                    @if ($cari !== '')
+                        Tidak ada data diri cocok dengan "{{ $cari }}".
+                    @else
+                        Tidak ada data diri yang menunggu verifikasi.
+                    @endif
+                </p>
+            @endforelse
+        </div>
+
+        <div class="hidden overflow-x-auto md:block">
             <table class="w-full min-w-[720px] text-left">
                 <thead>
                     <tr class="table-head">

@@ -426,3 +426,4 @@ Catatan perilaku:
 - Semua tanda panah "→" pada teks dan tombol dihapus.
 - Hasil scan pasien tampil sebagai modal di halaman Scan QR (`petugas/_modal-hasil-scan.blade.php`), bukan halaman terpisah; route `petugas.scan.hasil` merender halaman Scan dengan modal terbuka. Tombol tutup kembali ke `/dashboard/scan`.
 - Dropdown "Hari ini" di header Dashboard petugas dihapus (tidak berfungsi; ringkasan memang selalu hari ini).
+- Versi mobile petugas: tabel Antrean (tab Antrean hari ini / Booking online / Data pasien), Antrean hari ini di Dashboard, Antrean verifikasi, dan daftar booking diganti daftar kartu di bawah breakpoint `md`; kalender booking & modal hasil scan sudah menumpuk vertikal di mobile.

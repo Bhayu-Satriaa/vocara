@@ -94,7 +94,55 @@
         </form>
 
         @if ($tab === 'antrean')
-            <div class="mt-4 overflow-x-auto">
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($antreans as $vM)
+                    @php
+                        [$pillM, $labelM] = match ($vM->status) {
+                            'menunggu' => ['pill-amber', 'Menunggu'],
+                            'diperiksa' => ['pill-primary', 'Diperiksa'],
+                            'farmasi' => ['pill-indigo', 'Farmasi'],
+                            'pembayaran' => ['pill-indigo', 'Pembayaran'],
+                            'selesai' => ['pill-green', 'Selesai'],
+                            'batal' => ['pill-danger', 'Batal'],
+                            default => ['pill-neutral', ucfirst($vM->status)],
+                        };
+                        $teksPanggilM = sprintf(
+                            'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+                            $vM->no_antrian ?? '-',
+                            $vM->patient?->nama_lengkap ?? 'pasien',
+                            $vM->poli?->nama ?? 'ruang pemeriksaan'
+                        );
+                    @endphp
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[13px] font-bold text-ink">{{ $vM->no_antrian !== null ? '#'.$vM->no_antrian : '—' }}</span>
+                                    <p class="truncate text-[14px] font-semibold text-ink">{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                </div>
+                                <p class="text-[12px] text-muted">{{ $vM->patient?->no_wa ?? '—' }}</p>
+                                <p class="mt-0.5 text-[12px] text-muted">{{ $vM->poli?->nama ?? '—' }} · {{ $vM->doctor?->user?->name ?? '—' }}</p>
+                            </div>
+                            <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap justify-end gap-2">
+                            @if ($vM->status === 'menunggu')
+                                <button type="button" class="btn-primary btn-sm" data-panggil="{{ $vM->id }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
+                                <button type="button" class="btn-secondary btn-sm text-danger"
+                                        data-buka-batal="{{ $vM->id }}"
+                                        data-nama="{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}"
+                                        data-nomor="{{ $vM->no_antrian ?? '-' }}">Batal</button>
+                            @elseif ($vM->patient)
+                                <a href="{{ route('petugas.scan.hasil', $vM->patient) }}" class="btn-secondary btn-sm">Lihat detail</a>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada antrean yang cocok dengan filter.</p>
+                @endforelse
+            </div>
+            <div class="mt-4 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[900px] text-left">
                     <thead>
                         <tr class="table-head">
@@ -166,7 +214,35 @@
                 @include('admin._pagination', ['paginator' => $antreans])
             </div>
         @elseif ($tab === 'booking')
-            <div class="mt-4 overflow-x-auto">
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($bookingList as $bM)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $bM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                <p class="text-[12px] text-muted">{{ $bM->patient?->no_wa ?? '—' }}</p>
+                                <p class="mt-0.5 text-[12px] text-muted">{{ $bM->poli?->nama ?? '—' }} · {{ $bM->doctor?->user?->name ?? '—' }}</p>
+                            </div>
+                            <span class="pill-indigo shrink-0">{{ $bM->tgl_kunjungan?->format('d/m') }} · {{ substr((string) $bM->jam, 0, 5) }}</span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap justify-end gap-2">
+                            <form method="POST" action="{{ route('petugas.antrean.konfirmasi', $bM) }}">
+                                @csrf
+                                <button type="submit" class="btn-primary btn-sm">Konfirmasi</button>
+                            </form>
+                            <button type="button" class="btn-secondary btn-sm text-danger"
+                                    data-buka-batal="{{ $bM->id }}"
+                                    data-judul="Tolak booking?"
+                                    data-nama="{{ $bM->patient?->nama_lengkap ?? 'Pasien' }}"
+                                    data-nomor="booking">Tolak</button>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada booking online yang menunggu konfirmasi.</p>
+                @endforelse
+            </div>
+            <div class="mt-4 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[820px] text-left">
                     <thead>
                         <tr class="table-head">
@@ -215,7 +291,27 @@
                 @include('admin._pagination', ['paginator' => $bookingList])
             </div>
         @else
-            <div class="mt-4 overflow-x-auto">
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($pasienList as $pM)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $pM->nama_lengkap }}</p>
+                                <p class="text-[12px] text-muted">{{ $pM->no_wa }} · {{ $pM->tgl_lahir?->format('d/m/Y') ?? '-' }}</p>
+                                <p class="mt-0.5 font-mono text-[11.5px] text-muted">{{ $pM->no_rm ?? 'Belum ada RM' }}</p>
+                            </div>
+                            <span class="{{ $pM->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }} shrink-0">{{ $pM->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}</span>
+                        </div>
+                        <div class="mt-3 flex justify-end">
+                            <a href="{{ route('petugas.scan.hasil', $pM) }}" class="btn-secondary btn-sm">Buka</a>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada pasien yang cocok.</p>
+                @endforelse
+            </div>
+            <div class="mt-4 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[760px] text-left">
                     <thead>
                         <tr class="table-head">

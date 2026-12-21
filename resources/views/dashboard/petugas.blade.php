@@ -78,7 +78,49 @@
                 <a href="{{ route('petugas.antrean.index') }}" class="text-[12.5px] font-semibold text-primary no-underline hover:underline">Lihat semua</a>
             </div>
 
-            <div class="mt-3 overflow-x-auto">
+
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-3 space-y-2.5 md:hidden">
+                @forelse ($antrean as $visitM)
+                    @php
+                        [$pillM, $labelM] = match ($visitM->status) {
+                            'menunggu' => ['pill-amber', 'Menunggu'],
+                            'diperiksa' => ['pill-primary', 'Sedang diperiksa'],
+                            'farmasi', 'pembayaran' => ['pill-indigo', ucfirst($visitM->status)],
+                            default => ['pill-green', ucfirst($visitM->status)],
+                        };
+                        $teksPanggilM = sprintf(
+                            'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+                            $visitM->no_antrian ?? '-',
+                            $visitM->patient?->nama_lengkap ?? 'pasien',
+                            $visitM->poli?->nama ?? 'ruang pemeriksaan'
+                        );
+                        $inisialM = collect(explode(' ', (string) ($visitM->patient?->nama_lengkap ?? 'P')))->filter()->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->implode('');
+                    @endphp
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start gap-3">
+                            <span class="avatar">{{ $inisialM }}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $visitM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                <p class="text-[12px] text-muted">{{ $visitM->no_antrian !== null ? '#'.$visitM->no_antrian : '-' }} · {{ $visitM->patient?->no_rm ?? 'RM belum terbit' }}</p>
+                                <p class="mt-0.5 text-[12px] text-muted">{{ $visitM->poli?->nama ?? '—' }} · {{ $visitM->doctor?->user?->name ?? '—' }}</p>
+                            </div>
+                            <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
+                        </div>
+                        <div class="mt-3 flex justify-end">
+                            @if ($visitM->status === 'menunggu')
+                                <button type="button" class="btn-primary btn-sm" data-panggil="{{ $visitM->id }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
+                            @elseif ($visitM->patient)
+                                <a href="{{ route('petugas.scan.hasil', $visitM->patient) }}" class="btn-secondary btn-sm">Lihat detail</a>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada antrean aktif hari ini.</p>
+                @endforelse
+            </div>
+
+            <div class="mt-3 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[560px] text-left">
                     <thead>
                         <tr class="table-head">

@@ -80,7 +80,28 @@
                 @endforeach
             </div>
         @else
-            <div class="mt-5 overflow-x-auto">
+            {{-- Versi mobile daftar booking: kartu --}}
+            <div class="mt-5 space-y-2.5 md:hidden">
+                @forelse ($booking as $bM)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $bM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                <p class="text-[12px] text-muted">{{ $bM->poli?->nama ?? '—' }} · {{ $bM->doctor?->user?->name ?? '—' }}</p>
+                                <p class="mt-0.5 text-[12px] text-muted">{{ $bM->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') }} · {{ substr((string) $bM->jam, 0, 5) }}</p>
+                            </div>
+                            <span class="pill-amber shrink-0">Menunggu</span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap justify-end gap-2">
+                            <button type="button" class="btn-primary btn-sm" data-konfirmasi="{{ $bM->id }}" data-nama="{{ $bM->patient?->nama_lengkap }}">Konfirmasi</button>
+                            <button type="button" class="btn-secondary btn-sm text-danger" data-tolak="{{ $bM->id }}" data-nama="{{ $bM->patient?->nama_lengkap }}">Tolak</button>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada booking online pada minggu ini.</p>
+                @endforelse
+            </div>
+            <div class="mt-5 hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[760px] text-left">
                     <thead>
                         <tr class="table-head">
