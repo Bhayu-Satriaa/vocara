@@ -55,7 +55,7 @@
                         </div>
 
                         @if ($pilihan->items->isNotEmpty())
-                            <div class="mt-5 flex justify-center">
+                            <div class="mt-5 flex justify-end">
                                 <a href="{{ route('apoteker.resep.etiket', $pilihan) }}" target="_blank" class="btn-primary">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                                     Cetak {{ $pilihan->items->count() }} etiket
@@ -67,7 +67,8 @@
             </div>
 
             @if ($pilihan)
-                <aside class="card p-5">
+                <aside class="space-y-4">
+                <section class="card p-5">
                     <h2 class="section-title">Status resep</h2>
                     <p class="mt-2 text-[14px] font-semibold text-ink">RSP-{{ str_pad((string) $pilihan->id, 4, '0', STR_PAD_LEFT) }} · {{ $pilihan->visit->patient?->nama_lengkap }}</p>
                     <p class="mt-0.5 text-[12.5px] text-muted">{{ $pilihan->visit->doctor?->user?->name }} · {{ $pilihan->visit->poli?->nama }}</p>
@@ -75,8 +76,9 @@
                         <span class="{{ ['menunggu' => 'pill-amber', 'disiapkan' => 'pill-primary', 'selesai' => 'pill-green'][$pilihan->status] ?? 'pill-neutral' }}">{{ ucfirst($pilihan->status) }}</span>
                     </div>
                     <p class="mt-3 text-[12.5px] leading-[1.5] text-muted">Etiket bisa dicetak sebelum obat diserahkan ke pasien.</p>
+                </section>
 
-                    <div class="my-4 h-px bg-line"></div>
+                <section class="card p-5">
                     <h3 class="text-[14px] font-semibold text-ink">Isi etiket</h3>
                     <ul class="mt-2.5 space-y-2 text-[12.5px] leading-[1.45] text-muted">
                         @foreach (['Nama pasien dan nomor rekam medis.', 'Nama obat, dosis, dan aturan pakai.', 'Tanggal resep dan nama dokter.', 'Serahkan obat hanya dengan etiket.'] as $isi)
@@ -86,6 +88,7 @@
                             </li>
                         @endforeach
                     </ul>
+                </section>
                 </aside>
             @endif
         </div>

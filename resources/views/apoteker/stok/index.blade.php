@@ -7,29 +7,29 @@
         $statusPill = fn ($m) => $m->stok <= 0 ? ['pill-danger', 'Habis'] : ($m->stok <= $m->stok_minimum ? ['pill-amber', 'Menipis'] : ['pill-green', 'Aman']);
     @endphp
 
-    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-            <h1 class="page-title">Stok obat</h1>
-            <p class="page-sub">Pantau stok, stok minimum, dan kedaluwarsa. Catat obat masuk dan keluar.</p>
-        </div>
-        <div class="flex shrink-0 flex-wrap gap-2.5">
-            <button type="button" data-buka-masuk="" class="btn-secondary">Stok masuk</button>
-            <button type="button" data-buka-modal="modal-tambah-obat" class="btn-primary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Tambah obat
-            </button>
-        </div>
+    <div class="mb-5">
+        <h1 class="page-title">Stok obat</h1>
+        <p class="page-sub">Pantau stok, stok minimum, dan kedaluwarsa. Catat obat masuk dan keluar.</p>
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         @foreach ([
-            ['label' => 'Total obat', 'nilai' => $ringkasan['total'], 'satuan' => 'jenis', 'note' => 'Di gudang farmasi'],
-            ['label' => 'Stok menipis', 'nilai' => $ringkasan['menipis'], 'satuan' => 'obat', 'note' => 'Di bawah stok minimum'],
-            ['label' => 'Stok habis', 'nilai' => $ringkasan['habis'], 'satuan' => 'obat', 'note' => 'Perlu restock'],
-            ['label' => 'Segera kedaluwarsa', 'nilai' => $ringkasan['kedaluwarsa'], 'satuan' => 'obat', 'note' => 'Dalam 90 hari'],
+            ['label' => 'Total obat', 'nilai' => $ringkasan['total'], 'satuan' => 'jenis', 'note' => 'Di gudang farmasi', 'ikon' => 'kotak'],
+            ['label' => 'Stok menipis', 'nilai' => $ringkasan['menipis'], 'satuan' => 'obat', 'note' => 'Di bawah stok minimum', 'ikon' => 'kalender'],
+            ['label' => 'Stok habis', 'nilai' => $ringkasan['habis'], 'satuan' => 'obat', 'note' => 'Perlu restock', 'ikon' => 'kotak'],
+            ['label' => 'Segera kedaluwarsa', 'nilai' => $ringkasan['kedaluwarsa'], 'satuan' => 'obat', 'note' => 'Dalam 90 hari', 'ikon' => 'kalender'],
         ] as $k)
             <div class="kpi max-lg:min-h-[128px] max-lg:p-3.5">
-                <p class="kpi-label max-lg:text-[12.5px]">{{ $k['label'] }}</p>
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-label max-lg:text-[12.5px]">{{ $k['label'] }}</p>
+                    <span class="kpi-icon max-lg:h-8 max-lg:w-8">
+                        @if ($k['ikon'] === 'kotak')
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                        @else
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        @endif
+                    </span>
+                </div>
                 <p class="flex items-baseline gap-1.5">
                     <span class="kpi-value max-lg:text-[26px] max-lg:tracking-[-1.5px]">{{ $k['nilai'] }}</span>
                     <span class="kpi-unit max-lg:text-[12px]">{{ $k['satuan'] }}</span>
@@ -41,31 +41,38 @@
 
     <div class="card-lg mt-5 p-5 lg:p-6">
         <form method="GET" action="{{ route('apoteker.stok.index') }}" class="flex flex-wrap items-center gap-2.5">
-            <label class="relative min-w-0 flex-1 sm:max-w-[280px]">
+            <label class="relative block w-full sm:min-w-0 sm:flex-1 sm:max-w-[280px]">
                 <span class="sr-only">Cari obat</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama obat..." class="h-10 w-full rounded-[8px] border border-line bg-surface pr-3 pl-9 text-[13px] text-ink placeholder:text-muted focus:border-primary focus:outline-none">
             </label>
-            <select name="kategori" aria-label="Filter kategori" class="h-10 rounded-[8px] border border-line bg-surface px-3 text-[13px] text-ink focus:border-primary focus:outline-none">
+            <select name="kategori" aria-label="Filter kategori" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                 <option value="">Semua kategori</option>
                 @foreach ($daftarKategori as $kat)
                     <option value="{{ $kat }}" @selected($kategori === $kat)>{{ $kat }}</option>
                 @endforeach
             </select>
-            <select name="status" aria-label="Filter status" class="h-10 rounded-[8px] border border-line bg-surface px-3 text-[13px] text-ink focus:border-primary focus:outline-none">
+            <select name="status" aria-label="Filter status" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                 <option value="semua" @selected($status === 'semua')>Semua status</option>
                 <option value="aman" @selected($status === 'aman')>Aman</option>
                 <option value="menipis" @selected($status === 'menipis')>Menipis</option>
                 <option value="habis" @selected($status === 'habis')>Habis</option>
                 <option value="kedaluwarsa" @selected($status === 'kedaluwarsa')>Segera kedaluwarsa</option>
             </select>
-            <button type="submit" class="btn-primary">Terapkan</button>
+            <button type="submit" class="btn-primary h-10 flex-1 justify-center px-4 sm:flex-none">Filter</button>
             @if ($q !== '' || $kategori !== '' || $status !== 'semua')
-                <a href="{{ route('apoteker.stok.index') }}" class="btn-secondary">Reset</a>
+                <a href="{{ route('apoteker.stok.index') }}" class="text-[12.5px] text-muted hover:text-ink no-underline">Reset</a>
             @endif
+            <div class="flex w-full flex-wrap gap-2.5 sm:ml-auto sm:w-auto">
+                <button type="button" data-buka-masuk="" class="btn-secondary flex-1 sm:flex-none">Stok masuk</button>
+                <button type="button" data-buka-modal="modal-tambah-obat" class="btn-primary flex-1 sm:flex-none">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Tambah obat
+                </button>
+            </div>
         </form>
 
-        <div class="mt-4 overflow-x-auto">
+        <div class="mt-4 hidden overflow-x-auto md:block">
             <table class="w-full min-w-[900px] text-left">
                 <thead>
                     <tr class="table-head">
@@ -104,6 +111,32 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Kartu mobile --}}
+        <div class="mt-4 space-y-2.5 md:hidden">
+            @forelse ($obat as $m)
+                @php [$pillM, $labelM] = $statusPill($m); @endphp
+                <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="truncate text-[14px] font-semibold text-ink">{{ $m->nama }}</p>
+                            <p class="font-mono text-[11.5px] text-muted">{{ $m->kode }} · {{ $m->kategori ?: '—' }}</p>
+                        </div>
+                        <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-muted">
+                        <span>Stok <b class="text-ink">{{ $m->stok }} {{ $m->satuan }}</b></span>
+                        <span>Min <b class="text-ink">{{ $m->stok_minimum }}</b></span>
+                        <span>ED {{ $m->tgl_kedaluwarsa?->locale('id')->translatedFormat('d M Y') ?? '—' }}</span>
+                    </div>
+                    <div class="mt-3 flex justify-end">
+                        <button type="button" data-detail-obat="{{ $m->id }}" class="btn-secondary btn-sm">Lihat detail</button>
+                    </div>
+                </div>
+            @empty
+                <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada obat yang cocok.</p>
+            @endforelse
         </div>
 
         <div class="mt-4">

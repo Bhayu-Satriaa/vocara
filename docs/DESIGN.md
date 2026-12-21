@@ -427,3 +427,11 @@ Catatan perilaku:
 - Hasil scan pasien tampil sebagai modal di halaman Scan QR (`petugas/_modal-hasil-scan.blade.php`), bukan halaman terpisah; route `petugas.scan.hasil` merender halaman Scan dengan modal terbuka. Tombol tutup kembali ke `/dashboard/scan`.
 - Dropdown "Hari ini" di header Dashboard petugas dihapus (tidak berfungsi; ringkasan memang selalu hari ini).
 - Versi mobile petugas: tabel Antrean (tab Antrean hari ini / Booking online / Data pasien), Antrean hari ini di Dashboard, Antrean verifikasi, dan daftar booking diganti daftar kartu di bawah breakpoint `md`; kalender booking & modal hasil scan sudah menumpuk vertikal di mobile.
+### Pembaruan desain apoteker (Des 2026)
+
+- Dashboard apoteker: judul "Dashboard apoteker", sub "Selamat datang, {nama}. Resep masuk dan tugas farmasi hari ini.", 4 kartu KPI gradien (Resep menunggu, Sedang disiapkan, Selesai hari ini, Stok menipis) + kartu "Resep masuk terbaru" berisi baris resep (`RSP-xxxx · nama`, dokter · poli · jam, pill status, tombol Proses untuk menunggu / chevron untuk lainnya, tombol "Lihat semua resep").
+- Daftar resep (`apoteker/resep/index.blade.php`): judul "Daftar resep", 4 KPI gradien, tab Semua (n) / Menunggu (n) / Disiapkan (n) / Selesai (n) (bawaan Semua), filter cari pasien/no. resep, poli, tanggal (7 hari terakhir / Hari ini), tombol Filter; kolom No. resep, Pasien, Dokter, Resep (obat pertama + jumlah/dosis/aturan), Status, Aksi (Proses / chevron); 5 baris per halaman; versi kartu di mobile.
+- Scan penyerahan obat: judul "Scan penyerahan obat", layout dua kolom — kiri kartu tab Kamera / Input manual (viewport terang "Kamera belum aktif", tombol "Mulai kamera", field "Token QR Pasien" placeholder "Tempel token QR di sini", tombol "Cari resep", catatan "Bisa juga pakai scanner QR USB."), kanan kartu "Resep siap diserahkan" & "Scan terakhir".
+- Stok obat: tombol "Stok masuk" & "Tambah obat" dipindah ke baris filter di dalam kartu, filter utama "Filter" (bukan Terapkan), KPI memakai ikon, tabel jadi kartu di mobile.
+- Cetak etiket: tombol cetak rata kanan, panel kanan dipecah jadi kartu "Status resep" dan "Isi etiket" terpisah.
+- Migrasi `2026_12_21_1000028_create_pembatalan_janji_table` & `tambah_kategori_dan_kedaluwarsa_medicines` sudah dijalankan di MySQL lokal (perbaikan QueryException kolom `kategori` pada stok obat).

@@ -280,8 +280,15 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $stats = Prescription::statistik();
+        $stats['stok_menipis'] = \App\Models\Medicine::query()
+            ->where('is_active', true)
+            ->where('stok', '>', 0)
+            ->whereColumn('stok', '<=', 'stok_minimum')
+            ->count();
+
         return [
-            'stats' => Prescription::statistik(),
+            'stats' => $stats,
             'resep' => $resepAktif,
         ];
     }

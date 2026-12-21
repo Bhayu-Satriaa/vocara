@@ -1,139 +1,128 @@
 @extends('layouts.app')
 
-@section('judul', 'Scan QR Serah Obat')
-@section('crumb', 'Scan QR serah obat')
+@section('judul', 'Scan Penyerahan Obat')
+@section('crumb', 'Scan penyerahan')
 
 @section('isi')
-    <div class="mx-auto max-w-xl">
-        <div class="mb-5">
-            <h1 class="page-title">
-                Serah obat lewat QR
-            </h1>
-            <p class="page-sub">
-                Pindai kartu QR pasien untuk membuka resep yang menunggu diserahkan. Kalau kamera tidak tersedia,
-                isi token QR secara manual di bawah.
-            </p>
-        </div>
+    <div class="mb-5">
+        <h1 class="page-title">Scan penyerahan obat</h1>
+        <p class="page-sub">Pindai kartu QR pasien saat menyerahkan obat. Status resep otomatis jadi selesai.</p>
+    </div>
 
-        {{-- Tab Navigasi Mode --}}
-        <div class="mb-5 flex rounded-xl border border-line bg-surface p-1 shadow-xs">
-            <button type="button" id="tab-kamera-btn"
-                    class="flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13.5px] font-semibold transition-all bg-primary text-white shadow-xs">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                    <circle cx="12" cy="13" r="4"/>
-                </svg>
-                Kamera Langsung
-            </button>
-            <button type="button" id="tab-manual-btn"
-                    class="flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13.5px] font-medium text-muted transition-all hover:text-ink">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
-                </svg>
-                Input Manual
-            </button>
-        </div>
-
-        {{-- Form Pencarian Terpadu --}}
-        <form id="form-scan" method="POST" action="{{ route('apoteker.scan.cari') }}"
-              class="card-lg p-5 lg:p-6">
-            @csrf
-
-            {{-- 1. Panel Kamera Pemindai --}}
-            <div id="panel-kamera">
-                {{-- Selector Kamera --}}
-                <div class="mb-3 flex items-center justify-between gap-3">
-                    <label for="camera-select" class="text-xs font-semibold text-muted">Pilih Perangkat Kamera:</label>
-                    <select id="camera-select" class="h-8 max-w-[220px] rounded-lg border border-line bg-canvas px-2.5 text-xs text-ink focus:border-primary focus:outline-none">
-                        <option value="">Memuat daftar kamera...</option>
-                    </select>
-                </div>
-
-                {{-- Viewport Kamera --}}
-                <div class="relative overflow-hidden rounded-xl border border-line bg-slate-950">
-                    <div id="reader" class="w-full aspect-[4/3] sm:aspect-[16/11]"></div>
-
-                    {{-- Overlay Placeholder / Belum Aktif --}}
-                    <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
-                        <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-xs">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
-                                <path d="M12 8v8M8 12h8"/>
-                            </svg>
-                        </div>
-                        <p class="font-semibold text-[15px]">Kamera Belum Aktif</p>
-                        <p class="mt-1 text-xs text-slate-300 max-w-xs">
-                            Klik tombol di bawah untuk menyalakan kamera dan mengarahkan kartu QR pasien.
-                        </p>
-                    </div>
-
-                    {{-- Overlay Sukses / Memproses --}}
-                    <div id="scanner-processing" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-emerald-950/90 p-6 text-center text-white backdrop-blur-xs">
-                        <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400">
-                            <svg class="h-8 w-8 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-                            </svg>
-                        </div>
-                        <p class="font-bold text-base text-emerald-300">QR Terdeteksi!</p>
-                        <p class="mt-1 text-xs text-emerald-100 font-mono" id="detected-token-text">Mencari data pasien...</p>
-                    </div>
-                </div>
-
-                {{-- Status & Kontrol --}}
-                <div class="mt-4 flex flex-col sm:flex-row items-center gap-2.5">
-                    <button type="button" id="btn-toggle-camera"
-                            class="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white transition-colors hover:bg-primary-hover shadow-xs">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="5 3 19 12 5 21 5 3"/>
-                        </svg>
-                        <span>Mulai Kamera</span>
-                    </button>
-                </div>
-
-                {{-- Pesan Error / Izin --}}
-                <div id="camera-error" class="hidden mt-3 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"></div>
-
-                <div class="mt-4 rounded-xl border border-line-soft bg-slate-50/70 p-3.5 text-[12.5px] text-muted">
-                    <p class="font-medium text-ink flex items-center gap-1.5 mb-1">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                        Petunjuk Pemindaian:
-                    </p>
-                    <ul class="list-disc pl-5 space-y-0.5 text-faint">
-                        <li>Pastikan browser telah diizinkan untuk mengakses kamera.</li>
-                        <li>Posisikan kartu QR atau layar ponsel pasien stabil di depan kamera hingga terbaca otomatis.</li>
-                    </ul>
-                </div>
-            </div>
-
-            {{-- 2. Panel Input Manual --}}
-            <div id="panel-manual" class="hidden">
-                <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-[11px] bg-accent-soft text-accent">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
-                        <path d="M3 12h18"/>
-                    </svg>
-                </div>
-
-                <label for="token" class="mb-1.5 block text-[12.5px] font-semibold text-ink">Token QR Pasien</label>
-                <input id="token" name="token" value="{{ old('token') }}" autocomplete="off"
-                       placeholder="cth. 40b17330-1234-4abc-8def-0123456789ab"
-                       class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 font-mono text-sm text-ink placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary-soft focus:outline-none">
-
-                @error('token')
-                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-
-                <button type="submit" id="btn-submit-manual"
-                        class="mt-4 flex h-[38px] w-full cursor-pointer items-center justify-center rounded-[9px] bg-primary text-[13.5px] font-semibold text-white hover:bg-primary-hover shadow-xs">
-                    Cari Pasien
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {{-- Kolom kiri: pemindaian --}}
+        <div class="card-lg p-5 lg:p-6">
+            {{-- Tab Kamera / Input manual --}}
+            <div class="mb-4 flex rounded-xl border border-line bg-surface p-1">
+                <button type="button" id="tab-kamera-btn"
+                        class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-soft py-2 text-[12.5px] font-semibold text-primary transition-all">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Kamera
                 </button>
-
-                <p class="mt-4 rounded-[10px] border border-dashed border-line bg-slate-50 px-3.5 py-3 text-[12.5px] text-faint">
-                    Bisa digunakan juga jika Anda menggunakan scanner barcode/QR USB fisik yang terhubung ke komputer.
-                </p>
+                <button type="button" id="tab-manual-btn"
+                        class="flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[12.5px] font-medium text-muted transition-all hover:text-ink">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+                    Input manual
+                </button>
             </div>
-        </form>
+
+            <form id="form-scan" method="POST" action="{{ route('apoteker.scan.cari') }}">
+                @csrf
+
+                {{-- Panel Kamera --}}
+                <div id="panel-kamera">
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                        <label for="camera-select" class="text-[12px] font-semibold text-muted">Pilih Perangkat Kamera:</label>
+                        <select id="camera-select" class="h-8 max-w-[220px] rounded-lg border border-line bg-surface px-2.5 text-[12px] text-ink focus:border-primary focus:outline-none">
+                            <option value="">Memuat daftar kamera...</option>
+                        </select>
+                    </div>
+
+                    <div class="relative overflow-hidden rounded-[12px] border border-line bg-slate-50">
+                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[16/10]"></div>
+
+                        {{-- Placeholder belum aktif --}}
+                        <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-center">
+                            <span class="flex h-12 w-12 items-center justify-center rounded-[12px] bg-primary-soft text-primary">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
+                            </span>
+                            <p class="text-[15px] font-semibold text-ink">Kamera belum aktif</p>
+                            <p class="max-w-xs text-[12.5px] leading-[1.45] text-muted">Arahkan kamera ke kartu QR pasien.</p>
+                            <button type="button" id="btn-toggle-camera"
+                                    class="btn-primary mt-2 h-10 w-full max-w-[220px] justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                <span>Mulai kamera</span>
+                            </button>
+                        </div>
+
+                        {{-- Overlay proses --}}
+                        <div id="scanner-processing" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/95 p-6 text-center">
+                            <svg class="h-8 w-8 animate-spin text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg>
+                            <p class="text-[15px] font-semibold text-ink">QR terdeteksi!</p>
+                            <p class="font-mono text-[12px] text-muted" id="detected-token-text">Mencari resep...</p>
+                        </div>
+                    </div>
+
+                    <div id="camera-error" class="mt-3 hidden rounded-[10px] border border-danger/25 bg-danger-soft p-3.5 text-[12.5px] leading-[1.45] text-danger"></div>
+                </div>
+
+                {{-- Panel Input manual --}}
+                <div id="panel-manual" class="hidden">
+                    <label for="token" class="label">Token QR Pasien <span class="required-star text-danger" hidden>*</span></label>
+                    <div class="flex flex-col gap-2.5 sm:flex-row">
+                        <input id="token" name="token" value="{{ old('token') }}" autocomplete="off"
+                               placeholder="Tempel token QR di sini"
+                               class="input h-10 flex-1 font-mono text-[13px]">
+                        <button type="submit" id="btn-submit-manual" class="btn-primary h-10 shrink-0 justify-center px-5">Cari resep</button>
+                    </div>
+
+                    @error('token')
+                        <p class="mt-2 text-[12.5px] text-danger">{{ $message }}</p>
+                    @enderror
+
+                    <p class="mt-3 text-[12.5px] text-muted">Bisa juga pakai scanner QR USB.</p>
+                </div>
+            </form>
+        </div>
+
+        {{-- Kolom kanan: resep siap & riwayat scan --}}
+        <aside class="space-y-4">
+            <section class="card p-5">
+                <h2 class="section-title">Resep siap diserahkan</h2>
+                @forelse ($siap as $r)
+                    @php
+                        $kode = 'RSP-'.str_pad((string) $r->id, 4, '0', STR_PAD_LEFT);
+                        $obat = $r->items->first();
+                    @endphp
+                    <a href="{{ route('apoteker.resep.show', $r) }}" class="mt-3 flex items-start justify-between gap-3 border-b border-line-soft pb-3 no-underline last:border-0 last:pb-0">
+                        <div class="min-w-0">
+                            <p class="truncate text-[13px] font-semibold text-ink">{{ $kode }} · {{ $r->visit->patient->nama_lengkap }}</p>
+                            <p class="mt-0.5 truncate text-[12px] text-muted">{{ $obat?->nama_obat ?: $obat?->medicine?->nama ?? 'Belum ada obat' }}</p>
+                        </div>
+                        <span class="pill-primary shrink-0">Disiapkan</span>
+                    </a>
+                @empty
+                    <p class="mt-3 text-[12.5px] text-muted">Belum ada resep yang siap diserahkan.</p>
+                @endforelse
+            </section>
+
+            <section class="card p-5">
+                <h2 class="section-title">Scan terakhir</h2>
+                @forelse ($riwayatScan as $log)
+                    <div class="mt-3 flex items-start justify-between gap-3 border-b border-line-soft pb-3 last:border-0 last:pb-0">
+                        <div class="min-w-0">
+                            <span class="{{ $log->patient ? 'pill-green' : 'pill-danger' }}">{{ $log->patient ? 'Berhasil' : 'Tidak ditemukan' }}</span>
+                            <p class="mt-1 truncate text-[12px] text-muted">
+                                {{ $log->patient ? $log->patient->nama_lengkap : 'Token tidak dikenal' }}
+                            </p>
+                        </div>
+                        <span class="shrink-0 text-[12px] text-muted">{{ $log->created_at?->format('H.i') }}</span>
+                    </div>
+                @empty
+                    <p class="mt-3 text-[12.5px] text-muted">Belum ada riwayat scan penyerahan.</p>
+                @endforelse
+            </section>
+        </aside>
     </div>
 @endsection
 
@@ -141,7 +130,6 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Tab switching
     const tabKameraBtn = document.getElementById('tab-kamera-btn');
     const tabManualBtn = document.getElementById('tab-manual-btn');
     const panelKamera = document.getElementById('panel-kamera');
@@ -149,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const tokenInput = document.getElementById('token');
     const formScan = document.getElementById('form-scan');
 
-    // Camera scanner elements
     const cameraSelect = document.getElementById('camera-select');
     const btnToggleCamera = document.getElementById('btn-toggle-camera');
     const scannerIdle = document.getElementById('scanner-idle');
@@ -157,11 +144,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const detectedTokenText = document.getElementById('detected-token-text');
     const cameraError = document.getElementById('camera-error');
 
+    const kelasAktif = 'flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-soft py-2 text-[12.5px] font-semibold text-primary transition-all';
+    const kelasNonaktif = 'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[12.5px] font-medium text-muted transition-all hover:text-ink';
+
     let html5QrCode = null;
     let isScanning = false;
-    let cameraList = [];
 
-    // Audio feedback (beep)
     function playBeep() {
         try {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -172,7 +160,7 @@ document.addEventListener('DOMContentLoaded', function () {
             osc.connect(gain);
             gain.connect(ctx.destination);
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, ctx.currentTime); // 880 Hz
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
             gain.gain.setValueAtTime(0.2, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.18);
             osc.start();
@@ -182,16 +170,15 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Switch tab functions
     function switchTab(mode) {
         if (mode === 'kamera') {
-            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13.5px] font-semibold transition-all bg-primary text-white shadow-xs';
-            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13.5px] font-medium text-muted transition-all hover:text-ink';
+            tabKameraBtn.className = kelasAktif;
+            tabManualBtn.className = kelasNonaktif;
             panelKamera.classList.remove('hidden');
             panelManual.classList.add('hidden');
         } else {
-            tabManualBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13.5px] font-semibold transition-all bg-primary text-white shadow-xs';
-            tabKameraBtn.className = 'flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-[13.5px] font-medium text-muted transition-all hover:text-ink';
+            tabManualBtn.className = kelasAktif;
+            tabKameraBtn.className = kelasNonaktif;
             panelManual.classList.remove('hidden');
             panelKamera.classList.add('hidden');
             stopCamera();
@@ -201,39 +188,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     tabKameraBtn.addEventListener('click', () => switchTab('kamera'));
     tabManualBtn.addEventListener('click', () => switchTab('manual'));
-
-    // Inisialisasi daftar kamera
-    function initCameraList() {
-        if (typeof Html5Qrcode === 'undefined') {
-            showError('Pustaka pemindai QR belum termuat. Periksa koneksi internet Anda atau gunakan input manual.');
-            return;
-        }
-
-        Html5Qrcode.getCameras().then(devices => {
-            cameraList = devices;
-            cameraSelect.innerHTML = '';
-            if (devices && devices.length) {
-                devices.forEach((device, index) => {
-                    const opt = document.createElement('option');
-                    opt.value = device.id;
-                    opt.text = device.label || `Kamera ${index + 1}`;
-                    cameraSelect.appendChild(opt);
-                });
-                // Prefer kamera belakang jika di smartphone
-                const backCam = devices.find(d => /back|rear|environment/i.test(d.label));
-                if (backCam) {
-                    cameraSelect.value = backCam.id;
-                }
-            } else {
-                cameraSelect.innerHTML = '<option value="">Tidak ada kamera terdeteksi</option>';
-            }
-        }).catch(err => {
-            console.warn('Gagal memuat kamera:', err);
-            cameraSelect.innerHTML = '<option value="">Kamera bawaan / Default</option>';
-            const nama = (err && (err.name || err.message)) ? (err.name || err.message) : 'UnknownError';
-            showError('Browser gagal mendaftar kamera (' + nama + '). Biasanya karena izin kamera diblokir: klik ikon kunci/kamera di address bar, lalu izinkan Kamera, lalu refresh. Untuk kamera laptop, cek juga Windows Settings  Privacy & security  Camera  izinkan Desktop apps.');
-        });
-    }
 
     function showError(msg) {
         cameraError.textContent = msg;
@@ -245,7 +199,36 @@ document.addEventListener('DOMContentLoaded', function () {
         cameraError.classList.add('hidden');
     }
 
-    // Mulai kamera
+    function initCameraList() {
+        if (typeof Html5Qrcode === 'undefined') {
+            showError('Pustaka pemindai QR belum termuat. Periksa koneksi internet Anda atau gunakan input manual.');
+            return;
+        }
+
+        Html5Qrcode.getCameras().then(devices => {
+            cameraSelect.innerHTML = '';
+            if (devices && devices.length) {
+                devices.forEach((device, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = device.id;
+                    opt.text = device.label || `Kamera ${index + 1}`;
+                    cameraSelect.appendChild(opt);
+                });
+                const backCam = devices.find(d => /back|rear|environment/i.test(d.label));
+                if (backCam) {
+                    cameraSelect.value = backCam.id;
+                }
+            } else {
+                cameraSelect.innerHTML = '<option value="">Tidak ada kamera terdeteksi</option>';
+            }
+        }).catch(err => {
+            console.warn('Gagal memuat kamera:', err);
+            cameraSelect.innerHTML = '<option value="">Kamera bawaan / Default</option>';
+            const nama = (err && (err.name || err.message)) ? (err.name || err.message) : 'UnknownError';
+            showError('Browser gagal mendaftar kamera (' + nama + '). Biasanya karena izin kamera diblokir: klik ikon kunci/kamera di address bar, lalu izinkan Kamera, lalu refresh.');
+        });
+    }
+
     async function startCamera() {
         hideError();
         if (typeof Html5Qrcode === 'undefined') {
@@ -258,8 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 html5QrCode = new Html5Qrcode('reader');
             }
 
-            const cameraId = cameraSelect.value || { facingMode: "environment" };
-
+            const cameraId = cameraSelect.value || { facingMode: 'environment' };
             const config = {
                 fps: 10,
                 qrbox: (viewfinderWidth, viewfinderHeight) => {
@@ -267,25 +249,20 @@ document.addEventListener('DOMContentLoaded', function () {
                     const size = Math.floor(minDim * 0.72);
                     return { width: size, height: size };
                 },
-                aspectRatio: 1.333
+                aspectRatio: 1.6
             };
 
-            await html5QrCode.start(
-                cameraId,
-                config,
-                onScanSuccess,
-                () => {} // abaikan frame tanpa QR
-            );
+            await html5QrCode.start(cameraId, config, onScanSuccess, () => {});
 
             isScanning = true;
             scannerIdle.classList.add('hidden');
             btnToggleCamera.innerHTML = `
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>
                 </svg>
-                <span>Hentikan Kamera</span>
+                <span>Hentikan kamera</span>
             `;
-            btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-800 text-[13.5px] font-semibold text-white transition-colors hover:bg-slate-900 shadow-xs';
+            btnToggleCamera.className = 'btn-secondary mt-2 h-10 w-full max-w-[220px] justify-center';
         } catch (err) {
             console.error('Error menyalakan kamera:', err);
             isScanning = false;
@@ -301,7 +278,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Hentikan kamera
     async function stopCamera() {
         if (html5QrCode && isScanning) {
             try {
@@ -313,32 +289,28 @@ document.addEventListener('DOMContentLoaded', function () {
         isScanning = false;
         scannerIdle.classList.remove('hidden');
         btnToggleCamera.innerHTML = `
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polygon points="5 3 19 12 5 21 5 3"/>
             </svg>
-            <span>Mulai Kamera</span>
+            <span>Mulai kamera</span>
         `;
-        btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white transition-colors hover:bg-primary-hover shadow-xs';
+        btnToggleCamera.className = 'btn-primary mt-2 h-10 w-full max-w-[220px] justify-center';
     }
 
-    // Handler saat scan berhasil
     function onScanSuccess(decodedText) {
         if (!decodedText) return;
 
         playBeep();
 
-        // Ambil token UUID bersih jika ada format URL atau spasi
         let cleanToken = decodedText.trim();
         const uuidMatch = cleanToken.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
         if (uuidMatch) {
             cleanToken = uuidMatch[0];
         }
 
-        // Tampilkan indikator memproses
         scannerProcessing.classList.remove('hidden');
         detectedTokenText.textContent = cleanToken;
 
-        // Isi form dan kirim
         tokenInput.value = cleanToken;
 
         stopCamera().finally(() => {
@@ -346,7 +318,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Toggle button listener
     btnToggleCamera.addEventListener('click', function () {
         if (isScanning) {
             stopCamera();
@@ -355,14 +326,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Ganti kamera saat select berubah
     cameraSelect.addEventListener('change', function () {
         if (isScanning) {
             stopCamera().then(() => startCamera());
         }
     });
 
-    // Otomatis buka tab manual jika ada error validasi backend lama
     @if ($errors->has('token') || old('token'))
         switchTab('manual');
     @else

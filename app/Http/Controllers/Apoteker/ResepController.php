@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Apoteker;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Doctor;
+use App\Models\Poli;
 use App\Models\Prescription;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,8 +25,9 @@ class ResepController extends Controller
     /** Daftar resep masuk. */
     public function index(Request $request): View
     {
-        $status = (string) $request->input('status', 'aktif');
+        $status = (string) $request->input('status', 'semua');
         $q = trim((string) $request->input('q', ''));
+        $tanggal = (string) $request->input('tanggal', '');
 
         // Filter dokter (opsional). Nilai asing/terhapus diabaikan -> semua dokter.
         $daftarDokter = Doctor::query()
@@ -38,10 +41,19 @@ class ResepController extends Controller
             $dokterId = null;
         }
 
-        // Nilai status yang kosong/asing jatuh kembali ke filter bawaan "aktif",
-        // bukan diam-diam menampilkan semua status seperti sebelumnya.
+        // Filter poli (opsional).
+        $daftarPoli = Poli::query()->orderBy('nama')->get();
+        $poliId = $request->integer('poli');
+        if (! $daftarPoli->contains('id', $poliId)) {
+            $poliId = null;
+        }
+
+        // Nilai status asing/kosong kembali ke tab bawaan "Semua".
         if (! in_array($status, ['aktif', 'semua'], true) && ! in_array($status, Prescription::STATUS, true)) {
-            $status = 'aktif';
+            $status = 'semua';
+        }
+        if (! in_array($tanggal, ['', 'hari_ini'], true)) {
+            $tanggal = '';
         }
 
         $query = Prescription::with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])
@@ -59,31 +71,56 @@ class ResepController extends Controller
             $query->whereDate('diserahkan_at', today());
         }
 
+        if ($tanggal === 'hari_ini') {
+            $query->whereHas('visit', fn ($visit) => $visit->whereDate('tgl_kunjungan', today()));
+        }
+
         if ($dokterId !== null) {
             $query->where('doctor_id', $dokterId);
         }
 
+        if ($poliId !== null) {
+            $query->whereHas('visit', fn ($visit) => $visit->where('poli_id', $poliId));
+        }
+
         if ($q !== '') {
-            $query->whereHas('visit.patient', function ($pasien) use ($q) {
-                $pasien->where('nama_lengkap', 'like', "%{$q}%")
-                    ->orWhere('no_rm', 'like', "%{$q}%");
+            $kodeId = preg_match('/^(?:rsp-?)?0*(\d+)$/i', $q, $m) ? (int) $m[1] : null;
+            $query->where(function ($sub) use ($q, $kodeId) {
+                $sub->whereHas('visit.patient', function ($pasien) use ($q) {
+                    $pasien->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('no_rm', 'like', "%{$q}%");
+                });
+                if ($kodeId !== null) {
+                    $sub->orWhere('id', $kodeId);
+                }
             });
         }
 
         $resep = $query
             ->orderByRaw("case status when 'menunggu' then 0 when 'disiapkan' then 1 else 2 end")
             ->orderByDesc('created_at')
-            ->paginate(15)
+            ->paginate(5)
             ->withQueryString();
 
         $statistik = Prescription::statistik();
+        $dalamJendela = fn (): Builder => Prescription::query()->dalamJendela();
+        $jumlahTab = [
+            'semua' => $dalamJendela()->count(),
+            'menunggu' => $dalamJendela()->where('status', 'menunggu')->count(),
+            'disiapkan' => $dalamJendela()->where('status', 'disiapkan')->count(),
+            'selesai' => $dalamJendela()->where('status', 'selesai')->count(),
+        ];
 
         return view('apoteker.resep.index', [
             'resep' => $resep,
             'statistik' => $statistik,
+            'jumlahTab' => $jumlahTab,
             'filterStatus' => $status,
             'filterDokter' => $dokterId,
+            'filterPoli' => $poliId,
+            'filterTanggal' => $tanggal,
             'daftarDokter' => $daftarDokter,
+            'daftarPoli' => $daftarPoli,
             'searchQuery' => $q,
         ]);
     }
