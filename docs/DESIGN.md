@@ -1,0 +1,371 @@
+# DESIGN.md — Pedoman Tampilan Vocara
+
+Sumber kebenaran visual: file Figma **Vocara — Sistem Informasi Klinik Kesehatan**
+(`figma.com/design/C4WHvUJbvoLw78hLl4uyZV`, koleksi variabel `Vocara · Token`).
+Dokumen ini merangkum token, komponen, dan pola layar dari desain Figma supaya
+implementasi Tailwind/Blade tetap konsisten. Aturan fitur & keamanan tetap di
+`AGENTS.md` — dokumen ini **hanya soal tampilan**.
+
+## Di mana semuanya
+
+| File / kanal | Isi |
+|---|---|
+| `resources/views/layouts/app.blade.php` | Kerangka semua halaman: sidebar, topbar, flash message, `@yield('isi')` |
+| `resources/css/app.css` | Token warna (`@theme`) + aturan sidebar mengecil & tooltip |
+| `resources/js/app.js` | Tombol toggle sidebar |
+| `resources/views/dashboard/petugas.blade.php` | Contoh halaman web yang mengikuti pedoman |
+| Figma `Vocara · Dashboard Admin` (page `0:1`) | 24 frame: `00 · Design Tokens`, 9 halaman, 11 modal, 3 varian (01a Detail Pasien, 01b Sidebar Tercolapse, 01c Detail Profil) |
+| Figma `Vocara · Dashboard Petugas` (page `43:217`) | 14 frame desktop petugas |
+| Figma `Vocara · Dashboard Dokter` (page `117:960`) | 7 frame desktop dokter |
+| Figma `Vocara · Dashboard Pasien` (page `134:997`) | 8 frame desktop pasien |
+| Figma `Vocara · Dashboard Apoteker` (page `139:997`) | 8 frame desktop apoteker |
+| Figma `Vocara · Halaman Login` (page `149:1026`) | 9 frame: 3 Login Staf desktop (normal/error/toast), 3 Daftar Pasien desktop (normal/error/toast), 3 mobile (Login Staf, Daftar Pasien, Daftar Pasien error) |
+| Figma `Vocara · Admin · Mobile` (page `157:1026`) | 23 frame mobile 390 |
+| Figma `Vocara · Dokter · Mobile` (page `197:1128`) | 9 frame mobile 390 |
+| Figma `Vocara · Pasien · Mobile` (page `202:1662`) | 10 frame mobile 390 |
+| Figma `Vocara · Apoteker · Mobile` (page `204:1676`) | 10 frame mobile 390 |
+| Figma `Vocara · Petugas · Mobile` (page `213:1128`) | 16 frame mobile 390 |
+
+Halaman web baru cukup `@extends('layouts.app')` + `@section('judul')` + `@section('isi')`.
+Tailwind 4 lewat Vite: `npm run dev` saat mengembangkan, `npm run build` sebelum demo
+(tanpa `public/build/manifest.json` semua halaman `@vite` error).
+
+## Warna (token Figma `Vocara · Token`)
+
+Pakai **token** (class Tailwind / variabel CSS), jangan hex lepas. Token didefinisikan di
+`resources/css/app.css` → `@theme` (token yang belum ada di `@theme` wajib ditambah dulu
+sebelum dipakai di view).
+
+| Token | Hex | Pakai untuk |
+|---|---|---|
+| `canvas` | `#F5F7FA` | Latar halaman / root frame |
+| `surface` | `#FFFFFF` | Kartu, panel konten, sidebar mobile, sheet modal, topbar |
+| `line` | `#E6EAF1` | Garis tepi kartu, input, pemisah kuat |
+| `line-soft` | `#EEF1F6` | Pemisah antar baris tabel / daftar |
+| `ink` | `#0F172A` | Judul & teks utama |
+| `muted` | `#64748B` | Teks sekunder, subtitle, meta |
+| `faint` | `#94A3B8` | Placeholder, label kecil, ikon chevron, teks disabled |
+| `primary` | `#1D4ED8` | Tombol utama, link, latar sidebar desktop, teks nav aktif |
+| `primary-hover` | `#1E40AF` | Hover tombol utama |
+| `primary-soft` | `#E8EEFB` | Avatar inisial, pill kode (`RM-…`, `RSP-…`), chip/tab aktif, latar ikon bulat |
+| `primary-light` | `#3B82F6` | Ujung gradien KPI/statistik (`#1D4ED8 → #3B82F6`, 135°) |
+| `accent` | `#2563EB` | Aksen sekunder (link, chip) |
+| `accent-soft` | `#E7EEFB` | Latar aksen lembut (pill info) |
+| `amber-ink` / `amber-soft` | `#D97706` / `#FCF3DA` | Status menunggu / menipis / perlu konfirmasi; kartu peringatan alergi |
+| `green-ink` / `green-soft` | `#16A34A` / `#E4F4EA` | Status selesai / terverifikasi / terkonfirmasi / aman / aktif |
+| `indigo-ink` / `indigo-soft` | `#4F46E5` / `#ECECFB` | Pill poli/kategori (mis. Poli Anak), penanda info netral |
+| `slate-50` | `#F8FAFC` | Latar input, tile rekap analitik, kartu-dalam-kartu, header tabel |
+| `slate-100` | `#F1F5F9` | Tombol ikon tutup (`×`), hover sekunder, bubble bot, notifikasi toast |
+| `chart-grid` | `#E6E6E6` | Garis bantu (gridline) chart |
+| `chart-tick` | `#666666` | Label sumbu chart |
+| `danger` | `#DC2626` | Tombol destruktif (Batalkan / Tolak / Hapus), tanda `*` wajib, teks error |
+| `danger-soft` | `#FEE2E2` | Latar pill status batal / habis, alert bahaya |
+
+**Gradien KPI / statistik** (kartu angka utama): `linear-gradient(135deg, #1D4ED8, #3B82F6)`
+dengan teks putih — label 92% putih, angka 100%, satuan 85%, keterangan 78%.
+**Area chart** analitik: isi `rgba(29,78,216,.12)`, garis `#1D4ED8` 2px; bar horizontal radius 6.
+
+**Pemetaan status → pill** (semua pill: `rounded-full` / radius 6–8, teks 11.5 SemiBold):
+
+| Status | Latar / teks |
+|---|---|
+| Menunggu, Menunggu verifikasi, Stok menipis, Perlu konfirmasi | `amber-soft` / `amber-ink` |
+| Sedang diperiksa, Diperiksa, Disiapkan, Booking aktif | `primary-soft` / `primary` |
+| Selesai, Terverifikasi, Terkonfirmasi, Aman, Aktif | `green-soft` / `green-ink` |
+| Batal, Habis, Ditolak | `danger-soft` / `danger` |
+| Netral (belum ada label) | `slate-100` / `ink` |
+
+## Tipografi
+
+Dua keluarga font, pembagiannya tegas:
+
+- **Instrument Sans** — semua halaman desktop (judul, isi, tabel, navigasi).
+- **Inter** — kerangka admin desktop versi `V2/…` (sidebar, topbar, KPI, tabel padat)
+  dan **seluruh layar mobile 390**.
+
+Skala Instrument Sans (desktop):
+
+| Gaya | Ukuran / weight / tinggi baris / tracking | Pakai untuk |
+|---|---|---|
+| `H1/Desktop` | 30 Bold · 120% · −2.5% | Judul halaman desktop |
+| `H1/Mobile` | 24 Bold · 130% · −2.5% | Judul halaman mobile besar |
+| `H2/Card` | 18 Bold · 130% · −1.5% | Judul kartu utama |
+| `H3/Subcard` | 16 Bold · 130% · −1% | Subjudul kartu / nama pasien besar |
+| `Display/KPI` | 52 Bold · 85% · −3% | Angka KPI besar (desktop) |
+| `Number/Stat` | 24 Bold · 120% · −1.5% | Angka statistik ringkas |
+| `Body/Large` | 15 Bold · 140% · −1% | Judul kecil / baris utama |
+| `Body/Base` / `Body/Base Semibold` | 15 Medium/Bold · 150% · −1% | Isi & isi tebal |
+| `Body/Medium` | 14 SemiBold · 150% · −1% | Label tombol, isi kartu |
+| `Body/Small` | 14 Medium · 150% · −1% | Isi sekunder |
+| `Caption` / `Caption Semibold` | 13.5 Medium/SemiBold · 140% | Keterangan, meta |
+| `Label/Section` | 12.5 SemiBold · 130% | Label section / field |
+| `Micro` | 13 Medium · 140% | Teks kecil padat |
+| `Nav/Default` / `Nav/Active` | 14.5 SemiBold / Bold · 140% · −1% | Item navigasi desktop |
+| `Chart/Tick` | 12.5 Medium · 130% | Label sumbu chart |
+| `Table/Header` | 11 SemiBold · 130% | Header kolom tabel (sentence case, tanpa tracking) |
+| `Badge` | 11.5 SemiBold · 140% | Teks pill / badge |
+
+Skala Inter (`V2/…` + mobile):
+
+| Gaya | Ukuran / weight / tinggi baris / tracking | Pakai untuk |
+|---|---|---|
+| `V2/H1` | 30 Bold · 120% · −2.5% | Judul halaman admin desktop |
+| `V2/Title` | 18 SemiBold · 140% · −1% | Judul halaman mobile, judul modal |
+| `V2/Title Small` | 16 SemiBold · 140% · −0.5% | Nama pasien / subjudul |
+| `V2/Body` | 14 Regular · 150% · −0.5% | Isi |
+| `V2/Body Semi` | 14 SemiBold · 150% · −0.2% | Isi tebal, nama |
+| `V2/Caption` | 13 Regular · 145% | Keterangan, subtitle halaman mobile |
+| `V2/Caption Semi` | 12.5 SemiBold · 140% | Meta tebal, label lapangan |
+| `V2/Button` / `V2/Button Small` | 13 / 12 SemiBold · 130% | Tombol desktop / compact |
+| `V2/Label` | 11 SemiBold · 130% | Label kecil, header kecil |
+| `V2/Badge` | 12 SemiBold · 130% | Badge angka / pill |
+| `V2/KPI Label` | 14 SemiBold · 140% · −0.2% | Label kartu KPI gradien |
+| `V2/KPI Number` | 34 Bold · 110% · −2% | Angka kartu KPI |
+| `V2/KPI Unit` / `V2/KPI Note` | 13 SemiBold / 12 Regular | Satuan & keterangan KPI |
+| `V2/Brand` / `V2/Brand Sub` | 18 Bold / 11.5 Regular | Nama aplikasi & subjudul sidebar |
+| `V2/Nav Group` | 12 Medium · 140% | Label grup navigasi (putih 72%) |
+| `V2/Nav Item` / `V2/Nav Active` | 14.5 Medium / SemiBold · 140% · −0.3% | Item navigasi |
+| `V2/Nav Badge` | 11 SemiBold · 130% | Badge angka di item navigasi |
+| `V2/Stat` | 24 Bold · 120% · −1.5% | Angka ringkas kartu mobile |
+| `V2/Chart Tick` | 11.5 Medium · 130% | Label sumbu chart admin |
+| `V2/Table Head` | 12 SemiBold · 130% | Header kolom tabel admin |
+
+Aturan umum: **tanpa letter-spacing positif**; tracking hanya negatif tipis seperti tabel
+di atas. Nomor RM, token QR, nomor antrean, jam, nominal: `font-mono` di web. Tanda wajib
+`*` pada label field selalu `danger` (hanya karakter `*`-nya yang merah, label tetap `ink`).
+
+## Layout
+
+### Desktop 1440
+
+- **Sidebar kiri 240px** `bg-primary` (#1D4ED8), penuh setinggi layar. Isinya: blok brand
+  (logo kotak putih + `Vocara` + `Sistem Klinik Kesehatan`), label grup (`V2/Nav Group`,
+  putih 72%), item navigasi tinggi 40px radius 12 dengan ikon 18px stroke.
+  **Item aktif = kotak putih (`surface`) radius 10 dengan teks & ikon `primary`**
+  (`V2/Nav Active`); item lain teks putih 90%.
+- **Sidebar mengecil (rail 76px)**: padding-inline 12px, hanya logo (nama & grup
+  disembunyikan), item 52×40 padding-inline 17px, label grup & garis pemisah hilang;
+  di web label muncul sebagai tooltip. Aturan collapse ada di `resources/css/app.css`.
+- **Panel konten** mulai di x=240, lebar 1200, latar `surface` penuh (tanpa radius/bingkai
+  biru), padding 28 (atas) 36 (kanan) 32 (bawah) 36 (kiri), jarak antar-section 22px →
+  lebar isi 1128px.
+- **Topbar** di dalam panel: baris judul/aksi + pemisah 1px `line`; header halaman = judul
+  (`V2/H1` / `H1/Desktop`) + subjudul `Caption muted`, aksi utama di kanan (satu tombol
+  `primary` per halaman).
+- **Baris KPI**: maksimal 5 kartu gradien; 5 kartu = 5×216 + 4×12, 4 kartu = 4×273 + 3×12
+  (selalu total 1128).
+- **Kartu analitik**: kartu putih radius 14 border `line` + shadow kartu; header memuat
+  judul + select bulan (`h34`, radius 8, putih, border `line`); tile rekap di mobile
+  memakai `slate-50` radius 10 (bukan gradien).
+- **Tabel**: kartu putih radius 16 border `line` padding 24; baris header `h40` latar
+  `slate-50` radius 8 (`V2/Table Head` / `Table/Header`, `faint`), baris data 56–64px
+  dipisah garis 1px `line-soft`; kolom aksi di kanan (tombol outline / ikon chevron).
+  Footer: caption `Menampilkan 1–N dari M` di kiri, tombol paginasi 32×32 outline (`‹` ›)
+  mengapit teks `1 dari N`.
+- **Grid responsif web**: ≤1080px padding `px-6` & 1 kolom; ≤820px sidebar jadi drawer mobile;
+  ≤640px judul dan tombol aksi menumpuk.
+
+### Mobile 390
+
+Semua layar mobile memakai frame 390px; modal & sidebar memakai kanvas 390×844.
+
+- **Topbar 64px** `surface`: kiri tombol menu 36×36 (ikon hamburger 20), kanan chip profil
+  74×48 radius 12 berisi avatar bulat 36 (`primary-soft`, inisial `primary` 11.5 SemiBold)
+  + chevron 16 `faint`. Di bawah topbar ada garis 1px `line`.
+- **Konten**: padding atas 28, kanan 16, kiri 16, bawah 56; jarak antar-section 16px.
+  Header halaman: judul 18 SemiBold (Inter 140%) `ink` + subjudul 13 Regular (145%) `muted`.
+- **Kartu**: putih radius 14, border 1px `line`, shadow kartu, padding 16, jarak dalam 10.
+  Kartu-dalam-kartu (item daftar): radius 12 border `line` padding 12, latar `surface`
+  (atau `slate-50` untuk baris info di dalam kartu putih).
+- **Kartu statistik**: grid 2×2 (kartu ke-5 lebar penuh), gradien KPI, radius 14, padding 12,
+  label 12.5 putih 92%, nilai 20 SemiBold, satuan 11 putih 85%, catatan 11 putih 78%.
+- **Tombol**: utama `primary` radius 9 tinggi 40 (aksi dalam kartu 34–36, aksi utama
+  halaman/modal 44); sekunder putih border `line` tinggi sama; destruktif `danger`.
+  Teks tombol 13 SemiBold putih / `ink`.
+- **Form**: label 11.5 SemiBold `ink`, input tinggi 42 radius 8 latar `slate-50` border
+  `line` padding 12 dengan placeholder `faint` 13.5; select pakai chevron 16; textarea
+  `slate-50` radius 8; checkbox 18×18 radius 4 border `line`.
+- **Chip / tab**: tinggi ±34, radius 8, padding 8–12; aktif `primary-soft` + teks `primary`;
+  nonaktif putih border `line` teks `muted`. Baris chip yang kepanjangan dipecah ke dua baris.
+- **Paginasi**: tombol 32×32 radius 8 putih border `line` berisi `‹` / `›` (15px) mengapit
+  teks 13 `muted` `1 dari N`; teks kiri `Menampilkan 1–N dari M` (tanpa kata "antrean" agar
+  muat di kartu).
+- **Sheet modal (mobile)**: latar `Scrim` `rgba(15,23,42,.55)` penuh; sheet putih menempel
+  bawah, radius atas 20, padding 14/24/16/16, jarak 12; handle 36×4 `slate-100`; header
+  judul 18 Bold + tombol tutup 32×32 `slate-100` radius 8; ikon bulat 44 (`primary-soft`
+  untuk konfirmasi, `amber-soft` untuk peringatan); footer 2 tombol tinggi 44.
+- **Dialog modal (desktop)**: kartu putih radius 16 padding 24 lebar 440 (konfirmasi),
+  480 (dengan textarea), 560 (form 1 kolom), 720 (form 2 kolom), scrim 55%, ikon bulat 40,
+  footer kanan (`Batal` outline + aksi `primary`/`danger`).
+- **Sidebar drawer mobile**: lebar 280, latar `primary`, sudut kanan 16, scrim 55%, blok
+  brand + tombol tutup 36×36 (putih 14%), item 248×44; satu garis pemisah di antara grup
+  menu, tanpa garis setelah item terakhir.
+- **Dropdown detail profil**: panel lebar 288, radius 12, putih border `line` + shadow,
+  **menempel di bawah tombol profil dengan tepi kanan sejajar tombol profil (8px di bawah),
+  tanpa scrim — bukan modal**. Isi: avatar 40 inisial + nama + email, badge role di tengah
+  ruang setelah blok nama, pemisah, 4 baris detail (Nama lengkap, Email, Peran, Status akun),
+  pemisah, baris `Keluar` dengan ikon logout. Versi desktop identik, diposisikan di bawah
+  tombol profil topbar.
+- **Login / register desktop**: kartu 1040×660 (login) / 1040×800 (daftar) radius 14 putih
+  border `line` shadow besar (`0 18px 50px rgba(15,23,42,.10)`), dua kolom 520px. Kolom
+  kanan = **foto ruang klinik penuh** (`object-fit: cover; object-position: 80% 50%`),
+  tanpa gradien maupun teks overlay; di Figma crop setara 37,9%–90,5% horizontal untuk panel
+  520×660. Login/daftar mobile: kartu satu kolom, tanpa foto (`hidden lg:block`).
+- **Chatbot**: gelembung user rata kanan `primary` teks putih; gelembung bot rata kiri
+  `slate-100` teks `ink`; lebar teks maksimum ±240px (membungkus, tidak memanjang);
+  input chat + tombol `Kirim`; disclaimer "bukan pengganti dokter" wajib tampil.
+- **Kartu pasien / etiket**: kotak putih border `line` radius 10–12 padding 12; QR
+  placeholder kotak putih border `line` radius 12 berisi ikon QR `ink`; etiket: `APOTEK VOCARA`
+  10.5 SemiBold `muted`, `No. RSP-…` 11 `muted`, nama 12.5 SemiBold `ink`, nama obat 14 Bold
+  `ink`, aturan pakai 12.5, tanggal/dokter 11 `muted`.
+- **Notifikasi toast**: latar `slate-100`, radius 12, ikon 18, teks 13 `ink`, tombol tutup 16.
+
+## Elevasi & bayangan
+
+| Konteks | Shadow |
+|---|---|
+| Kartu (desktop & mobile) | `0 1px 2px rgba(16,24,40,.04)` |
+| Kartu login/daftar | `0 18px 50px rgba(15,23,42,.10)` |
+| Dropdown profil | shadow panel lembut `0 12px 32px rgba(15,23,42,.12)` |
+| Sheet modal mobile | `0 -8px 24px rgba(15,23,42,.18)` (ke atas) |
+| Dialog modal desktop | `0 12px 32px rgba(15,23,42,.22)` |
+
+Kartu memakai border 1px `line` + shadow tipis sekaligus; kartu di dalam kartu cukup
+latar `slate-50` + border `line` tanpa shadow. Tidak ada bayangan berwarna.
+
+## Bentuk (radius)
+
+| Radius | Pakai untuk |
+|---|---|
+| 6 | Pill status kecil, badge angka |
+| 8 | Input, select, chip/tab, tombol ikon 32–36, kotak token |
+| 9 | Tombol |
+| 10 | Kartu-dalam-kartu ringan, langkah bernomor (`Alur pendaftaran`) |
+| 12 | Item daftar dalam kartu, panel dropdown profil, kotak QR, chip profil mobile |
+| 14 | Kartu utama desktop & mobile, kartu KPI |
+| 16 | Kartu tabel desktop, dialog modal desktop |
+| 20 | Sudut atas sheet modal mobile |
+| 999 | Avatar bulat, pill status penuh (`rounded-full` di web) |
+
+## Komponen (kelas siap salin di web)
+
+**Kartu**
+```
+rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)]
+```
+(desktop: `p-6`, kartu tabel `rounded-[16px] p-6`.)
+
+**Kartu KPI gradien** — `rounded-[14px] p-3 text-white
+bg-[linear-gradient(135deg,#1D4ED8,#3B82F6)]`; isi: label 14 SemiBold (putih 92%),
+angka 34 Bold, satuan 13 SemiBold, keterangan 12 Regular (putih 78%).
+
+**Tombol utama** — `inline-flex h-10 items-center gap-2 rounded-[9px] bg-primary px-3.5
+text-[13px] font-semibold text-white no-underline hover:bg-primary-hover`
+(lebar penuh: `flex w-full justify-center`; aksi besar/ modal: `h-11`).
+
+**Tombol sekunder** — `h-10 rounded-[9px] border border-line bg-surface px-3.5
+text-[13px] font-semibold text-ink hover:bg-slate-50`.
+**Tombol destruktif** — `h-10 rounded-[9px] bg-danger px-3.5 text-[13px] font-semibold text-white`.
+
+**Chip/tab** — aktif: `rounded-lg bg-primary-soft px-3 py-2 text-[12.5px] font-semibold text-primary`;
+nonaktif: `rounded-lg border border-line bg-surface px-3 py-2 text-[12.5px] font-semibold text-muted`.
+
+**Pill status** — `rounded-full px-2.5 py-1 text-[11.5px] font-semibold` + pasangan warna
+pada tabel pemetaan status di atas.
+
+**Input** — `h-[42px] w-full rounded-[8px] border border-line bg-slate-50 px-3 text-[13.5px]
+text-ink placeholder:text-faint`; label `mb-1 block text-[11.5px] font-semibold text-ink`;
+error `mt-1 text-xs text-danger`.
+
+**Tile ikon / avatar** — kotak atau lingkaran 36–44px, latar `*-soft`, warna `*-ink`,
+ikon SVG stroke 1.8 (bukan filled). `Ikon/Nav/*` di Figma: grid, user, userplus, scan,
+antrean, kartu, kalender, chat, laporan.
+
+**Tabel** — header `bg-slate-50 text-[12px] font-semibold text-faint` radius 8, baris
+`divide-y divide-line-soft`; paginasi `32×32` outline dengan chevron 16.
+
+**Pemisah section** — garis 1px `line`; garis antar-grup sidebar = garis putih 12–18%.
+
+## Pola layar per role (isi Figma)
+
+- **Admin** — `00 · Design Tokens` (referensi token di kanvas), 9 halaman: Dashboard, Data
+  Pasien, Scan QR Pasien, Hasil Scan QR, Antrean (gabungan verifikasi + antrean hari ini),
+  Jadwal Dokter (kalender mingguan), Akun Staf, Pengetahuan Chatbot, Laporan & Log Aktivitas;
+  11 modal: Pasien Baru, Verifikasi Data Diri, Tolak Pendaftaran, Tambah Jadwal, Tambah/Ubah
+  Akun, Nonaktifkan/Aktifkan Akun, Tambah/Ubah/Hapus Pengetahuan; 3 varian: 01a Detail Pasien,
+  01b Dashboard dengan sidebar tercolapse (76px), 01c Detail Profil Pengguna (dropdown).
+- **Petugas**: Dashboard, Scan QR Pasien, Hasil Scan QR, Pasien Walk-in, Pasien Terdaftar,
+  Kartu Pasien, Antrean, Detail Pasien, Konfirmasi Booking (kalender minggu), Panggil
+  Antrean; modal Verifikasi KTP, Batalkan Kunjungan, Konfirmasi/Tolak Booking.
+- **Dokter**: Dashboard, Antrean Pasien, Pemeriksaan Pasien (SOAP + diagnosis + resep),
+  Modal Selesaikan Pemeriksaan, Riwayat Rekam Medis, Detail Rekam Medis, Scan QR Rekam Medis.
+- **Pasien**: Dashboard, Profil, Kartu QR, Janji Temu, Janji Saya, Tanya Chatbot; modal
+  Tambah Data Diri, Batalkan Janji.
+- **Apoteker**: Dashboard, Daftar Resep, Scan Penyerahan Obat, Stok Obat, Cetak Etiket;
+  modal Proses Resep, Tambah Obat, Detail Obat.
+- **Login** — Login Staf desktop (normal/error/toast sukses) dan Daftar Pasien desktop
+  (normal/error/toast sukses); mobile: Login Staf, Daftar Pasien (normal/error).
+
+Semua role memiliki versi mobile 390 dengan sidebar drawer + dropdown profil; pola layar
+mobile mengikuti halaman desktopnya (kartu statistik gradien, daftar kartu, sheet modal).
+
+## Navigasi per role
+
+Menu sidebar di Figma (kelompok → item):
+
+- **Admin** — Menu utama: Dashboard · Pendaftaran: Data pasien, Scan QR pasien, Antrean ·
+  Kelola: Jadwal dokter, Akun staf, Pengetahuan chatbot, Laporan & log.
+- **Petugas** — Menu utama: Dashboard · Pendaftaran: Scan QR pasien, Pasien walk-in, Antrean
+  (badge 12), Konfirmasi booking · AI: Panggil antrean.
+- **Dokter** — Menu utama: Dashboard · Pemeriksaan: Antrean pasien (badge 12), Scan QR rekam
+  medis, Riwayat rekam medis.
+- **Pasien** — Menu utama: Dashboard · Layanan: Profil, Kartu QR, Janji temu, Tanya chatbot.
+- **Apoteker** — Menu utama: Dashboard · Farmasi: Daftar resep, Scan penyerahan, Stok obat,
+  Cetak etiket.
+
+Di web, menu dibangun di `layouts/app.blade.php` (array `$menu`). **Tautkan hanya halaman
+yang route-nya sudah ada**; ikon baru ditambahkan di blok `@switch($item['ikon'])`
+(gaya stroke line).
+
+## Animasi (web)
+
+Prinsipnya: **jangan animasikan semuanya.** Hanya dua hal yang bergerak, sisanya diam.
+
+| Yang bergerak | Durasi | Easing | Sumber |
+|---|---|---|---|
+| Hover/focus elemen interaktif (`a`, `button`, `input`) — warna latar, border, teks, ring | 150ms | ease | aturan global `app.css` |
+| Sidebar mengecil/lebar (width, padding, margin konten) | 220ms | ease | blok `.sidebar` / `.main` |
+| Label sidebar (`hide-collapsed`) saat dibuka: fade menyusul setelah jeda 80ms; saat ditutup fade 100ms tanpa jeda | 180ms / 100ms | ease | blok `.hide-collapsed` |
+| Tooltip label sidebar (fade) | 150ms | ease | blok `.nav-item::after` |
+| Isi halaman masuk: fade + naik 6px, **sekali** saat halaman dimuat | 250ms | ease-out | `@keyframes isi-masuk` pada `main` |
+
+Yang **tidak** dianimasikan tanpa alasan kuat: kartu/tabel berurutan, angka statistik,
+zoom/scale tombol, parallax, animasi berulang, dan apa pun lebih dari 300ms.
+
+Aturan wajib:
+- Semua gerak dimatikan otomatis oleh `@media (prefers-reduced-motion: reduce)` di `app.css`.
+- Jangan mengandalkan `transitionend`/`animationend` untuk kebenaran data status.
+- Posisi ikon/teks saat rail mengecil diatur lewat `padding-inline` (brand 7px, nav-item
+  17px), bukan `justify-content` (tidak bisa dianimasikan).
+- Jangan mengganti `visibility`+`opacity` pada `.hide-collapsed` dengan `display:none`.
+
+## Larangan singkat (detail di AGENTS.md)
+
+- Jangan ada field/kolom **NIK**, jangan ada menu **surat sakit**.
+- Jangan menaruh data identitas/medis di QR; QR hanya token acak.
+- Login Google hanya untuk role pasien; staf memakai email + password.
+- Form/konfirmasi = modal (dialog desktop / bottom sheet mobile), bukan halaman baru;
+  detail profil = dropdown di bawah tombol profil, bukan modal tengah.
+- Triase/saran chatbot wajib menampilkan disclaimer "bukan pengganti dokter".
+- Jangan mengarang data statistik di kartu; angka mengikuti data aplikasi.
+- Jangan memakai hex lepas di view — tambahkan token di `@theme` bila belum ada.
+- Navigasi & tombol jangan menunjuk halaman yang belum ada route-nya.
+
+## Checklist halaman baru
+
+1. `@extends('layouts.app')`, isi di `@section('isi')`.
+2. Pakai token & komponen di atas; tambahkan token baru di `@theme` bila perlu.
+3. Judul halaman `H1/Desktop` + subjudul `Caption muted`; satu tombol utama per halaman.
+4. Tabel/kartu mengikuti pola Figma (radius, border, shadow, pill status, paginasi panah).
+5. Tersedia versi mobile 390 (kartu stacked, bottom sheet untuk modal, dropdown profil).
+6. `npm run build`, lalu cek lebar 1440px dan 390px.

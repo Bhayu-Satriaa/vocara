@@ -8,7 +8,7 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     /* Token desain (dipakai sebagai class Tailwind, mis. bg-canvas / border-line).
-       Daftar & aturannya ada di docs/Design.md — ubah di sini saja, jangan hex lepas. */
+       Daftar & aturannya ada di docs/DESIGN.md — ubah di sini saja, jangan hex lepas. */
     --color-canvas: #f5f7fa;
     --color-surface: #ffffff;
     --color-line: #e6eaf1;
@@ -72,7 +72,7 @@ body {
 /* ---------- Animasi ----------
    Hanya dua yang bergerak: (1) transisi perubahan state (hover/focus, sidebar
    mengecil, tooltip), (2) satu animasi masuk untuk isi halaman. Elemen lain diam.
-   Aturan lengkap: docs/Design.md bagian Animasi. */
+   Aturan lengkap: docs/DESIGN.md bagian Animasi. */
 a, button, input, select, textarea {
     transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
