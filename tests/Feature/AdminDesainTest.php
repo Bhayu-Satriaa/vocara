@@ -56,6 +56,13 @@ class AdminDesainTest extends TestCase
             ->assertJsonPath('statistik.total_kunjungan', 1)
             ->assertJsonPath('statistik.poli_terakhir', 'Poli Umum')
             ->assertJsonStructure(['qr_svg', 'qr_token', 'riwayat', 'cetak_url']);
+
+        // qr_svg harus string SVG, bukan objek HtmlString.
+        $qr = $this->actingAs($admin)
+            ->getJson(route('admin.pasien.show', ['pasien' => $pasien, 'format' => 'json']))
+            ->json('qr_svg');
+        $this->assertIsString($qr);
+        $this->assertStringContainsString('<svg', $qr);
     }
 
     public function test_dashboard_admin_menautkan_ke_tambah_akun_staf(): void

@@ -104,7 +104,8 @@ class PasienController extends Controller
             'terverifikasi' => $pasien->sudahTerverifikasi(),
             'verifikator' => $pasien->verifier?->name,
             'qr_token' => $pasien->qr_token,
-            'qr_svg' => \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
+            // HtmlString harus di-cast ke string; kalau tidak, json_encode menghasilkan objek dan di JS jadi "[object Object]".
+            'qr_svg' => (string) \SimpleSoftwareIO\QrCode\Facades\QrCode::format('svg')
                 ->size(140)
                 ->margin(1)
                 ->generate($pasien->qr_token ?: ($pasien->no_rm ?: (string) $pasien->id)),
