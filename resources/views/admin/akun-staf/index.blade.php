@@ -3,6 +3,15 @@
 @section('judul', 'Akun Staf')
 
 @section('isi')
+    @php
+        // Warna pill per role supaya mudah dibedakan (admin biru, dokter ungu, petugas hijau, apoteker kuning).
+        $warnaRole = [
+            'admin' => 'pill-primary',
+            'dokter' => 'pill-indigo',
+            'petugas' => 'pill-green',
+            'apoteker' => 'pill-amber',
+        ];
+    @endphp
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <h1 class="page-title">Akun Staf</h1>
@@ -22,7 +31,7 @@
             </a>
             @foreach (\App\Models\User::ROLE_STAF as $r)
                 <a href="{{ route('admin.akun-staf.index', ['role' => $r]) }}"
-                   class="{{ $roleFilter === $r ? 'bg-primary-soft text-primary' : 'border border-line bg-surface text-muted hover:text-ink' }} rounded-lg px-3 py-2 text-[12.5px] font-semibold no-underline">
+                   class="{{ $roleFilter === $r ? ($warnaRole[$r] ?? 'pill-primary') : 'border border-line bg-surface text-muted hover:text-ink' }} rounded-lg px-3 py-2 text-[12.5px] font-semibold no-underline">
                     {{ $r }} ({{ $jumlahRole[$r] ?? 0 }})
                 </a>
             @endforeach
@@ -46,7 +55,7 @@
                         <span class="{{ $u->is_active ? 'pill-green' : 'pill-neutral' }} shrink-0">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                     </div>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
-                        <span class="pill-primary capitalize">{{ $u->role }}</span>
+                        <span class="{{ $warnaRole[$u->role] ?? 'pill-neutral' }} capitalize">{{ $u->role }}</span>
                         <span class="ml-auto flex gap-2">
                             <button type="button" aria-label="Ubah akun {{ $u->name }}"
                                     data-buka-akun data-id="{{ $u->id }}" data-name="{{ $u->name }}" data-email="{{ $u->email }}"
@@ -93,7 +102,7 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-4 py-3"><span class="pill-primary capitalize">{{ $u->role }}</span></td>
+                            <td class="px-4 py-3"><span class="{{ $warnaRole[$u->role] ?? 'pill-neutral' }} capitalize">{{ $u->role }}</span></td>
                             <td class="px-4 py-3">
                                 <span class="{{ $u->is_active ? 'pill-green' : 'pill-neutral' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                             </td>
