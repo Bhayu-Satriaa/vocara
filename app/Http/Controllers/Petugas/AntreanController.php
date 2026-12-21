@@ -100,6 +100,75 @@ class AntreanController extends Controller
         ]);
     }
 
+    /** Konfirmasi booking online: kalender mingguan + daftar booking yang menunggu konfirmasi. */
+    public function booking(Request $request): View
+    {
+        $mingguInput = (string) $request->input('minggu', '');
+        $senin = today()->startOfWeek(Carbon::MONDAY);
+
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $mingguInput, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            $senin = Carbon::createFromDate((int) $m[1], (int) $m[2], (int) $m[3])->startOfWeek(Carbon::MONDAY);
+        }
+
+        $sampai = $senin->copy()->addDays(6);
+
+        $polis = Poli::query()->where('is_active', true)->orderBy('nama')->get();
+        $poliId = (int) $request->input('poli_id');
+        if (! $polis->contains('id', $poliId)) {
+            $poliId = null;
+        }
+
+        $booking = Visit::query()
+            ->with(['patient', 'poli', 'doctor.user'])
+            ->where('status', 'booking')
+            ->whereDate('tgl_kunjungan', '>=', $senin->toDateString())
+            ->whereDate('tgl_kunjungan', '<=', $sampai->toDateString())
+            ->when($poliId, fn ($query) => $query->where('poli_id', $poliId))
+            ->orderBy('tgl_kunjungan')
+            ->orderBy('jam')
+            ->get();
+
+        $hari = collect(range(0, 6))->map(fn ($i) => $senin->copy()->addDays($i));
+
+        return view('petugas.booking', [
+            'senin' => $senin,
+            'hari' => $hari,
+            'booking' => $booking,
+            'polis' => $polis,
+            'poliId' => $poliId,
+            'tampilan' => $request->input('tampilan') === 'kalender' ? 'kalender' : 'daftar',
+        ]);
+    }
+
+    /** Halaman panggil antrean dengan suara (TTS): sedang dipanggil + antrean siap dipanggil. */
+    public function panggilForm(): View
+    {
+        $log = ActivityLog::query()
+            ->where('aksi', 'panggil_antrean')
+            ->whereDate('created_at', today())
+            ->latest('id')
+            ->first();
+
+        $sedang = $log && $log->subjek_id
+            ? Visit::with(['patient', 'poli', 'doctor.user'])->find($log->subjek_id)
+            : null;
+
+        $siap = Visit::query()
+            ->with(['patient', 'poli', 'doctor.user'])
+            ->whereDate('tgl_kunjungan', today())
+            ->where('status', 'menunggu')
+            ->orderBy('poli_id')
+            ->orderBy('no_antrian')
+            ->limit(12)
+            ->get();
+
+        return view('petugas.panggil', [
+            'sedang' => $sedang,
+            'siap' => $siap,
+        ]);
+    }
+
     /**
      * Panggil nomor antrean pasien (suara panggilan & audit log).
      */

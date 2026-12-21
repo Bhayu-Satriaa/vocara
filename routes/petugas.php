@@ -25,6 +25,8 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('dashboard')->name('pe
     Route::post('/scan/{pasien}/checkin', [PemindaianQrController::class, 'checkin'])->name('scan.checkin');
 
     // Manajemen Antrean & Konfirmasi Booking (Tugas 4)
+    Route::get('/konfirmasi-booking', [AntreanController::class, 'booking'])->name('booking.index');
+    Route::get('/panggil-antrean', [AntreanController::class, 'panggilForm'])->name('panggil.index');
     Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean.index');
     Route::post('/antrean/{visit}/panggil', [AntreanController::class, 'panggil'])->name('antrean.panggil');
     Route::post('/antrean/{visit}/batal', [AntreanController::class, 'batal'])->name('antrean.batal');

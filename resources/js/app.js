@@ -1,27 +1,21 @@
-// Sidebar bisa mengecil; nilainya dibaca layout sebelum paint, di sini hanya tombol toggle.
+// Sidebar desktop mengecil (state dibaca layout sebelum paint; di sini hanya toggle).
 document.querySelector('#toggle-sidebar')?.addEventListener('click', () => {
     const mengecil = document.documentElement.toggleAttribute('data-collapsed');
     localStorage.setItem('vocara.sidebar', mengecil ? 'collapsed' : 'full');
 });
 
-// Mobile (<821px): sidebar jadi drawer. Rail collapse hanya untuk desktop, jadi state
-// collapse dibuang saat layar sempit supaya label menu selalu terbaca di drawer.
-const layarSempit = window.matchMedia('(max-width: 820px)');
-const bukaSidebar = document.querySelector('#buka-sidebar');
+// Mobile (<1024px): sidebar jadi drawer 280px; rail collapse hanya untuk desktop.
+const layarSempit = window.matchMedia('(max-width: 1023px)');
 const backdropSidebar = document.querySelector('#backdrop-sidebar');
 
 const setDrawer = (buka) => {
     document.documentElement.toggleAttribute('data-drawer', buka);
-    bukaSidebar?.setAttribute('aria-expanded', buka ? 'true' : 'false');
+    document.querySelector('#buka-sidebar')?.setAttribute('aria-expanded', buka ? 'true' : 'false');
 };
 
-bukaSidebar?.addEventListener('click', () => setDrawer(!document.documentElement.hasAttribute('data-drawer')));
+document.querySelector('#buka-sidebar')?.addEventListener('click', () => setDrawer(true));
+document.querySelector('#tutup-sidebar')?.addEventListener('click', () => setDrawer(false));
 backdropSidebar?.addEventListener('click', () => setDrawer(false));
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        setDrawer(false);
-    }
-});
 
 const buangCollapseDiMobile = () => {
     if (layarSempit.matches) {
@@ -29,33 +23,68 @@ const buangCollapseDiMobile = () => {
         setDrawer(false);
     }
 };
-
 buangCollapseDiMobile();
 layarSempit.addEventListener('change', buangCollapseDiMobile);
 
-// Dropdown profil di header: klik avatar membuka/menutup menu logout.
-const tombolProfil = document.querySelector('#tombol-profil');
-const menuProfil = document.querySelector('#menu-profil');
+// Dropdown generik (profil, notifikasi): [data-dropdown] > [data-dropdown-tombol] + [data-dropdown-panel].
+const tutupSemuaDropdown = (kecuali = null) => {
+    document.querySelectorAll('[data-dropdown]').forEach((wrap) => {
+        if (wrap === kecuali) return;
+        const panel = wrap.querySelector(':scope > [data-dropdown-panel]');
+        const tombol = wrap.querySelector(':scope > [data-dropdown-tombol]');
+        if (panel) panel.dataset.open = 'false';
+        if (tombol) tombol.setAttribute('aria-expanded', 'false');
+    });
+};
 
-if (tombolProfil && menuProfil) {
-    const tutupProfil = () => {
-        menuProfil.dataset.open = 'false';
-        menuProfil.setAttribute('aria-hidden', 'true');
-        tombolProfil.setAttribute('aria-expanded', 'false');
-    };
-
-    tombolProfil.addEventListener('click', (event) => {
+document.querySelectorAll('[data-dropdown]').forEach((wrap) => {
+    const tombol = wrap.querySelector(':scope > [data-dropdown-tombol]');
+    const panel = wrap.querySelector(':scope > [data-dropdown-panel]');
+    if (!tombol || !panel) return;
+    panel.dataset.open = panel.dataset.open || 'false';
+    tombol.addEventListener('click', (event) => {
         event.stopPropagation();
-        const terbuka = menuProfil.dataset.open === 'true';
-        menuProfil.dataset.open = terbuka ? 'false' : 'true';
-        menuProfil.setAttribute('aria-hidden', terbuka ? 'true' : 'false');
-        tombolProfil.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
+        const terbuka = panel.dataset.open === 'true';
+        tutupSemuaDropdown(wrap);
+        panel.dataset.open = terbuka ? 'false' : 'true';
+        tombol.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
     });
+    panel.addEventListener('click', (event) => event.stopPropagation());
+});
 
-    document.addEventListener('click', tutupProfil);
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            tutupProfil();
-        }
-    });
-}
+document.addEventListener('click', () => tutupSemuaDropdown());
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        tutupSemuaDropdown();
+        setDrawer(false);
+    }
+});
+
+// Modal <dialog class="modal-app">: buka lewat window.bukaModal('id') / [data-buka-modal="id"], tutup lewat [data-tutup-modal].
+window.bukaModal = (id) => {
+    const dialog = document.getElementById(id);
+    if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+        dialog.showModal();
+    }
+};
+window.tutupModal = (id) => {
+    const dialog = document.getElementById(id);
+    if (dialog?.open) dialog.close();
+};
+document.addEventListener('click', (event) => {
+    const buka = event.target.closest('[data-buka-modal]');
+    if (buka) {
+        event.preventDefault();
+        window.bukaModal(buka.dataset.bukaModal);
+        return;
+    }
+    const tutup = event.target.closest('[data-tutup-modal]');
+    if (tutup) {
+        event.preventDefault();
+        window.tutupModal(tutup.dataset.tutupModal || tutup.closest('dialog')?.id);
+        return;
+    }
+    if (event.target.matches?.('dialog.modal-app')) {
+        event.target.close();
+    }
+});

@@ -51,7 +51,8 @@ class AnalitikDashboardTest extends TestCase
             ->assertSee('grafik-poli')
             ->assertSee('Total kunjungan')
             ->assertSee('Pasien terdaftar')
-            ->assertSee('linear-gradient')
+            ->assertSee('kpi-value', false)
+            ->assertSee('kpi-icon', false)
             ->assertSee('Umum');
     }
 

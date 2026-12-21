@@ -160,6 +160,33 @@ class ResepController extends Controller
             ->with('sukses', "Obat untuk {$prescription->visit->patient->nama_lengkap} sudah diserahkan. Kunjungan masuk tahap pembayaran.");
     }
 
+    /** Halaman cetak etiket: pilih resep (7 hari terakhir), pratinjau etiket, lalu cetak. */
+    public function etiketIndex(Request $request): View
+    {
+        $q = trim((string) $request->input('q', ''));
+
+        $daftar = Prescription::query()
+            ->with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])
+            ->dalamJendela()
+            ->when($q !== '', function ($query) use ($q) {
+                $query->whereHas('visit.patient', function ($pasien) use ($q) {
+                    $pasien->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('no_rm', 'like', "%{$q}%");
+                });
+            })
+            ->orderByDesc('created_at')
+            ->limit(30)
+            ->get();
+
+        $pilihan = $daftar->firstWhere('id', (int) $request->input('resep')) ?? $daftar->first();
+
+        return view('apoteker.etiket-index', [
+            'daftar' => $daftar,
+            'pilihan' => $pilihan,
+            'q' => $q,
+        ]);
+    }
+
     /** Etiket obat siap cetak (satu etiket per obat). */
     public function etiket(Prescription $prescription): View
     {
