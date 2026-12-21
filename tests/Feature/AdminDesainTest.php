@@ -122,7 +122,17 @@ class AdminDesainTest extends TestCase
             ->assertSee('dr. Andi Pratama')
             ->assertSee('Kuota 20')
             ->assertSee('Tutup')
-            ->assertSee('Atur jadwal');
+            ->assertSee('Atur jadwal')
+            ->assertSee('data-jadwal-dokter="'.$dokter->id.'"', false)
+            ->assertSee('modal-jadwal-dokter');
+
+        $this->actingAs($admin)
+            ->getJson(route('admin.jadwal-dokter.show', ['dokter' => $dokter, 'format' => 'json']))
+            ->assertOk()
+            ->assertJsonPath('nama', 'dr. Andi Pratama')
+            ->assertJsonPath('jadwal.0.hari', 'Senin')
+            ->assertJsonPath('jadwal.0.jam_mulai', '08:00')
+            ->assertJsonStructure(['hari_tersedia', 'update_base', 'store_url']);
     }
 
     public function test_akun_staf_menampilkan_tab_dengan_jumlah_per_role(): void

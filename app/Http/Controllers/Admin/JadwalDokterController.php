@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Poli;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -63,8 +64,8 @@ class JadwalDokterController extends Controller
         ]);
     }
 
-    /** Jadwal satu dokter + form tambah. */
-    public function show(Doctor $dokter): View
+    /** Jadwal satu dokter (halaman penuh atau JSON untuk modal di kalender mingguan). */
+    public function show(Request $request, Doctor $dokter): View|JsonResponse
     {
         $dokter->load(['user', 'poli']);
 
@@ -74,6 +75,27 @@ class JadwalDokterController extends Controller
 
         $terpakai = $jadwal->pluck('hari')->all();
         $hariTersedia = array_values(array_diff(self::HARI, $terpakai));
+
+        if ($request->wantsJson() || $request->query('format') === 'json') {
+            return response()->json([
+                'id' => $dokter->id,
+                'nama' => $dokter->user->name ?? '-',
+                'poli' => $dokter->poli->nama ?? '-',
+                'spesialisasi' => $dokter->spesialisasi,
+                'jadwal' => $jadwal->map(fn (DoctorSchedule $j) => [
+                    'id' => $j->id,
+                    'hari' => $j->hari,
+                    'jam_mulai' => substr((string) $j->jam_mulai, 0, 5),
+                    'jam_selesai' => substr((string) $j->jam_selesai, 0, 5),
+                    'durasi_slot' => $j->durasi_slot,
+                    'kuota' => $j->kuota,
+                    'is_active' => $j->is_active,
+                ])->values()->all(),
+                'hari_tersedia' => $hariTersedia,
+                'store_url' => route('admin.jadwal-dokter.store', $dokter),
+                'update_base' => url('/dashboard/jadwal-dokter/'.$dokter->id.'/jadwal'),
+            ]);
+        }
 
         return view('admin.jadwal-dokter.show', [
             'dokter' => $dokter,
@@ -89,7 +111,7 @@ class JadwalDokterController extends Controller
 
         $dokter->schedules()->create($data);
 
-        return redirect()->route('admin.jadwal-dokter.show', $dokter)
+        return redirect()->route('admin.jadwal-dokter.index')
             ->with('sukses', "Jadwal hari {$data['hari']} berhasil ditambahkan.");
     }
 
@@ -101,7 +123,7 @@ class JadwalDokterController extends Controller
 
         $jadwal->update($data);
 
-        return redirect()->route('admin.jadwal-dokter.show', $dokter)
+        return redirect()->route('admin.jadwal-dokter.index')
             ->with('sukses', "Jadwal hari {$data['hari']} diperbarui.");
     }
 
@@ -112,7 +134,7 @@ class JadwalDokterController extends Controller
         $hari = $jadwal->hari;
         $jadwal->delete();
 
-        return redirect()->route('admin.jadwal-dokter.show', $dokter)
+        return redirect()->route('admin.jadwal-dokter.index')
             ->with('sukses', "Jadwal hari {$hari} dihapus.");
     }
 

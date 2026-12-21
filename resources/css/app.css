@@ -300,4 +300,5 @@ dialog.modal-app[open] { display: flex; }
     .modal-center { margin: auto; width: 100%; padding: 16px; }
     .sheet-panel { margin: auto; max-width: 560px; border-radius: 16px; padding: 24px; box-shadow: 0 12px 32px rgba(15, 23, 42, .22); }
     .sheet-panel.sheet-panel-lg { max-width: 1040px; }
+    .sheet-panel.sheet-panel-md { max-width: 900px; }
 }

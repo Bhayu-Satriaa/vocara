@@ -90,16 +90,18 @@
                             <div class="space-y-2">
                                 @forelse ($daftar as $j)
                                     @php [$box, $teks, $_] = $warnaPoli($j->doctor?->poli?->nama); @endphp
-                                    <a href="{{ route('admin.jadwal-dokter.show', $j->doctor) }}"
-                                       title="Atur jadwal {{ $j->doctor->user->name ?? '-' }}"
-                                       class="block rounded-[10px] border p-2.5 no-underline transition hover:shadow-sm {{ $box }}">
+                                    <button type="button"
+                                            data-jadwal-dokter="{{ $j->doctor_id }}"
+                                            data-jadwal-url="{{ route('admin.jadwal-dokter.show', $j->doctor) }}"
+                                            title="Atur jadwal {{ $j->doctor->user->name ?? '-' }}"
+                                            class="block w-full rounded-[10px] border p-2.5 text-left transition hover:shadow-sm {{ $box }}">
                                         <p class="text-[11.5px] font-semibold {{ $teks }}">
                                             {{ str_replace(':', '.', substr((string) $j->jam_mulai, 0, 5)) }}–{{ str_replace(':', '.', substr((string) $j->jam_selesai, 0, 5)) }}
                                         </p>
                                         <p class="mt-0.5 truncate text-[12.5px] font-semibold text-ink">{{ $j->doctor->user->name ?? '-' }}</p>
                                         <p class="text-[11.5px] text-muted">Kuota {{ $j->kuota }}</p>
                                         <span class="sr-only">Atur jadwal {{ $j->doctor->user->name ?? '-' }}</span>
-                                    </a>
+                                    </button>
                                 @empty
                                     <p class="py-3 text-center text-[11.5px] text-faint">—</p>
                                 @endforelse
@@ -180,6 +182,24 @@
         </div>
     </dialog>
 
+    {{-- Modal Detail jadwal dokter (bentuk kalender mingguan) --}}
+    <dialog id="modal-jadwal-dokter" class="modal-app modal-center">
+        <div class="sheet-panel sheet-panel-md">
+            <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+            <div class="mb-4 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="text-[20px] leading-[1.3] font-bold tracking-[-0.4px] text-ink" id="judul-jadwal-dokter">Jadwal dokter</h2>
+                    <p class="mt-0.5 text-[13px] leading-[1.45] text-muted" id="sub-jadwal-dokter">—</p>
+                </div>
+                <button type="button" data-tutup-modal="modal-jadwal-dokter" aria-label="Tutup"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <div id="jadwal-dokter-isi"></div>
+        </div>
+    </dialog>
+
     @push('scripts')
         <script>
             (() => {
@@ -241,6 +261,155 @@
                     }
                     window.bukaModal('modal-tambah-jadwal');
                 @endif
+
+            })();
+
+            // ---------- Modal detail jadwal dokter (kalender mingguan) ----------
+            (() => {
+                const modal = document.getElementById('modal-jadwal-dokter');
+                if (!modal) return;
+
+                const hariSemua = @json(\App\Http\Controllers\Admin\JadwalDokterController::HARI);
+                const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const isi = document.getElementById('jadwal-dokter-isi');
+                const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+                let dokterAktif = null;
+
+                const warna = (poli) => {
+                    const n = String(poli || '').toLowerCase();
+                    if (n.includes('umum')) return 'bg-primary-soft border-primary/25 text-primary';
+                    if (n.includes('gigi')) return 'bg-amber-soft border-amber-soft text-amber-ink';
+                    if (n.includes('anak')) return 'bg-indigo-soft border-indigo-soft text-indigo-ink';
+                    if (n.includes('kandungan')) return 'bg-green-soft border-green-soft text-green-ink';
+                    return 'bg-slate-100 border-line text-ink';
+                };
+
+                const renderKalender = (d) => {
+                    dokterAktif = d;
+                    document.getElementById('judul-jadwal-dokter').textContent = d.nama;
+                    document.getElementById('sub-jadwal-dokter').textContent = `${d.poli}${d.spesialisasi ? ' · ' + d.spesialisasi : ''} · jadwal praktik mingguan`;
+                    const warnaKartu = warna(d.poli);
+
+                    const kolom = hariSemua.map((hari) => {
+                        const daftar = d.jadwal.filter((j) => j.hari === hari);
+                        const isiHari = daftar.length
+                            ? daftar.map((j) => `
+                                <div class="rounded-[10px] border p-2.5 ${warnaKartu} ${j.is_active ? '' : 'opacity-60'}">
+                                    <p class="text-[11.5px] font-semibold">${esc(String(j.jam_mulai).replace(':', '.'))}–${esc(String(j.jam_selesai).replace(':', '.'))}</p>
+                                    <p class="text-[11.5px] ${j.is_active ? 'text-muted' : 'text-faint'}">Kuota ${esc(j.kuota)}${j.is_active ? '' : ' · nonaktif'}</p>
+                                    <div class="mt-2 flex gap-1.5">
+                                        <button type="button" data-ubah-jadwal="${esc(j.id)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-ink shadow-xs">Ubah</button>
+                                        <button type="button" data-hapus-jadwal="${esc(j.id)}" data-hari="${esc(j.hari)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold text-danger shadow-xs">Hapus</button>
+                                    </div>
+                                </div>`).join('')
+                            : (hari === 'Minggu'
+                                ? '<div class="flex min-h-[120px] items-center justify-center rounded-[10px] bg-slate-100 text-[11.5px] font-medium text-faint">Tutup</div>'
+                                : '<div class="flex min-h-[120px] items-center justify-center rounded-[10px] border border-dashed border-line text-[11.5px] text-faint">Kosong</div>');
+                        return `
+                            <div class="rounded-[12px] border border-line-soft p-2">
+                                <p class="mb-2 px-1 text-[12px] font-semibold text-ink">${esc(hari)}</p>
+                                <div class="space-y-2">${isiHari}</div>
+                            </div>`;
+                    }).join('');
+
+                    isi.innerHTML = `
+                        <div class="overflow-x-auto">
+                            <div class="grid min-w-[720px] grid-cols-7 gap-2">${kolom}</div>
+                        </div>
+                        <div class="mt-4 flex flex-wrap justify-end gap-2.5">
+                            ${d.hari_tersedia.length
+                                ? '<button type="button" id="tombol-tambah-hari-dokter" class="btn-primary btn-sm">+ Tambah jadwal</button>'
+                                : '<p class="text-[12px] text-faint">Semua hari sudah terisi jadwal.</p>'}
+                        </div>`;
+                };
+
+                const formJadwal = (mode, data, jadwal = null) => {
+                    const ket = mode === 'ubah' ? `Ubah jadwal hari ${esc(jadwal.hari)}` : 'Tambah jadwal praktik';
+                    const action = mode === 'ubah'
+                        ? `${data.update_base}/${jadwal.id}`
+                        : data.store_url;
+                    const hariInput = mode === 'ubah'
+                        ? `<input type="hidden" name="hari" value="${esc(jadwal.hari)}">`
+                        : `<div>
+                                <label for="md-hari" class="label">Hari <span class="text-danger">*</span></label>
+                                <select id="md-hari" name="hari" required class="input">
+                                    ${data.hari_tersedia.map((h) => `<option value="${esc(h)}">${esc(h)}</option>`).join('')}
+                                </select>
+                            </div>`;
+                    isi.innerHTML = `
+                        <form method="POST" action="${action}" class="space-y-4">
+                            <input type="hidden" name="_token" value="${esc(csrf)}">
+                            ${mode === 'ubah' ? '<input type="hidden" name="_method" value="PUT">' : ''}
+                            <p class="text-[14px] font-semibold text-ink">${ket}</p>
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                ${hariInput}
+                                <div>
+                                    <label for="md-durasi" class="label">Slot (menit) <span class="text-danger">*</span></label>
+                                    <input id="md-durasi" type="number" name="durasi_slot" value="${jadwal ? esc(jadwal.durasi_slot) : 30}" min="5" max="480" required class="input">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div>
+                                    <label for="md-mulai" class="label">Mulai <span class="text-danger">*</span></label>
+                                    <input id="md-mulai" type="time" name="jam_mulai" value="${jadwal ? esc(jadwal.jam_mulai) : '08:00'}" required class="input">
+                                </div>
+                                <div>
+                                    <label for="md-selesai" class="label">Selesai <span class="text-danger">*</span></label>
+                                    <input id="md-selesai" type="time" name="jam_selesai" value="${jadwal ? esc(jadwal.jam_selesai) : '12:00'}" required class="input">
+                                </div>
+                                <div>
+                                    <label for="md-kuota" class="label">Kuota <span class="text-danger">*</span></label>
+                                    <input id="md-kuota" type="number" name="kuota" value="${jadwal ? esc(jadwal.kuota) : 20}" min="1" max="500" required class="input">
+                                </div>
+                            </div>
+                            <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink">
+                                <input type="checkbox" name="is_active" value="1" ${!jadwal || jadwal.is_active ? 'checked' : ''} class="h-4 w-4 rounded border-line accent-primary">
+                                Jadwal aktif
+                            </label>
+                            <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                                <button type="button" id="kembali-kalender" class="btn-secondary btn-lg sm:w-auto">Kembali ke kalender</button>
+                                <button type="submit" class="btn-primary btn-lg sm:w-auto">${mode === 'ubah' ? 'Simpan perubahan' : 'Simpan jadwal'}</button>
+                            </div>
+                        </form>`;
+                };
+
+                document.addEventListener('click', async (e) => {
+                    const pemicu = e.target.closest('[data-jadwal-dokter]');
+                    if (pemicu) {
+                        try {
+                            const res = await fetch(`${pemicu.dataset.jadwalUrl}?format=json`, { headers: { 'Accept': 'application/json' } });
+                            if (!res.ok) throw new Error('gagal');
+                            const data = await res.json();
+                            renderKalender(data);
+                            window.bukaModal('modal-jadwal-dokter');
+                        } catch (err) {
+                            alert('Detail jadwal dokter gagal dimuat. Coba lagi.');
+                        }
+                        return;
+                    }
+
+                    if (!modal.open) return;
+
+                    if (e.target.id === 'tombol-tambah-hari-dokter' && dokterAktif) {
+                        formJadwal('tambah', dokterAktif);
+                    } else if (e.target.id === 'kembali-kalender' && dokterAktif) {
+                        renderKalender(dokterAktif);
+                    } else if (e.target.closest('[data-ubah-jadwal]') && dokterAktif) {
+                        const id = Number(e.target.closest('[data-ubah-jadwal]').dataset.ubahJadwal);
+                        const j = dokterAktif.jadwal.find((x) => x.id === id);
+                        if (j) formJadwal('ubah', dokterAktif, j);
+                    } else if (e.target.closest('[data-hapus-jadwal]') && dokterAktif) {
+                        const btn = e.target.closest('[data-hapus-jadwal]');
+                        if (!confirm(`Hapus jadwal hari ${btn.dataset.hari}?`)) return;
+                        const id = Number(btn.dataset.hapusJadwal);
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = `${dokterAktif.update_base}/${id}`;
+                        form.innerHTML = `<input type="hidden" name="_token" value="${esc(csrf)}"><input type="hidden" name="_method" value="DELETE">`;
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
             })();
         </script>
     @endpush
