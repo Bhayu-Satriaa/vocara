@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Poli;
+use App\Models\Prescription;
 use App\Models\User;
 use App\Models\Visit;
 use Carbon\Carbon;
@@ -27,6 +28,7 @@ class DashboardController extends Controller
             'pasien' => $user->punyaRole('pasien') ? $user->profilAktif() : null,
             'dokterData' => $user->punyaRole('dokter') ? $this->ringkasanDokter($user) : null,
             'petugasData' => $user->punyaRole('petugas') ? $this->ringkasanPetugas() : null,
+            'apotekerData' => $user->punyaRole('apoteker') ? $this->ringkasanApoteker() : null,
             'ringkasan' => $user->punyaRole('pasien') ? $this->ringkasanPasien($user) : null,
         ]);
     }
@@ -194,6 +196,24 @@ class DashboardController extends Controller
                 ->orderBy('no_antrian')
                 ->limit(5)
                 ->get(),
+        ];
+    }
+
+    /** Ringkasan dashboard apoteker: resep masuk dan resep yang masih aktif. */
+    private function ringkasanApoteker(): array
+    {
+        $resepAktif = Prescription::query()
+            ->with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])
+            ->whereIn('status', Prescription::STATUS_AKTIF)
+            ->dalamJendela()
+            ->orderByRaw("case status when 'menunggu' then 0 else 1 end")
+            ->orderBy('created_at')
+            ->limit(5)
+            ->get();
+
+        return [
+            'stats' => Prescription::statistik(),
+            'resep' => $resepAktif,
         ];
     }
 }

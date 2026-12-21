@@ -381,6 +381,10 @@
 
                     <div id="daftar-diagnosis" class="mt-4 space-y-2.5">
                         @foreach ($diagnosisAwal as $index => $diag)
+                            @php
+                                $manual = ($diag['disease_id'] ?? '') === '__manual__'
+                                    || (empty($diag['disease_id']) && filled($diag['kode_manual'] ?? null));
+                            @endphp
                             <div class="baris-diagnosis grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_140px_auto]">
                                 <select name="diagnosis[{{ $index }}][disease_id]" @disabled($hanyaBaca)
                                         class="select-icd10 h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-slate-50">
@@ -392,6 +396,9 @@
                                             {{ $penyakit->kode_icd10 }} &mdash; {{ $penyakit->nama }}
                                         </option>
                                     @endforeach
+                                    <option value="__manual__" @selected($manual)>
+                                        Ketik manual (tidak ada di daftar)
+                                    </option>
                                 </select>
 
                                 <select name="diagnosis[{{ $index }}][tipe]" @disabled($hanyaBaca)
@@ -405,6 +412,18 @@
                                         Hapus
                                     </button>
                                 @endunless
+
+                                <div class="manual-diagnosis {{ $manual ? '' : 'hidden' }} grid grid-cols-1 gap-2.5 sm:col-span-3 sm:grid-cols-[140px_minmax(0,1fr)]">
+                                    <input type="text" name="diagnosis[{{ $index }}][kode_manual]" value="{{ $diag['kode_manual'] ?? '' }}"
+                                           maxlength="10" placeholder="Kode ICD-10 (mis. J06.9)" @disabled($hanyaBaca)
+                                           class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 font-mono text-sm uppercase text-ink focus:border-primary focus:outline-none disabled:bg-slate-50">
+                                    <input type="text" name="diagnosis[{{ $index }}][nama_manual]" value="{{ $diag['nama_manual'] ?? '' }}"
+                                           maxlength="200" placeholder="Nama diagnosis (mis. Infeksi saluran pernapasan akut)" @disabled($hanyaBaca)
+                                           class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-slate-50">
+                                    <p class="text-[11px] text-muted sm:col-span-2">
+                                        Dipakai bila diagnosis tidak ada di daftar. Kode &amp; nama disimpan ke data induk ICD-10 klinik sehingga bisa dipilih lagi lain kali.
+                                    </p>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -504,6 +523,7 @@
                             {{ $penyakit->kode_icd10 }} &mdash; {{ $penyakit->nama }}
                         </option>
                     @endforeach
+                    <option value="__manual__">Ketik manual (tidak ada di daftar)</option>
                 </select>
                 <select name="diagnosis[__IDX__][tipe]"
                         class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none">
@@ -513,6 +533,17 @@
                 <button type="button" class="hapus-baris h-10 rounded-[10px] border border-line px-3 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700">
                     Hapus
                 </button>
+                <div class="manual-diagnosis hidden grid grid-cols-1 gap-2.5 sm:col-span-3 sm:grid-cols-[140px_minmax(0,1fr)]">
+                    <input type="text" name="diagnosis[__IDX__][kode_manual]" maxlength="10"
+                           placeholder="Kode ICD-10 (mis. J06.9)"
+                           class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 font-mono text-sm uppercase text-ink focus:border-primary focus:outline-none">
+                    <input type="text" name="diagnosis[__IDX__][nama_manual]" maxlength="200"
+                           placeholder="Nama diagnosis (mis. Infeksi saluran pernapasan akut)"
+                           class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none">
+                    <p class="text-[11px] text-muted sm:col-span-2">
+                        Dipakai bila diagnosis tidak ada di daftar. Kode &amp; nama disimpan ke data induk ICD-10 klinik sehingga bisa dipilih lagi lain kali.
+                    </p>
+                </div>
             </div>
         </template>
 
@@ -557,7 +588,7 @@
                         const kata = (filterIcd10?.value || '').trim().toLowerCase();
                         daftarDiagnosis.querySelectorAll('.select-icd10').forEach((select) => {
                             Array.from(select.options).forEach((opt) => {
-                                if (!opt.value) return;
+                                if (!opt.value || opt.value === '__manual__') return;
                                 const cocok = !kata || (opt.dataset.cari || '').includes(kata) || opt.selected;
                                 opt.hidden = !cocok;
                             });
@@ -565,6 +596,19 @@
                     };
 
                     filterIcd10?.addEventListener('input', terapkanFilterIcd10);
+
+                    const perbaruiModeManual = (select) => {
+                        const baris = select.closest('.baris-diagnosis');
+                        const kotak = baris?.querySelector('.manual-diagnosis');
+                        if (!kotak) return;
+                        const manual = select.value === '__manual__';
+                        kotak.classList.toggle('hidden', !manual);
+                        if (manual) kotak.querySelector('input')?.focus();
+                    };
+
+                    daftarDiagnosis.addEventListener('change', (e) => {
+                        if (e.target.classList.contains('select-icd10')) perbaruiModeManual(e.target);
+                    });
 
                     btnTambahDiagnosis?.addEventListener('click', () => {
                         const html = tmplDiagnosis.innerHTML.replaceAll('__IDX__', String(idxDiagnosis++));
@@ -586,7 +630,11 @@
                             if (daftarDiagnosis.querySelectorAll('.baris-diagnosis').length > 1) {
                                 barisDiagnosis.remove();
                             } else {
-                                barisDiagnosis.querySelector('.select-icd10').value = '';
+                                const select = barisDiagnosis.querySelector('.select-icd10');
+                                select.value = '';
+                                perbaruiModeManual(select);
+                                const kotak = barisDiagnosis.querySelector('.manual-diagnosis');
+                                kotak?.querySelectorAll('input').forEach((input) => { input.value = ''; });
                             }
                             return;
                         }

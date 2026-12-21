@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Dokter;
 
+use App\Models\Disease;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -22,8 +23,27 @@ class SimpanPemeriksaanRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        // Baris dengan pilihan "__manual__" berarti dokter mengetik diagnosis sendiri
+        // (kode + nama ICD-10 di luar daftar). disease_id dinolkan supaya lolos ke
+        // validasi manual, lalu disimpan sebagai data induk diseases oleh controller.
         $diagnosis = collect($this->input('diagnosis', []))
-            ->filter(fn ($row) => is_array($row) && filled($row['disease_id'] ?? null))
+            ->map(function ($row) {
+                if (! is_array($row)) {
+                    return $row;
+                }
+                if (($row['disease_id'] ?? null) === '__manual__') {
+                    $row['disease_id'] = null;
+                }
+                $row['kode_manual'] = filled($row['kode_manual'] ?? null) ? strtoupper(trim((string) $row['kode_manual'])) : null;
+                $row['nama_manual'] = filled($row['nama_manual'] ?? null) ? trim((string) $row['nama_manual']) : null;
+
+                return $row;
+            })
+            ->filter(fn ($row) => is_array($row) && (
+                filled($row['disease_id'] ?? null)
+                || filled($row['kode_manual'] ?? null)
+                || filled($row['nama_manual'] ?? null)
+            ))
             ->values()
             ->all();
 
@@ -81,7 +101,9 @@ class SimpanPemeriksaanRequest extends FormRequest
 
             // Diagnosis ICD-10
             'diagnosis' => ['nullable', 'array'],
-            'diagnosis.*.disease_id' => ['required', 'integer', 'exists:diseases,id'],
+            'diagnosis.*.disease_id' => ['nullable', 'integer', 'exists:diseases,id'],
+            'diagnosis.*.kode_manual' => ['nullable', 'string', 'max:10', 'regex:/^[A-Z][A-Z0-9.]{0,9}$/', 'required_without:diagnosis.*.disease_id'],
+            'diagnosis.*.nama_manual' => ['nullable', 'string', 'max:200', 'required_without:diagnosis.*.disease_id'],
             'diagnosis.*.tipe' => ['required', Rule::in(['primer', 'sekunder'])],
 
             // Resep obat teks bebas
@@ -103,8 +125,25 @@ class SimpanPemeriksaanRequest extends FormRequest
                 $validator->errors()->add('diagnosis', 'Minimal satu diagnosis ICD-10 wajib dipilih sebelum menyelesaikan pemeriksaan.');
             }
 
-            $ids = collect($diagnosis)->pluck('disease_id')->filter();
-            if ($ids->count() !== $ids->unique()->count()) {
+            // Kode manual yang sudah ada di master disamakan dengan id-nya supaya
+            // pilih dari daftar + ketik manual kode yang sama tetap terdeteksi duplikat.
+            $kunci = collect($diagnosis)->map(function ($row) {
+                if (! is_array($row)) {
+                    return null;
+                }
+                if (filled($row['disease_id'] ?? null)) {
+                    return 'id:'.$row['disease_id'];
+                }
+                $kode = strtoupper(trim((string) ($row['kode_manual'] ?? '')));
+                if ($kode === '') {
+                    return null;
+                }
+                $ada = Disease::query()->where('kode_icd10', $kode)->value('id');
+
+                return $ada ? 'id:'.$ada : 'kode:'.$kode;
+            })->filter();
+
+            if ($kunci->count() !== $kunci->unique()->count()) {
                 $validator->errors()->add('diagnosis', 'Diagnosis ICD-10 yang sama tidak boleh dipilih lebih dari satu kali.');
             }
         });
@@ -120,6 +159,9 @@ class SimpanPemeriksaanRequest extends FormRequest
             'nadi.between' => 'Frekuensi nadi harus di antara 20 sampai 250 x/menit.',
             'napas.between' => 'Frekuensi napas harus di antara 5 sampai 80 x/menit.',
             'diagnosis.*.disease_id.exists' => 'Kode ICD-10 yang dipilih tidak ditemukan.',
+            'diagnosis.*.kode_manual.required_without' => 'Kode ICD-10 manual wajib diisi bila diagnosis tidak dipilih dari daftar.',
+            'diagnosis.*.kode_manual.regex' => 'Format kode ICD-10 manual harus diawali huruf, maksimal 10 karakter, contoh: J06.9.',
+            'diagnosis.*.nama_manual.required_without' => 'Nama diagnosis manual wajib diisi bila diagnosis tidak dipilih dari daftar.',
             'resep_items.*.nama_obat.required' => 'Nama obat wajib diisi untuk setiap baris resep.',
             'resep_items.*.jumlah.integer' => 'Jumlah obat harus berupa angka bulat.',
         ];
