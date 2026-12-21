@@ -54,7 +54,7 @@
                             <p class="truncate text-[14px] font-semibold text-ink">
                                 {{ $item->nama_lengkap }}
                                 @if ($item->is_utama)
-                                    <span class="ml-1.5 rounded-full bg-primary-soft px-2 py-0.5 text-[10.5px] font-semibold text-primary align-middle">dipakai</span>
+                                    <span class="ml-1.5 rounded-[6px] bg-primary-soft px-2 py-0.5 text-[10.5px] font-semibold text-primary align-middle">dipakai</span>
                                 @endif
                             </p>
                             <p class="mt-0.5 truncate text-[12px] text-muted">

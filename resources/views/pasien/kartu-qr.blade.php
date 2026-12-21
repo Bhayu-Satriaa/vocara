@@ -34,11 +34,11 @@
                     <dt class="text-muted">Status</dt>
                     <dd>
                         @if ($pasien->sudahTerverifikasi())
-                            <span class="rounded-full bg-green-soft px-2.5 py-1 text-[11.5px] font-semibold text-green-ink">
+                            <span class="rounded-[6px] bg-green-soft px-2.5 py-1 text-[11.5px] font-semibold text-green-ink">
                                 Data Diri Terverifikasi
                             </span>
                         @else
-                            <span class="rounded-full bg-accent-soft px-2.5 py-1 text-[11.5px] font-semibold text-accent">
+                            <span class="rounded-[6px] bg-accent-soft px-2.5 py-1 text-[11.5px] font-semibold text-accent">
                                 Terdaftar
                             </span>
                         @endif

@@ -49,7 +49,7 @@
                                     @endif
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold {{ $warnaStatus }}">
+                            <span class="shrink-0 rounded-[6px] px-2.5 py-1 text-[11.5px] font-semibold {{ $warnaStatus }}">
                                 {{ $labelStatus }}
                             </span>
                         </div>

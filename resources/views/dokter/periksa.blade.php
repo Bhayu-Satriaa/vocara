@@ -129,7 +129,7 @@
                     <section class="rounded-[14px] border border-indigo-200/80 bg-indigo-50/40 p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-[15px] font-semibold tracking-tight text-ink">Ringkasan Triase Chatbot</h2>
-                            <span class="rounded-full bg-indigo-soft px-2.5 py-0.5 text-[11px] font-semibold capitalize text-indigo-ink">
+                            <span class="rounded-[6px] bg-indigo-soft px-2.5 py-0.5 text-[11px] font-semibold capitalize text-indigo-ink">
                                 Urgensi: {{ $visit->triageResult->tingkat_urgensi }}
                             </span>
                         </div>
@@ -150,7 +150,7 @@
                 <section class="card p-5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-[15px] font-semibold tracking-tight text-ink">Riwayat Rekam Medis</h2>
-                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-muted">
+                        <span class="rounded-[6px] bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-muted">
                             {{ $riwayatMedis->count() }} kunjungan
                         </span>
                     </div>

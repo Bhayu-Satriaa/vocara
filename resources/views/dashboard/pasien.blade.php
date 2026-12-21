@@ -163,7 +163,7 @@
                                     {{ substr((string) $item->jam, 0, 5) }}
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $item->status === 'booking' ? 'bg-primary-soft text-primary' : 'bg-green-soft text-green-ink' }}">
+                            <span class="shrink-0 rounded-[6px] px-2.5 py-1 text-[11px] font-semibold {{ $item->status === 'booking' ? 'bg-primary-soft text-primary' : 'bg-green-soft text-green-ink' }}">
                                 {{ $item->status === 'booking' ? 'booking' : 'sudah check-in' }}
                             </span>
                         </li>

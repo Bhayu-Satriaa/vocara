@@ -39,7 +39,7 @@
                                     {{ substr((string) $item->jam, 0, 5) }}
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-[11.5px] font-semibold text-primary">
+                            <span class="shrink-0 rounded-[6px] bg-primary-soft px-2.5 py-1 text-[11.5px] font-semibold text-primary">
                                 {{ $labelStatus }}
                             </span>
                         </div>

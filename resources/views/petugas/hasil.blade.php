@@ -21,7 +21,7 @@
                     <h2 class="text-xl font-bold text-ink">{{ $pasien->nama_lengkap }}</h2>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $pasien->sudahTerverifikasi() ? 'bg-green-soft text-green-ink' : 'bg-amber-soft text-amber-ink' }}">
+                    <span class="rounded-[6px] px-3 py-1 text-xs font-semibold {{ $pasien->sudahTerverifikasi() ? 'bg-green-soft text-green-ink' : 'bg-amber-soft text-amber-ink' }}">
                         {{ $pasien->sudahTerverifikasi() ? '✓ Identitas KTP Terverifikasi' : '⚠️ Belum Verifikasi KTP' }}
                     </span>
                 </div>
@@ -89,7 +89,7 @@
                             </p>
                         </div>
                         <div class="text-right">
-                            <span class="inline-block rounded-full bg-emerald-100 px-3 py-1 font-mono text-sm font-bold text-emerald-800">
+                            <span class="inline-block rounded-[6px] bg-emerald-100 px-3 py-1 font-mono text-sm font-bold text-emerald-800">
                                 Status: {{ ucfirst($kunjunganHariIni->status) }}
                             </span>
                         </div>

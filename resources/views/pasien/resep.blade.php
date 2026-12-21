@@ -32,7 +32,7 @@
                                     {{ $item->visit?->tgl_kunjungan?->locale('id')->translatedFormat('l, d F Y') }}
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-[11.5px] font-semibold text-primary">
+                            <span class="shrink-0 rounded-[6px] bg-primary-soft px-2.5 py-1 text-[11.5px] font-semibold text-primary">
                                 {{ $labelStatus }}
                             </span>
                         </div>

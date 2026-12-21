@@ -45,7 +45,7 @@
                                     {{ $item->visit?->poli?->nama }} &middot; {{ $item->visit?->doctor?->user?->name }}
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full px-2.5 py-1 text-[11.5px] font-semibold {{ $item->lunas() ? 'bg-green-soft text-green-ink' : 'bg-amber-soft text-amber-ink' }}">
+                            <span class="shrink-0 rounded-[6px] px-2.5 py-1 text-[11.5px] font-semibold {{ $item->lunas() ? 'bg-green-soft text-green-ink' : 'bg-amber-soft text-amber-ink' }}">
                                 {{ $item->lunas() ? 'Lunas' : 'Belum bayar' }}
                             </span>
                         </div>
