@@ -9,7 +9,7 @@
         <p class="page-sub">Kunjungan aktif data diri yang sedang dipakai hari ini. Riwayat, resep, dan tagihan ada di tab di bawah.</p>
     </div>
 
-    <div class="mx-auto max-w-4xl">
+    <div>
         @include('pasien._nav-kunjungan')
 
         <section class="card-lg p-5 lg:p-6">
