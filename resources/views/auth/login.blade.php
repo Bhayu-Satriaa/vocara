@@ -91,7 +91,7 @@
         <div class="relative isolate hidden lg:block">
             <img src="{{ asset('images/klinik2.jpg') }}" alt="Ruang tunggu klinik"
                  class="absolute inset-0 h-full w-full object-cover"
-                 style="object-position: 80% 50%;">
+                 style="object-position: 92% 50%;">
         </div>
 
         {{-- Toast sukses di dalam kartu login (desain Figma 03 · Login Staf · Toast Sukses) --}}
