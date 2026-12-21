@@ -90,7 +90,7 @@ class MultiprofilPasienTest extends TestCase
             ->assertOk()
             ->assertSee('Budi Santoso')
             ->assertSee('Sari Santoso')
-            ->assertSee('dipakai')
+            ->assertSee('Dipakai')
             ->assertSee($diri->no_rm)
             ->assertSee($keluarga->no_rm)
             ->assertSee('Tambah data diri');

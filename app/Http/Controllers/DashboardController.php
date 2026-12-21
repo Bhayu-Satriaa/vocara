@@ -107,7 +107,7 @@ class DashboardController extends Controller
             'kunjunganBulanIni' => (clone $kunjungan)
                 ->whereBetween('tgl_kunjungan', [today()->startOfMonth(), today()->endOfMonth()])
                 ->count(),
-            'terakhir' => (clone $kunjungan)->with('poli')->where('status', '!=', 'batal')
+            'terakhir' => (clone $kunjungan)->with(['poli', 'doctor.user', 'medicalRecord.diagnoses.disease'])->where('status', '!=', 'batal')
                 ->latest('tgl_kunjungan')->first(),
         ];
     }

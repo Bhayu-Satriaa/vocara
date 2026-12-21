@@ -4,63 +4,67 @@
 @section('crumb', 'Janji Temu Saya')
 
 @section('isi')
-    <div class="mx-auto max-w-2xl">
-        <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <h1 class="page-title">Janji temu saya</h1>
-                <p class="page-sub">Pembatalan janji diajukan dulu dan menunggu persetujuan petugas; slot bebas setelah disetujui.</p>
-            </div>
-            <a href="{{ route('pasien.janji.index') }}"
-               class="btn-primary shrink-0">
-                Buat janji
-            </a>
+    <div class="mb-5">
+        <h1 class="page-title">Janji Saya</h1>
+        <p class="page-sub">Janji berstatus booking bisa dibatalkan sendiri; slotnya langsung bebas lagi.</p>
+    </div>
+
+    <div class="card-lg mx-auto max-w-4xl p-5 lg:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="section-title">Janji temu saya</h2>
+            <a href="{{ route('pasien.janji.index') }}" class="btn-primary btn-sm">Buat janji</a>
         </div>
 
         @if ($janji->isEmpty())
-            <p class="rounded-[10px] border border-dashed border-line bg-slate-50 px-3.5 py-3 text-[13px] text-faint">
+            <p class="rounded-[10px] border border-dashed border-line bg-slate-50 px-3.5 py-6 text-center text-[13px] text-faint">
                 Belum ada janji temu aktif.
             </p>
         @else
-            <div class="space-y-4">
+            <div class="space-y-3">
                 @foreach ($janji as $item)
-                    <div class="card p-5">
-                        <div class="mb-3 flex items-start justify-between gap-4">
-                            <div>
-                                <p class="text-[16px] font-semibold tracking-tight text-ink">
-                                    {{ $item->patient->nama_lengkap }} &middot; {{ $item->doctor?->user?->name }}
+                    <div class="rounded-[12px] border border-line bg-surface p-4">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <p class="text-[14px] font-semibold text-ink">
+                                        {{ $item->patient->nama_lengkap }} · {{ $item->doctor?->user?->name }}
+                                    </p>
+                                    <span class="{{ $item->status === 'booking' ? 'pill-primary' : 'pill-green' }}">
+                                        {{ $item->status === 'booking' ? 'Booking' : 'Check-in' }}
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-[12.5px] text-muted">
+                                    {{ $item->poli?->nama }} · {{ $item->tgl_kunjungan?->locale('id')->translatedFormat('l, j F Y') }} · jam {{ substr((string) $item->jam, 0, 5) }}
                                 </p>
-                                <p class="mt-0.5 text-xs text-muted">
-                                    {{ $item->poli?->nama }} &middot;
-                                    {{ $item->tgl_kunjungan?->locale('id')->translatedFormat('l, d F Y') }} jam
-                                    {{ substr((string) $item->jam, 0, 5) }}
-                                </p>
+                                @if ($item->keluhan_awal)
+                                    <p class="mt-0.5 text-[12.5px] text-muted">Keluhan: {{ $item->keluhan_awal }}</p>
+                                @endif
                             </div>
-                            <span class="shrink-0 rounded-[6px] px-2.5 py-1 text-[11.5px] font-semibold {{ $item->status === 'booking' ? 'bg-primary-soft text-primary' : 'bg-green-soft text-green-ink' }}">
-                                {{ $item->status === 'booking' ? 'booking' : 'sudah check-in' }}
-                            </span>
+
+                            @if ($item->status === 'booking')
+                                @php $ajuan = $pembatalan[$item->id] ?? null; @endphp
+                                @if (! $ajuan)
+                                    <button type="button" data-batal-janji="{{ route('pasien.janji.batal', $item) }}"
+                                            data-nama="{{ $item->patient->nama_lengkap }}"
+                                            class="btn-secondary btn-sm shrink-0 text-danger">
+                                        Ajukan pembatalan
+                                    </button>
+                                @endif
+                            @endif
                         </div>
 
-                        @if ($item->keluhan_awal)
-                            <p class="mb-3 text-[13px] text-muted">Keluhan: {{ $item->keluhan_awal }}</p>
-                        @endif
-
-                        @if ($item->status === 'booking')
-                            @php $ajuan = $pembatalan[$item->id] ?? null; @endphp
-                            @if ($ajuan)
-                                <div class="rounded-[10px] border border-amber-soft bg-amber-soft px-3.5 py-3 text-[13px] text-amber-ink">
-                                    <p class="font-semibold">Menunggu persetujuan petugas</p>
-                                    <p class="mt-0.5">Alasan: {{ $ajuan->alasan }}</p>
-                                </div>
-                            @else
-                                <button type="button" data-batal-janji="{{ route('pasien.janji.batal', $item) }}"
-                                        data-nama="{{ $item->patient->nama_lengkap }}"
-                                        class="btn-secondary btn-sm text-danger">Ajukan pembatalan</button>
-                            @endif
+                        @if ($item->status === 'booking' && ($pembatalan[$item->id] ?? null))
+                            <div class="mt-3 rounded-[10px] border border-amber-soft bg-amber-soft px-3.5 py-3 text-[13px] text-amber-ink">
+                                <p class="font-semibold">Menunggu persetujuan petugas</p>
+                                <p class="mt-0.5">Alasan: {{ $pembatalan[$item->id]->alasan }}</p>
+                            </div>
                         @endif
                     </div>
                 @endforeach
             </div>
         @endif
+
+        <p class="mt-4 text-[12px] text-faint">Hanya janji berstatus booking yang bisa dibatalkan sendiri.</p>
     </div>
 
     <dialog id="modal-batal-janji" class="modal-app modal-center">
@@ -108,5 +112,4 @@
             @endif
         </script>
     @endpush
-
 @endsection

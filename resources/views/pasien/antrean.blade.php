@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('judul', 'Antrean Saya')
-@section('crumb', 'Antrean Saya')
+@section('judul', 'Kunjungan')
+@section('crumb', 'Kunjungan')
 
 @section('isi')
     <div class="mx-auto max-w-2xl">
         <div class="mb-5">
-            <h1 class="page-title">Antrean saya</h1>
+            <h1 class="page-title">Kunjungan</h1>
             <p class="page-sub">Kunjungan aktif data diri yang sedang dipakai hari ini.</p>
         </div>
 

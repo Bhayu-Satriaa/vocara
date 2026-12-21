@@ -3,8 +3,8 @@
     @foreach ([
         ['label' => 'Antrean', 'route' => 'pasien.antrean'],
         ['label' => 'Riwayat kunjungan', 'route' => 'pasien.riwayat'],
-        ['label' => 'Resep', 'route' => 'pasien.resep'],
-        ['label' => 'Tagihan', 'route' => 'pasien.tagihan'],
+        ['label' => 'Resep saya', 'route' => 'pasien.resep'],
+        ['label' => 'Tagihan saya', 'route' => 'pasien.tagihan'],
     ] as $tab)
         <a href="{{ route($tab['route']) }}"
            class="inline-flex h-[34px] items-center rounded-[9px] border px-3 text-[13px] font-semibold no-underline {{ request()->routeIs($tab['route']) ? 'border-primary bg-primary-soft text-primary' : 'border-line bg-surface text-ink hover:bg-slate-50' }}">

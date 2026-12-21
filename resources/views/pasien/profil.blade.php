@@ -25,13 +25,13 @@
             ])
         </div>
     @else
-        <div class="mx-auto max-w-2xl">
+        <div class="mx-auto max-w-4xl">
             <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h1 class="page-title">Profil</h1>
                     <p class="page-sub">
                         {{ $profil->count() }} dari {{ $maksDataDiri }} data diri di akun ini. Yang bertanda
-                        <strong class="text-ink">dipakai</strong> adalah identitas pada kartu QR.
+                        <strong class="text-ink">Dipakai</strong> adalah identitas pada kartu QR.
                     </p>
                 </div>
                 @if ($profil->count() < $maksDataDiri)
@@ -43,56 +43,44 @@
             </div>
 
             {{-- Daftar data diri: satu baris per data diri; detail lengkap ada di halaman Ubah. --}}
-            <ul class="divide-y divide-line-soft rounded-[14px] border border-line bg-surface shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+            <div class="space-y-2.5">
                 @foreach ($profil as $item)
-                    <li class="flex items-center gap-3 px-4 py-3.5">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary">
+                    <div class="flex flex-wrap items-center gap-3 rounded-[12px] border border-line bg-surface px-4 py-3.5">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[13px] font-bold text-primary">
                             {{ mb_strtoupper(mb_substr($item->nama_lengkap, 0, 1)) }}
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-[14px] font-semibold text-ink">
-                                {{ $item->nama_lengkap }}
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $item->nama_lengkap }}</p>
                                 @if ($item->is_utama)
-                                    <span class="ml-1.5 rounded-[6px] bg-primary-soft px-2 py-0.5 text-[10.5px] font-semibold text-primary align-middle">dipakai</span>
+                                    <span class="rounded-[6px] bg-primary-soft px-2 py-0.5 text-[10.5px] font-semibold text-primary">Dipakai</span>
                                 @endif
-                            </p>
-                            <p class="mt-0.5 truncate text-[12px] text-muted">
-                                {{ $item->hubungan_keluarga }} &middot;
-                                <span class="font-mono">{{ $item->no_rm ?? 'RM belum terbit' }}</span>
-                                &middot;
+                            </div>
+                            <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
+                                <span>{{ $item->hubungan_keluarga }} &middot; <span class="font-mono">{{ $item->no_rm ?? 'RM belum terbit' }}</span></span>
                                 @if ($item->sudahTerverifikasi())
-                                    <span class="font-medium text-green-ink">terverifikasi</span>
+                                    <span class="pill-green">Terverifikasi</span>
                                 @else
-                                    <span class="font-medium text-amber-ink">belum verifikasi</span>
+                                    <span class="pill-amber">Belum terverifikasi</span>
                                 @endif
-                            </p>
+                            </div>
                         </div>
 
                         <div class="flex shrink-0 items-center gap-2">
                             @if ($item->is_utama)
-                                <a href="{{ route('pasien.qr') }}"
-                                   class="hidden h-8 items-center rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] font-semibold text-ink no-underline hover:bg-slate-50 max-[640px]:hidden sm:inline-flex">
-                                    Kartu QR
-                                </a>
+                                <a href="{{ route('pasien.qr') }}" class="btn-secondary btn-sm">Kartu QR</a>
                             @else
                                 <form method="POST" action="{{ route('pasien.profil.pakai', $item) }}">
                                     @csrf
-                                    <button type="submit"
-                                            class="h-8 cursor-pointer rounded-[8px] bg-slate-800 px-2.5 text-[12.5px] font-semibold text-white hover:bg-slate-700">
-                                        Pakai
-                                    </button>
+                                    <button type="submit" class="btn-primary btn-sm">Pakai</button>
                                 </form>
                             @endif
-
-                            <a href="{{ route('pasien.profil.ubah', $item) }}"
-                               class="inline-flex h-8 items-center rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] font-semibold text-ink no-underline hover:bg-slate-50">
-                                Ubah
-                            </a>
+                            <a href="{{ route('pasien.profil.ubah', $item) }}" class="btn-secondary btn-sm">Ubah</a>
                         </div>
-                    </li>
+                    </div>
                 @endforeach
-            </ul>
+            </div>
 
             <p class="mt-5 rounded-[10px] border border-dashed border-line bg-slate-50 px-3.5 py-3 text-[12.5px] text-faint">
                 Setiap data diri punya rekam medis dan kartu QR sendiri. Nomor rekam medis terbit saat
