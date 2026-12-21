@@ -123,3 +123,9 @@ dan consent pasien untuk penggunaan data oleh AI.
    **janji temu/kunjungan**, lalu pemeriksaan dokter → farmasi (serah obat) →
    pembayaran & kwitansi (admin) → data master + statistik admin → terakhir chatbot
    lalu AI speech. Manajemen stok obat ditunda, bukan dibatalkan.
+
+## Data demo semua role (Des 2026)
+
+- `php artisan db:seed --class=DemoHidupSeeder` mengisi data dummy agar semua halaman semua role terlihat hidup (aman dijalankan ulang).
+- Isi: 16 obat dengan kategori/kedaluwarsa & variasi stok (aman/menipis/habis/segera kedaluwarsa), pasien demo terverifikasi + 2 data diri belum verifikasi, kunjungan hari ini untuk 3 dokter dengan status menunggu/diperiksa/farmasi/pembayaran/selesai/batal/booking, rekam medis + diagnosis ICD-10, resep (menunggu/disiapkan/selesai) beserta item, pembayaran belum bayar & lunas, riwayat rekam medis 5 hari terakhir, log scan QR (checkin/pemeriksaan/farmasi), triase chatbot + percakapan, log AI Speech, pembatalan janji (menunggu & disetujui), serta tambahan pengetahuan chatbot.
+- Akun pasien demo: `pasien.demo@klinik.test` / `password` (Siti Aminah + profil anak Aisyah Putri). Akun staf/dokter tetap dari `AdminSeeder` & `MasterDataSeeder` (password `password`).
