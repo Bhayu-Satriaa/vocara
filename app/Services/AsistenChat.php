@@ -187,7 +187,7 @@ class AsistenChat
             'cek_jadwal' => $this->cekJadwal((int) ($argumen['dokter_id'] ?? 0), $tanggal),
             'buat_janji' => $this->buatJanji($pasien, $argumen, $tanggal),
             'cek_janji' => $this->cekJanji($pasien),
-            'batal_janji' => $this->batalJanji($pasien, (int) ($argumen['visit_id'] ?? 0)),
+            'batal_janji' => $this->batalJanji($pasien, (int) ($argumen['visit_id'] ?? 0), trim((string) ($argumen['alasan'] ?? ''))),
             default => ['ok' => false, 'pesan' => "Tool {$nama} tidak dikenal."],
         };
     }
@@ -332,10 +332,14 @@ class AsistenChat
         return ['ok' => true, 'janji' => $janji, 'pesan' => $janji === [] ? 'Belum ada janji aktif.' : null];
     }
 
-    private function batalJanji(?Patient $pasien, int $visitId): array
+    private function batalJanji(?Patient $pasien, int $visitId, string $alasan): array
     {
         if (! $pasien) {
             return ['ok' => false, 'pesan' => 'Belum ada data diri.'];
+        }
+
+        if ($alasan === '') {
+            return ['ok' => false, 'pesan' => 'Alasan pembatalan wajib diisi. Tanyakan alasan pembatalan ke pasien dulu.'];
         }
 
         $visit = Visit::query()->whereKey($visitId)->where('patient_id', $pasien->id)->first();
@@ -344,9 +348,19 @@ class AsistenChat
             return ['ok' => false, 'pesan' => 'Janji itu bukan milik data diri yang sedang dipakai.'];
         }
 
-        $this->booking->batal($visit);
+        try {
+            $ajuan = $this->booking->ajukanPembatalan($visit, (int) $pasien->user_id, $alasan);
+        } catch (ValidationException $e) {
+            return ['ok' => false, 'pesan' => Arr::flatten($e->errors())[0] ?? 'Pembatalan gagal diajukan.'];
+        }
 
-        return ['ok' => true, 'visit_id' => $visit->id, 'pesan' => 'Janji dibatalkan dan jamnya sudah bebas lagi.'];
+        return [
+            'ok' => true,
+            'pembatalan_id' => $ajuan->id,
+            'visit_id' => $visit->id,
+            'status' => 'menunggu',
+            'pesan' => 'Pengajuan pembatalan dikirim dan menunggu persetujuan petugas. Slot belum bebas sampai disetujui.',
+        ];
     }
 
     private function intentUntuk(string $tool): string
@@ -392,6 +406,7 @@ class AsistenChat
         4. Tanggal, nama hari, jam, dan nama dokter WAJIB disalin persis dari hasil tool. Jangan mengarang, menebak tahun, atau menambah hari/jam yang tidak ada di hasil tool.
         5. Pakai tool cek_jadwal sebelum menyebut jam yang tersedia.
         6. Kalau jawaban tidak ada di hasil tool dan tidak ada di pengetahuan klinik, katakan belum tahu dan arahkan ke petugas. Jangan mengarang biaya, jam buka, atau nomor telepon.
+        7. Sebelum memanggil batal_janji, tanyakan alasan pembatalan ke pasien. Pembatalan hanya diajukan dan menunggu persetujuan petugas — slot belum langsung bebas.
         PROMPT;
     }
 
@@ -433,10 +448,11 @@ class AsistenChat
             ]],
             ['type' => 'function', 'function' => [
                 'name' => 'batal_janji',
-                'description' => 'Batalkan satu janji temu milik pasien.',
+                'description' => 'Ajukan pembatalan satu janji temu milik pasien. Wajib sebut alasan; pembatalan menunggu persetujuan petugas dan slot belum langsung bebas.',
                 'parameters' => ['type' => 'object', 'properties' => [
                     'visit_id' => ['type' => 'integer', 'description' => 'ID janji dari cek_janji.'],
-                ], 'required' => ['visit_id']],
+                    'alasan' => ['type' => 'string', 'description' => 'Alasan pembatalan dari pasien (wajib).'],
+                ], 'required' => ['visit_id', 'alasan']],
             ]],
         ];
     }

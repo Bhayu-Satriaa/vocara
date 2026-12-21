@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Patient;
+use App\Models\PembatalanJanji;
 use App\Models\Visit;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
@@ -133,6 +134,38 @@ class BookingService
     public function batal(Visit $visit): void
     {
         $visit->update(['status' => 'batal']);
+    }
+
+    /**
+     * Pasien mengajukan pembatalan janji. Janji tetap `booking` (slot belum bebas)
+     * sampai petugas menyetujui pengajuan.
+     */
+    public function ajukanPembatalan(Visit $visit, int $userId, string $alasan): PembatalanJanji
+    {
+        if ($visit->status !== 'booking') {
+            throw ValidationException::withMessages([
+                'alasan' => 'Janji ini sudah dikonfirmasi petugas, hubungi meja pendaftaran untuk membatalkan.',
+            ]);
+        }
+
+        $sudahDiajukan = PembatalanJanji::query()
+            ->where('visit_id', $visit->id)
+            ->where('status', 'menunggu')
+            ->exists();
+
+        if ($sudahDiajukan) {
+            throw ValidationException::withMessages([
+                'alasan' => 'Pembatalan janji ini sudah diajukan dan menunggu persetujuan petugas.',
+            ]);
+        }
+
+        return PembatalanJanji::query()->create([
+            'visit_id' => $visit->id,
+            'patient_id' => $visit->patient_id,
+            'user_id' => $userId,
+            'alasan' => $alasan,
+            'status' => 'menunggu',
+        ]);
     }
 
     /** Janji yang masih berjalan milik satu data diri. */
