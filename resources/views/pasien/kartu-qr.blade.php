@@ -5,8 +5,8 @@
 
 @section('isi')
     <div class="mx-auto max-w-xl">
-        <h1 class="mb-1 text-[30px] font-bold tracking-tight leading-tight max-[820px]:text-2xl text-ink">Kartu QR kamu</h1>
-        <p class="mb-6 text-sm text-muted">
+        <h1 class="page-title">Kartu QR kamu</h1>
+        <p class="page-sub mb-5">
             Tunjukkan kode ini ke petugas. Setiap pemindaian tercatat di sistem.
             @if ($jumlahProfil > 1)
                 Kartu ini memakai data diri <strong>{{ $pasien->nama_lengkap }}</strong> —
@@ -15,7 +15,7 @@
             @endif
         </p>
 
-        <div class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+        <div class="card p-5 lg:p-6">
             <dl class="mb-5 space-y-2.5 text-sm">
                 <div class="flex justify-between gap-4">
                     <dt class="text-muted">Nama</dt>

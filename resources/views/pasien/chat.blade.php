@@ -4,8 +4,8 @@
 
 @section('isi')
     <div class="mx-auto max-w-2xl">
-        <h1 class="text-xl font-semibold text-ink">Tanya chatbot</h1>
-        <p class="mt-1 text-sm text-muted">
+        <h1 class="page-title">Tanya chatbot</h1>
+        <p class="page-sub">
             Tanya soal pendaftaran, kartu QR, jadwal, atau layanan klinik.
             Pembuatan janji lewat chat menyusul.
         </p>
@@ -15,20 +15,20 @@
             dirasa berat sebaiknya langsung disampaikan ke petugas atau dokter.
         </div>
 
-        <div class="mt-4 rounded-xl border border-line bg-surface p-4">
+        <div class="mt-4 card p-4">
             <h2 class="text-sm font-semibold text-ink">Janji temu aktif</h2>
             @if (! $pasien)
-                <p class="mt-1 text-sm text-muted">
+                <p class="page-sub">
                     Belum ada data diri. Lengkapi profil dulu supaya janji temu bisa dibuat.
                 </p>
             @elseif (! $pasien->sudahTerverifikasi())
-                <p class="mt-1 text-sm text-muted">
+                <p class="page-sub">
                     Data diri <strong>{{ $pasien->nama_lengkap }}</strong> belum diverifikasi petugas. Tunjukkan
                     kartu QR di meja pendaftaran saat datang pertama kali — setelah itu chatbot bisa
                     membuatkan janji. Sementara ini chatbot hanya menjawab FAQ dan belum bisa membuat janji temu.
                 </p>
             @elseif ($janji->isEmpty())
-                <p class="mt-1 text-sm text-muted">
+                <p class="page-sub">
                     Belum ada janji. Contoh: "saya mau daftar ke dokter gigi besok pagi".
                 </p>
             @else
@@ -61,7 +61,7 @@
                         </div>
                     @endif
                 @empty
-                    <p class="text-sm text-muted">Belum ada percakapan. Tulis pertanyaanmu di bawah.</p>
+                    <p class="page-sub">Belum ada percakapan. Tulis pertanyaanmu di bawah.</p>
                 @endforelse
             </div>
 
@@ -74,7 +74,7 @@
                               class="w-full rounded-lg border border-line px-3 py-2 text-sm"
                               placeholder="cth. apa syarat daftar berobat?">{{ old('pesan') }}</textarea>
                     @error('pesan')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        <p class="field-error">{{ $message }}</p>
                     @enderror
                 </div>
                 <button type="submit"

@@ -7,8 +7,8 @@
     @if ($profil->isEmpty())
         {{-- Belum ada data diri: form Lengkapi Profil. Data diri langsung aktif tanpa approval admin. --}}
         <div class="mx-auto max-w-xl">
-            <h1 class="mb-1.5 text-[30px] font-bold tracking-tight leading-tight max-[820px]:text-2xl text-ink">Lengkapi profil</h1>
-            <p class="mb-6 text-sm text-muted">
+            <h1 class="page-title">Lengkapi profil</h1>
+            <p class="page-sub mb-5">
                 Nomor WA <strong class="text-ink">wajib</strong> — dipakai untuk konfirmasi jadwal.
                 Data diri langsung aktif dan dapat kartu QR. <strong class="text-ink">Nomor rekam medis</strong>
                 terbit saat petugas memverifikasi identitasmu di kunjungan pertama.
@@ -26,19 +26,19 @@
         </div>
     @else
         <div class="mx-auto max-w-2xl">
-            <div class="mb-6 flex items-start justify-between gap-4 max-[640px]:flex-col">
+            <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h1 class="mb-1 text-[30px] font-bold tracking-tight leading-tight max-[820px]:text-2xl text-ink">Profil</h1>
-                    <p class="text-sm text-muted">
+                    <h1 class="page-title">Profil</h1>
+                    <p class="page-sub">
                         {{ $profil->count() }} dari {{ $maksDataDiri }} data diri di akun ini. Yang bertanda
                         <strong class="text-ink">dipakai</strong> adalah identitas pada kartu QR.
                     </p>
                 </div>
                 @if ($profil->count() < $maksDataDiri)
-                    <a href="{{ route('pasien.profil.tambah') }}"
-                       class="inline-flex h-[38px] shrink-0 items-center gap-2 rounded-[9px] bg-primary px-3.5 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
+                    <button type="button" data-buka-modal="modal-tambah-data-diri" class="btn-primary shrink-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                         Tambah data diri
-                    </a>
+                    </button>
                 @endif
             </div>
 
@@ -101,4 +101,29 @@
             </p>
         </div>
     @endif
+    <dialog id="modal-tambah-data-diri" class="modal-app modal-center">
+        <div class="sheet-panel">
+            <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+            <div class="mb-4 flex items-start gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[18px] font-semibold text-primary">+</span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink">Tambah data diri</h2>
+                    <p class="text-[13px] leading-[1.45] text-muted">Data diri keluarga (anak, pasangan, dll.) dapat kartu QR sendiri. Maksimal {{ $maksDataDiri }} data diri per akun.</p>
+                </div>
+                <button type="button" data-tutup-modal="modal-tambah-data-diri" aria-label="Tutup"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            @include('pasien._form-profil', [
+                'pasien' => null,
+                'aksi' => route('pasien.profil.tambah.simpan'),
+                'metode' => 'POST',
+                'tombol' => 'Simpan data diri',
+                'pilihUtama' => false,
+                'namaDefault' => '',
+                'hubungan' => null,
+            ])
+        </div>
+    </dialog>
 @endsection

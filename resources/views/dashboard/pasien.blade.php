@@ -19,8 +19,8 @@
 
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <h1 class="text-[22px] leading-[1.3] font-bold tracking-tight text-ink">Halo, {{ $user->name }}</h1>
-            <p class="mt-1 text-[13px] text-muted">
+            <h1 class="page-title">Halo, {{ $user->name }}</h1>
+            <p class="page-sub">
                 @if ($pasien)
                     {{ $pasien->nama_lengkap }} &middot; RM {{ $pasien->no_rm ?? 'belum terbit' }}
                 @else
@@ -62,7 +62,7 @@
         @endif
 
         {{-- Strip info: posisi pasien sekarang, tanpa perlu buka menu lain. --}}
-        <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-[10px] border border-line bg-surface px-4 py-2.5 text-[12.5px] text-muted">
+        <div class="card mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-3 text-[12.5px] text-muted">
             <span>Status: <span class="font-semibold {{ $pasien->sudahTerverifikasi() ? 'text-green-ink' : 'text-amber-ink' }}">{{ $pasien->sudahTerverifikasi() ? 'terverifikasi' : 'menunggu verifikasi KTP' }}</span></span>
             <span>Janji berikutnya: <span class="font-semibold text-ink">{{ $janjiBerikut ? $janjiBerikut->tgl_kunjungan->locale('id')->translatedFormat('D, j M').' · '.substr((string) $janjiBerikut->jam, 0, 5) : 'belum ada' }}</span></span>
             <span>Kunjungan terakhir: <span class="font-semibold text-ink">{{ $terakhir ? $terakhir->tgl_kunjungan->locale('id')->translatedFormat('j M Y') : 'belum ada' }}</span></span>
@@ -124,7 +124,7 @@
         </div>
 
         {{-- Ringkasan kunjungan + janji terdekat; angkanya dari ringkasanPasien(). --}}
-        <section class="mt-4 rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+        <section class="card-lg mt-4 p-5">
             <div class="mb-4 flex items-center justify-between gap-3">
                 <h2 class="text-[15px] font-bold tracking-tight text-ink">Kunjungan &amp; janji</h2>
                 <a href="{{ route('pasien.janji.saya') }}" class="text-[12.5px] font-semibold text-primary no-underline hover:underline">Lihat semua</a>
@@ -171,9 +171,23 @@
                 </ul>
             @endif
         </section>
+        <a href="{{ route('pasien.chat') }}" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-primary-soft bg-primary-soft px-5 py-4 no-underline">
+            <span class="min-w-0">
+                <span class="block text-[14px] font-semibold text-ink">Ada keluhan atau mau tanya layanan?</span>
+                <span class="mt-0.5 block text-[12.5px] text-muted">Tanya chatbot Vocara untuk FAQ, saran poli, dan bantu buat janji temu.</span>
+            </span>
+            <span class="btn-primary btn-sm">Tanya chatbot</span>
+        </a>
+        <a href="{{ route('pasien.chat') }}" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-primary-soft bg-primary-soft px-5 py-4 no-underline">
+            <span class="min-w-0">
+                <span class="block text-[14px] font-semibold text-ink">Ada keluhan atau mau tanya layanan?</span>
+                <span class="mt-0.5 block text-[12.5px] text-muted">Tanya chatbot Vocara untuk FAQ, saran poli, dan bantu buat janji temu.</span>
+            </span>
+            <span class="btn-primary btn-sm">Tanya chatbot</span>
+        </a>
     @else
         {{-- State onboarding: profil belum lengkap --}}
-        <div class="rounded-[14px] border border-line bg-surface p-8 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+        <div class="card p-8">
             <div class="max-w-xl">
                 <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-soft text-amber-ink">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -185,7 +199,7 @@
                 </p>
                 <div class="mt-6">
                     <a href="{{ route('pasien.profil') }}"
-                       class="inline-flex h-[38px] items-center gap-2 rounded-[9px] bg-primary px-4 text-[13.5px] font-semibold text-white no-underline hover:bg-primary-hover">
+                       class="btn-primary">
                         Lengkapi profil
                     </a>
                 </div>

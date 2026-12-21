@@ -6,8 +6,8 @@
 @section('isi')
     <div class="mx-auto max-w-2xl">
         <div class="mb-5">
-            <h1 class="mb-1 text-[30px] font-bold tracking-tight leading-tight max-[820px]:text-2xl text-ink">Riwayat kunjungan</h1>
-            <p class="text-sm text-muted">Daftar kunjungan data diri yang sedang dipakai.</p>
+            <h1 class="page-title">Riwayat kunjungan</h1>
+            <p class="page-sub">Daftar kunjungan data diri yang sedang dipakai.</p>
         </div>
 
         @include('pasien._nav-kunjungan')
@@ -35,7 +35,7 @@
                             default => 'bg-primary-soft text-primary',
                         };
                     @endphp
-                    <div class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                    <div class="card p-5">
                         <div class="flex items-start justify-between gap-4">
                             <div>
                                 <p class="text-[16px] font-semibold tracking-tight text-ink">

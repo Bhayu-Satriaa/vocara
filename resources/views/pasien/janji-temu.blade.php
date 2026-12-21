@@ -5,13 +5,13 @@
 
 @section('isi')
     <div class="mx-auto max-w-2xl">
-        <div class="mb-6 flex items-start justify-between gap-4 max-[640px]:flex-col">
+        <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <h1 class="mb-1 text-[30px] font-bold tracking-tight leading-tight max-[820px]:text-2xl text-ink">Buat janji temu</h1>
-                <p class="text-sm text-muted">Pilih data diri, dokter, lalu tanggal. Jam yang muncul hanya jam kosong.</p>
+                <h1 class="page-title">Buat janji temu</h1>
+                <p class="page-sub">Pilih data diri, dokter, lalu tanggal. Jam yang muncul hanya jam kosong.</p>
             </div>
             <a href="{{ route('pasien.janji.saya') }}"
-               class="inline-flex h-[38px] shrink-0 items-center rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-ink no-underline hover:bg-slate-50">
+               class="btn-secondary shrink-0">
                 Janji saya
             </a>
         </div>
@@ -19,7 +19,7 @@
         @php $terverifikasi = $dataDiri->filter(fn ($p) => $p->sudahTerverifikasi()); @endphp
 
         {{-- Jalur cepat: chatbot memilih poli dan jam, tetap lewat BookingService yang sama. --}}
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 card p-5">
             <div class="min-w-0">
                 <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Cara cepat</p>
                 <p class="mt-1 text-[15px] font-semibold text-ink">Buat janji temu dengan chatbot</p>
@@ -34,7 +34,7 @@
         </div>
 
         {{-- Cara manual: keterangan, form, dan jam kosong jadi satu bagian supaya jelas form ini miliknya. --}}
-        <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+        <section class="card p-5 lg:p-6">
             <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Cara manual</p>
             <p class="mt-1 text-[15px] font-semibold text-ink">Pilih dokter dan jam sendiri</p>
             <p class="mt-1 text-[13px] leading-relaxed text-muted">
@@ -101,7 +101,7 @@
                         @enderror
 
                         @if ($slot === [])
-                            <p class="text-sm text-muted">Tidak ada jam kosong pada tanggal itu. Coba tanggal lain.</p>
+                            <p class="page-sub">Tidak ada jam kosong pada tanggal itu. Coba tanggal lain.</p>
                         @else
                             <form method="POST" action="{{ route('pasien.janji.simpan') }}">
                                 @csrf
