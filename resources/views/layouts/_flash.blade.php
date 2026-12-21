@@ -21,7 +21,8 @@
     <div id="wadah-toast" class="pointer-events-none fixed top-4 left-1/2 z-[70] flex w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2">
         @foreach ($toasts as $t)
             <div data-toast role="{{ $t['role'] }}" aria-live="polite"
-                 class="pointer-events-auto flex items-start gap-2.5 rounded-[12px] border border-line bg-slate-100 px-3.5 py-3 text-[13px] leading-[1.45] text-ink shadow-[0_10px_30px_rgba(15,23,42,.15)] transition-opacity duration-300">
+                 style="animation-delay: {{ $loop->index * 60 }}ms"
+                 class="toast-masuk pointer-events-auto flex items-start gap-2.5 rounded-[12px] border border-line bg-slate-100 px-3.5 py-3 text-[13px] leading-[1.45] text-ink shadow-[0_10px_30px_rgba(15,23,42,.15)]">
                 @if ($t['jenis'] === 'sukses')
                     <svg class="mt-0.5 shrink-0 text-primary" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
                 @elseif ($t['jenis'] === 'peringatan')

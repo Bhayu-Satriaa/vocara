@@ -165,15 +165,32 @@ document.addEventListener('cancel', (event) => {
     };
 })();
 
-// Toast flash global ([data-toast]): tampil beberapa detik lalu memudar & hilang.
+// Toast flash global ([data-toast]): animasi masuk, tampil beberapa detik, lalu animasi keluar.
 (() => {
     document.querySelectorAll('[data-toast]').forEach((toast) => {
         let sudah = false;
+        const lepas = () => {
+            toast.remove();
+        };
         const tutup = () => {
             if (sudah || !toast.isConnected) return;
             sudah = true;
-            toast.classList.add('opacity-0');
-            setTimeout(() => toast.remove(), 300);
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                lepas();
+                return;
+            }
+            toast.classList.remove('toast-masuk');
+            // Paksa reflow supaya animasi keluar pasti berjalan walau masuk belum selesai.
+            void toast.offsetWidth;
+            toast.classList.add('toast-keluar');
+            let selesai = false;
+            const akhiri = () => {
+                if (selesai) return;
+                selesai = true;
+                lepas();
+            };
+            toast.addEventListener('animationend', akhiri, { once: true });
+            setTimeout(akhiri, 320); // cadangan kalau animationend tidak terpanggil
         };
         toast.querySelector('[data-tutup-toast]')?.addEventListener('click', tutup);
         setTimeout(tutup, Number(toast.dataset.toastDurasi) || 4000);

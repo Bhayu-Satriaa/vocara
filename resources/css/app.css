@@ -375,3 +375,17 @@ tbody tr { transition: background-color .12s ease; }
 @media (prefers-reduced-motion: reduce) {
     .chat-bubble { animation: none; }
 }
+
+@keyframes toast-masuk {
+    from { opacity: 0; transform: translateY(-12px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-keluar {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-10px) scale(.96); }
+}
+.toast-masuk { animation: toast-masuk .26s cubic-bezier(.22, 1, .36, 1) both; }
+.toast-keluar { animation: toast-keluar .24s ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+    .toast-masuk, .toast-keluar { animation: none; }
+}
