@@ -16,7 +16,7 @@
                     <h2 class="section-title">Tanya chatbot</h2>
                     <span class="pill-primary">Asisten AI</span>
                 </div>
-                <a href="{{ route('pasien.chat') }}" title="Muat ulang percakapan" aria-label="Muat ulang percakapan"
+                <a href="{{ route('pasien.chat') }}" title="Mulai ulang" aria-label="Mulai ulang percakapan"
                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-muted no-underline transition hover:bg-slate-50 hover:text-ink">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                 </a>
