@@ -9,9 +9,10 @@
         <p class="page-sub">Tagihan pembayaran dari kunjungan data diri yang sedang dipakai.</p>
     </div>
 
-    @include('pasien._nav-kunjungan')
+    <div class="mx-auto max-w-5xl">
+        @include('pasien._nav-kunjungan')
 
-    @if ($menunggu->isNotEmpty())
+        @if ($menunggu->isNotEmpty())
         <div class="mb-4 rounded-[14px] border border-amber-soft bg-amber-soft px-4 py-3 text-[13px] text-amber-ink">
             <p class="font-semibold">Menunggu tagihan dari kasir</p>
             @foreach ($menunggu as $item)
@@ -63,5 +64,6 @@
                 @include('admin._pagination', ['paginator' => $tagihan])
             </div>
         @endif
-    </section>
+        </section>
+    </div>
 @endsection
