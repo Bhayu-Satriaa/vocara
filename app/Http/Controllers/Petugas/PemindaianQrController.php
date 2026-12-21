@@ -52,7 +52,7 @@ class PemindaianQrController extends Controller
         return redirect()->route('petugas.scan.hasil', $pasien);
     }
 
-    /** Data pasien hasil scan, status verifikasi KTP, & form check-in antrean. */
+    /** Data pasien hasil scan (ditampilkan sebagai modal di halaman Scan QR), status verifikasi KTP, & form check-in antrean. */
     public function hasil(Patient $pasien): View
     {
         // Cek kunjungan aktif hari ini
@@ -68,7 +68,8 @@ class PemindaianQrController extends Controller
             ->where('is_active', true)
             ->get();
 
-        return view('petugas.hasil', [
+        return view('petugas.scan', [
+            'scanTerakhir' => QrScanLog::query()->with('patient')->latest('id')->limit(5)->get(),
             'pasien' => $pasien->load('verifier'),
             'riwayatScan' => $pasien->qrScanLogs()->with('petugas')->latest('id')->limit(5)->get(),
             'kunjunganHariIni' => $kunjunganHariIni,

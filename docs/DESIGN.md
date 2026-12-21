@@ -424,3 +424,5 @@ Catatan perilaku:
 - Hasil scan pasien: dua kolom, kartu data pasien + verifikasi KTP + tombol Scan pasien lain, kartu check-in/antrean, kartu "Status kunjungan" di kanan.
 - Konfirmasi booking: kalender 7 kolom dengan kartu booking berwarna per poli (jam, pasien, dokter, status Menunggu/Terkonfirmasi); klik kartu membuka modal konfirmasi yang juga punya tombol Tolak booking. Panggil antrean: tombol Ulangi panggilan dan Panggil berikutnya.
 - Semua tanda panah "→" pada teks dan tombol dihapus.
+- Hasil scan pasien tampil sebagai modal di halaman Scan QR (`petugas/_modal-hasil-scan.blade.php`), bukan halaman terpisah; route `petugas.scan.hasil` merender halaman Scan dengan modal terbuka. Tombol tutup kembali ke `/dashboard/scan`.
+- Dropdown "Hari ini" di header Dashboard petugas dihapus (tidak berfungsi; ringkasan memang selalu hari ini).

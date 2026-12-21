@@ -1,10 +1,6 @@
-@extends('layouts.app')
-
-@section('judul', 'Hasil Scan Pasien')
-@section('crumb', 'Hasil Scan QR')
-
-@section('isi')
-    @php
+{{-- Modal Hasil Scan Pasien (desain Figma 03 · Hasil Scan QR). Dibuka otomatis dari halaman Scan QR. --}}
+@isset($pasien)
+@php
         $terverifikasi = $pasien->sudahTerverifikasi();
         $sudahCheckin = $kunjunganHariIni
             && in_array($kunjunganHariIni->status, ['menunggu', 'diperiksa', 'farmasi', 'pembayaran', 'selesai']);
@@ -14,12 +10,22 @@
             ->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->implode('');
     @endphp
 
-    <div class="mb-5">
-        <h1 class="page-title">Hasil Scan Pasien</h1>
-        <p class="page-sub">Data pasien teridentifikasi dari token QR. Cocokkan dengan KTP lalu check-in.</p>
-    </div>
+<dialog id="modal-hasil-scan" class="modal-app modal-center">
+    <div class="sheet-panel sheet-panel-lg">
+        <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
 
-    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="mb-4 flex items-start gap-3">
+            <div class="min-w-0 flex-1">
+                <h2 class="text-[22px] leading-[1.3] font-bold tracking-[-0.4px] text-ink">Hasil Scan Pasien</h2>
+                <p class="mt-0.5 text-[13px] leading-[1.45] text-muted">Data pasien teridentifikasi dari token QR. Cocokkan dengan KTP lalu check-in.</p>
+            </div>
+            <a href="{{ route('petugas.scan') }}" aria-label="Tutup"
+               class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted no-underline hover:text-ink">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </a>
+        </div>
+
+        <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div class="space-y-4">
             {{-- Kartu data pasien + verifikasi KTP --}}
             <section class="card-lg p-5 lg:p-6">
@@ -185,4 +191,12 @@
             </p>
         </aside>
     </div>
-@endsection
+    </div>
+</dialog>
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => window.bukaModal?.('modal-hasil-scan'));
+    </script>
+@endpush
+@endisset

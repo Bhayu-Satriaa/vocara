@@ -24,13 +24,6 @@
             <h1 class="page-title">Dashboard petugas</h1>
             <p class="page-sub">Selamat datang kembali, {{ $namaDepan }}. Berikut ringkasan antrean dan pendaftaran hari ini.</p>
         </div>
-        <div class="relative shrink-0 sm:pt-1.5">
-            <p class="flex h-10 items-center gap-2 rounded-[8px] border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-muted" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                Hari ini
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-faint" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </p>
-        </div>
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">

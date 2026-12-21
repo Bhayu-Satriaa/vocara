@@ -145,6 +145,7 @@
             </div>
         </aside>
     </div>
+    @include('petugas._modal-hasil-scan')
 @endsection
 
 @push('scripts')
