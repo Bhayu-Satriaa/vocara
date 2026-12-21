@@ -26,6 +26,7 @@ class DashboardController extends Controller
             // Multi-profile: dashboard menampilkan data diri yang sedang dipakai akun ini.
             'pasien' => $user->punyaRole('pasien') ? $user->profilAktif() : null,
             'dokterData' => $user->punyaRole('dokter') ? $this->ringkasanDokter($user) : null,
+            'petugasData' => $user->punyaRole('petugas') ? $this->ringkasanPetugas() : null,
             'ringkasan' => $user->punyaRole('pasien') ? $this->ringkasanPasien($user) : null,
         ]);
     }
@@ -168,6 +169,31 @@ class DashboardController extends Controller
                 'selesai' => (clone $baseQuery)->whereIn('status', ['farmasi', 'pembayaran', 'selesai'])->count(),
             ],
             'berikutnya' => $berikutnya,
+        ];
+    }
+
+    /** Ringkasan operasional loket pendaftaran / kasir untuk hari ini. */
+    private function ringkasanPetugas(): array
+    {
+        $antreanHariIni = Visit::query()->whereDate('tgl_kunjungan', today());
+
+        return [
+            'stats' => [
+                'menunggu' => (clone $antreanHariIni)->where('status', 'menunggu')->count(),
+                'booking_pending' => Visit::query()
+                    ->where('status', 'booking')
+                    ->whereDate('tgl_kunjungan', '>=', today())
+                    ->count(),
+                'belum_verifikasi' => Patient::query()->where('verification_status', 'belum')->count(),
+            ],
+            'antrean' => Visit::query()
+                ->with(['patient', 'poli', 'doctor.user'])
+                ->whereDate('tgl_kunjungan', today())
+                ->whereIn('status', ['menunggu', 'diperiksa', 'pembayaran'])
+                ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 ELSE 3 END")
+                ->orderBy('no_antrian')
+                ->limit(5)
+                ->get(),
         ];
     }
 }
