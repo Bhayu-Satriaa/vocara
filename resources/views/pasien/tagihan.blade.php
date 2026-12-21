@@ -9,8 +9,7 @@
         <p class="page-sub">Tagihan pembayaran dari kunjungan data diri yang sedang dipakai.</p>
     </div>
 
-    <div class="mx-auto max-w-5xl">
-        @include('pasien._nav-kunjungan')
+    @include('pasien._nav-kunjungan')
 
         @if ($menunggu->isNotEmpty())
         <div class="mb-4 rounded-[14px] border border-amber-soft bg-amber-soft px-4 py-3 text-[13px] text-amber-ink">
@@ -47,7 +46,7 @@
                             <span class="{{ $item->lunas() ? 'pill-green' : 'pill-amber' }} shrink-0">{{ $item->lunas() ? 'Lunas' : 'Belum bayar' }}</span>
                         </div>
 
-                        <dl class="mt-3 grid gap-1 text-[13px] text-muted sm:max-w-md">
+                        <dl class="mt-3 grid gap-1 text-[13px] text-muted">
                             <div class="flex justify-between gap-3"><dt>Jasa</dt><dd>Rp {{ number_format((float) $item->total_jasa, 0, ',', '.') }}</dd></div>
                             <div class="flex justify-between gap-3"><dt>Obat</dt><dd>Rp {{ number_format((float) $item->total_obat, 0, ',', '.') }}</dd></div>
                             <div class="flex justify-between gap-3 border-t border-line-soft pt-1 font-semibold text-ink"><dt>Total</dt><dd>Rp {{ number_format((float) $item->total_bayar, 0, ',', '.') }}</dd></div>
@@ -64,6 +63,5 @@
                 @include('admin._pagination', ['paginator' => $tagihan])
             </div>
         @endif
-        </section>
-    </div>
+    </section>
 @endsection
