@@ -5,18 +5,16 @@
 
 @section('isi')
     <div class="mx-auto max-w-3xl space-y-6">
-        <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-ink">Hasil Scan Pasien</h1>
-                <p class="text-sm text-muted">Data pasien teridentifikasi dari Token QR.</p>
+                <h1 class="page-title">Hasil scan pasien</h1>
+                <p class="page-sub">Data pasien teridentifikasi dari token QR.</p>
             </div>
-            <a href="{{ route('petugas.scan') }}" class="text-sm font-semibold text-primary hover:underline">
-                &larr; Scan Pasien Lain
-            </a>
+            <a href="{{ route('petugas.scan') }}" class="btn-secondary btn-sm shrink-0">&larr; Scan pasien lain</a>
         </div>
 
         {{-- 1. Kartu Biodata Pasien --}}
-        <div class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+        <div class="card p-5 lg:p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4 mb-5">
                 <div>
                     <span class="font-mono text-xs font-bold text-primary">{{ $pasien->no_rm }}</span>
@@ -68,7 +66,7 @@
         </div>
 
         {{-- 2. Modul Check-in Antrean (Tugas 2) --}}
-        <div class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+        <div class="card p-5 lg:p-6">
             <h2 class="text-lg font-bold text-ink mb-1">Status Kunjungan & Antrean Hari Ini</h2>
 
             @if ($kunjunganHariIni && in_array($kunjunganHariIni->status, ['menunggu', 'diperiksa', 'farmasi', 'pembayaran', 'selesai']))
@@ -182,7 +180,7 @@
         </div>
 
         {{-- 3. Riwayat Scan Terakhir --}}
-        <div class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+        <div class="card p-5 lg:p-6">
             <h2 class="text-sm font-bold text-ink mb-3">Riwayat Pemindaian QR</h2>
             <div class="divide-y divide-line-soft">
                 @forelse ($riwayatScan as $scan)

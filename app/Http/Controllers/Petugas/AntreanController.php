@@ -137,7 +137,7 @@ class AntreanController extends Controller
             'booking' => $booking,
             'polis' => $polis,
             'poliId' => $poliId,
-            'tampilan' => $request->input('tampilan') === 'kalender' ? 'kalender' : 'daftar',
+            'tampilan' => $request->input('tampilan') === 'daftar' ? 'daftar' : 'kalender',
         ]);
     }
 

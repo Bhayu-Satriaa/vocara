@@ -5,11 +5,11 @@
 
 @section('isi')
     <div class="mx-auto max-w-xl">
-        <div class="mb-6">
-            <h1 class="mb-1.5 text-[28px] leading-tight font-bold tracking-tight text-ink max-[820px]:text-2xl">
+        <div class="mb-5">
+            <h1 class="page-title">
                 Buka rekam medis lewat QR
             </h1>
-            <p class="text-sm text-muted">
+            <p class="page-sub">
                 Pindai kartu QR pasien untuk langsung membuka pemeriksaan hari ini. Kalau kamera tidak tersedia,
                 isi token QR secara manual di bawah.
             </p>
@@ -36,7 +36,7 @@
 
         {{-- Form Pencarian Terpadu --}}
         <form id="form-scan" method="POST" action="{{ route('dokter.scan.cari') }}"
-              class="rounded-[16px] border border-line bg-surface p-6 shadow-[0_1px_3px_rgba(16,24,40,.06)]">
+              class="card-lg p-5 lg:p-6">
             @csrf
 
             {{-- 1. Panel Kamera Pemindai --}}

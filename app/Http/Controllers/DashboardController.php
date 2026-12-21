@@ -241,6 +241,7 @@ class DashboardController extends Controller
                     ->whereDate('tgl_kunjungan', '>=', today())
                     ->count(),
                 'belum_verifikasi' => Patient::query()->where('verification_status', 'belum')->count(),
+                'scan_hari_ini' => \App\Models\QrScanLog::query()->whereDate('created_at', today())->count(),
             ],
             'antrean' => Visit::query()
                 ->with(['patient', 'poli', 'doctor.user'])
@@ -248,6 +249,14 @@ class DashboardController extends Controller
                 ->whereIn('status', ['menunggu', 'diperiksa', 'pembayaran'])
                 ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 ELSE 3 END")
                 ->orderBy('no_antrian')
+                ->limit(5)
+                ->get(),
+            'booking' => Visit::query()
+                ->with(['patient', 'poli', 'doctor.user'])
+                ->where('status', 'booking')
+                ->whereDate('tgl_kunjungan', '>=', today())
+                ->orderBy('tgl_kunjungan')
+                ->orderBy('jam')
                 ->limit(5)
                 ->get(),
         ];
