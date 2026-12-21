@@ -42,48 +42,14 @@
 
     <div class="space-y-6">
         {{-- Header Kunjungan --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <a href="{{ route('dokter.antrean.index', ['tanggal' => $visit->tgl_kunjungan?->toDateString()]) }}"
-                   class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
-                    &larr; Kembali
-                </a>
-                <div class="mt-2 flex flex-wrap items-center gap-3">
-                    <span class="inline-flex h-10 items-center justify-center rounded-xl bg-primary-soft px-3 font-mono text-sm font-bold text-primary">
-                        #{{ $visit->no_antrian ?? '-' }}
-                    </span>
-                    <div>
-                        <h1 class="page-title">
-                            {{ $pasien->nama_lengkap }}
-                        </h1>
-                        <p class="mt-0.5 font-mono text-xs text-muted">
-                            {{ $pasien->no_rm }}
-                            &bull; {{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}
-                            @if ($pasien->tgl_lahir)
-                                &bull; {{ $pasien->tgl_lahir->format('d/m/Y') }} ({{ $pasien->tgl_lahir->age }} thn)
-                            @endif
-                            &bull; Gol. Darah: {{ $pasien->golongan_darah ?: '-' }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize {{ $badgeClass }}">
-                    Status: {{ $visit->status }}
-                </span>
-                <span class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-muted">
-                    {{ $visit->poli?->nama ?? 'Poli' }} &middot; {{ $visit->tgl_kunjungan?->format('d/m/Y') }} {{ substr((string) $visit->jam, 0, 5) }}
-                </span>
+                <h1 class="page-title">Pemeriksaan Pasien</h1>
+                <p class="page-sub">
+                    #{{ $visit->no_antrian ?? '-' }} · {{ $pasien->nama_lengkap }} · {{ $pasien->no_rm ?? 'RM belum terbit' }} · {{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}@if ($pasien->tgl_lahir) · {{ $pasien->tgl_lahir->age }} thn @endif · {{ $visit->poli?->nama ?? 'Poli' }}
+                </p>
             </div>
         </div>
-
-        {{-- Peringatan Alergi --}}
-        @if ($pasien->alergi)
-            <div class="rounded-[14px] border border-danger/25 bg-danger-soft px-4 py-3 text-[13px] text-danger">
-                <span class="font-semibold">Perhatian Alergi Pasien:</span> {{ $pasien->alergi }}
-            </div>
-        @endif
 
         @if ($hanyaBaca)
             <div class="rounded-[14px] border border-line bg-slate-50 px-4 py-3 text-[13px] text-muted">
@@ -105,25 +71,53 @@
         <div class="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
             {{-- Kolom Kiri: Konteks Pasien, Triase Chatbot, & Riwayat Rekam Medis --}}
             <aside class="space-y-5">
+                @php
+                    $jalur = match ((string) $visit->sumber) {
+                        'online' => 'Online',
+                        'walk_in', 'walkin', 'walk-in', 'datang_langsung' => 'Walk-in',
+                        default => ucfirst(str_replace('_', '-', (string) $visit->sumber)),
+                    };
+                    [$pillStatus, $labelStatus] = match ($visit->status) {
+                        'menunggu' => ['pill-amber', 'Menunggu'],
+                        'diperiksa' => ['pill-primary', 'Diperiksa'],
+                        'farmasi' => ['pill-indigo', 'Farmasi'],
+                        'pembayaran' => ['pill-indigo', 'Pembayaran'],
+                        'selesai' => ['pill-green', 'Selesai'],
+                        default => ['pill-neutral', ucfirst((string) $visit->status)],
+                    };
+                @endphp
                 <section class="card p-5">
-                    <h2 class="text-[15px] font-semibold tracking-tight text-ink">Informasi Kunjungan</h2>
+                    <h2 class="text-[15px] font-semibold tracking-tight text-ink">Informasi kunjungan</h2>
                     <dl class="mt-3 space-y-2.5 text-xs">
-                        <div>
-                            <dt class="text-faint uppercase tracking-[.06em] font-semibold text-[10.5px]">Keluhan Awal</dt>
-                            <dd class="mt-1 text-sm text-ink">{{ $visit->keluhan_awal ?: 'Tidak ada catatan keluhan awal.' }}</dd>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">No. antrean</dt>
+                            <dd class="font-mono text-[13px] font-bold text-ink">#{{ $visit->no_antrian ?? '-' }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Jalur</dt>
+                            <dd class="text-[12.5px] font-medium text-ink">{{ $jalur }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Status</dt>
+                            <dd><span class="{{ $pillStatus }}">{{ $labelStatus }}</span></dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Identitas</dt>
+                            <dd><span class="{{ $pasien->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }}">{{ $pasien->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum verifikasi' }}</span></dd>
                         </div>
                         <div>
-                            <dt class="text-faint uppercase tracking-[.06em] font-semibold text-[10.5px]">Sumber &amp; Verifikasi</dt>
-                            <dd class="mt-1 text-muted">
-                                Jalur <span class="font-medium text-ink capitalize">{{ str_replace('_', '-', $visit->sumber) }}</span>
-                                &middot; Identitas:
-                                <span class="font-medium {{ $pasien->sudahTerverifikasi() ? 'text-green-ink' : 'text-amber-ink' }}">
-                                    {{ $pasien->sudahTerverifikasi() ? 'Terverifikasi KTP' : 'Belum verifikasi' }}
-                                </span>
-                            </dd>
+                            <dt class="text-muted">Keluhan awal</dt>
+                            <dd class="mt-1 text-[13px] leading-[1.45] text-ink">{{ $visit->keluhan_awal ?: 'Tidak ada catatan keluhan awal.' }}</dd>
                         </div>
                     </dl>
                 </section>
+
+                @if ($pasien->alergi)
+                    <div class="rounded-[14px] border border-amber-soft bg-amber-soft px-4 py-3 text-[12.5px] leading-[1.45] text-amber-ink">
+                        <p class="font-semibold">Perhatian alergi pasien</p>
+                        <p class="mt-0.5">{{ $pasien->alergi }}</p>
+                    </div>
+                @endif
 
                 @if ($visit->triageResult)
                     <section class="rounded-[14px] border border-indigo-200/80 bg-indigo-50/40 p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
@@ -149,7 +143,7 @@
 
                 <section class="card p-5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-[15px] font-semibold tracking-tight text-ink">Riwayat Rekam Medis</h2>
+                        <h2 class="text-[15px] font-semibold tracking-tight text-ink">Riwayat terakhir</h2>
                         <span class="rounded-[6px] bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-muted">
                             {{ $riwayatMedis->count() }} kunjungan
                         </span>
@@ -503,7 +497,7 @@
                         </button>
                         <button type="submit" name="aksi" value="selesai"
                                 class="inline-flex h-[38px] items-center rounded-[9px] bg-primary px-5 text-[13.5px] font-semibold text-white hover:bg-primary-hover">
-                            Selesaikan Pemeriksaan
+                            Selesai &amp; Kirim ke Farmasi
                         </button>
                     </div>
                 @endunless

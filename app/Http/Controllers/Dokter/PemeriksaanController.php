@@ -222,7 +222,7 @@ class PemeriksaanController extends Controller
             })
             ->orderByDesc('tgl_kunjungan')
             ->orderByDesc('id')
-            ->paginate(15)
+            ->paginate(5)
             ->withQueryString();
 
         return view('dokter.riwayat', [
