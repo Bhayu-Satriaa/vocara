@@ -79,7 +79,7 @@ body {
 
     /* Judul halaman */
     .page-title {
-        @apply text-[30px] leading-[1.2] font-bold tracking-[-2.5px] text-ink max-lg:text-[24px] max-lg:leading-[1.3] max-lg:tracking-[-1.5px];
+        @apply text-[30px] leading-[1.2] font-bold tracking-[-0.8px] text-ink max-lg:text-[24px] max-lg:leading-[1.3] max-lg:tracking-[-0.5px];
     }
     .page-sub {
         @apply mt-1 text-[14px] leading-[1.5] tracking-[-0.2px] text-muted max-lg:text-[13px];
