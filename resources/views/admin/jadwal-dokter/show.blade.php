@@ -1,117 +1,133 @@
 @extends('layouts.app')
 
 @section('judul', 'Jadwal Dokter')
-@section('crumb', 'Jadwal dokter')
-@section('main-class', 'max-w-none px-6 xl:px-8 pt-9 pb-14 max-[1080px]:px-4 max-[1080px]:pt-7')
 
 @section('isi')
-    <div class="mx-auto max-w-3xl">
-        <div class="mb-6">
-            <a href="{{ route('admin.jadwal-dokter.index') }}" class="text-[13px] font-medium text-primary no-underline hover:underline">
-                &larr; Kembali ke daftar dokter
-            </a>
-            <h1 class="mt-2 text-[24px] leading-tight font-bold tracking-tight text-ink">{{ $dokter->user->name ?? '-' }}</h1>
-            <p class="mt-1 text-sm text-muted">{{ $dokter->poli->nama ?? '-' }}{{ $dokter->spesialisasi ? ' &middot; '.$dokter->spesialisasi : '' }}</p>
+    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <a href="{{ route('admin.jadwal-dokter.index') }}" class="text-[12.5px] font-medium text-primary no-underline hover:underline">&larr; Kembali ke daftar dokter</a>
+            <h1 class="page-title mt-1">{{ $dokter->user->name ?? '-' }}</h1>
+            <p class="page-sub">{{ $dokter->poli->nama ?? '-' }}{{ $dokter->spesialisasi ? ' · '.$dokter->spesialisasi : '' }}</p>
         </div>
-
-        <div class="space-y-3">
-            @forelse ($jadwal as $j)
-                <form method="POST" action="{{ route('admin.jadwal-dokter.update', [$dokter, $j]) }}"
-                      class="rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <p class="text-[15px] font-semibold text-ink">{{ $j->hari }}</p>
-                        <label class="flex items-center gap-2 text-[12.5px] text-muted">
-                            <input type="checkbox" name="is_active" value="1" @checked($j->is_active)
-                                   class="h-4 w-4 rounded border-line accent-[#1d4ed8]">
-                            Aktif
-                        </label>
-                    </div>
-
-                    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                        <label class="block text-[12.5px] text-muted">Mulai
-                            <input type="time" name="jam_mulai" value="{{ substr($j->jam_mulai, 0, 5) }}" required
-                                   class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                        </label>
-                        <label class="block text-[12.5px] text-muted">Selesai
-                            <input type="time" name="jam_selesai" value="{{ substr($j->jam_selesai, 0, 5) }}" required
-                                   class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                        </label>
-                        <label class="block text-[12.5px] text-muted">Slot (mnt)
-                            <input type="number" name="durasi_slot" value="{{ $j->durasi_slot }}" min="5" max="480" required
-                                   class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                        </label>
-                        <label class="block text-[12.5px] text-muted">Kuota
-                            <input type="number" name="kuota" value="{{ $j->kuota }}" min="1" max="500" required
-                                   class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                        </label>
-                    </div>
-                    <input type="hidden" name="hari" value="{{ $j->hari }}">
-
-                    <div class="mt-3 flex items-center justify-end gap-2">
-                        <button type="submit"
-                                class="inline-flex h-[32px] items-center rounded-[8px] bg-primary px-3.5 text-[12.5px] font-semibold text-white hover:bg-primary-hover">
-                            Simpan
-                        </button>
-                        <button type="submit" form="hapus-{{ $j->id }}"
-                                onclick="return confirm('Hapus jadwal hari {{ $j->hari }}?');"
-                                class="inline-flex h-[32px] items-center rounded-[8px] border border-line px-3.5 text-[12.5px] font-medium text-rose-600 hover:bg-rose-50">
-                            Hapus
-                        </button>
-                    </div>
-                </form>
-                <form id="hapus-{{ $j->id }}" method="POST" action="{{ route('admin.jadwal-dokter.destroy', [$dokter, $j]) }}" class="hidden">
-                    @csrf
-                    @method('DELETE')
-                </form>
-            @empty
-                <div class="rounded-[14px] border border-dashed border-line bg-surface p-10 text-center text-sm text-muted">
-                    Belum ada jadwal untuk dokter ini.
-                </div>
-            @endforelse
-        </div>
-
         @if (count($hariTersedia) > 0)
-            <form method="POST" action="{{ route('admin.jadwal-dokter.store', $dokter) }}"
-                  class="mt-6 rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                @csrf
-                <p class="text-[15px] font-semibold text-ink">Tambah hari praktik</p>
-
-                <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                    <label class="block text-[12.5px] text-muted">Hari
-                        <select name="hari" required
-                                class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                            @foreach ($hariTersedia as $h)
-                                <option value="{{ $h }}">{{ $h }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="block text-[12.5px] text-muted">Mulai
-                        <input type="time" name="jam_mulai" value="08:00" required
-                               class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                    </label>
-                    <label class="block text-[12.5px] text-muted">Selesai
-                        <input type="time" name="jam_selesai" value="12:00" required
-                               class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                    </label>
-                    <label class="block text-[12.5px] text-muted">Slot (mnt)
-                        <input type="number" name="durasi_slot" value="30" min="5" max="480" required
-                               class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                    </label>
-                    <label class="block text-[12.5px] text-muted">Kuota
-                        <input type="number" name="kuota" value="8" min="1" max="500" required
-                               class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
-                    </label>
-                </div>
-                <div class="mt-3">
-                    <button type="submit"
-                            class="inline-flex h-[34px] items-center gap-2 rounded-[8px] bg-primary px-3.5 text-[13px] font-semibold text-white hover:bg-primary-hover">
-                        Tambah jadwal
-                    </button>
-                </div>
-            </form>
+            <button type="button" data-buka-modal="modal-tambah-jadwal" class="btn-primary shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah jadwal
+            </button>
         @endif
     </div>
+
+    <div class="space-y-3">
+        @forelse ($jadwal as $j)
+            <form method="POST" action="{{ route('admin.jadwal-dokter.update', [$dokter, $j]) }}" class="card p-4 lg:p-5">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="hari" value="{{ $j->hari }}">
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        </span>
+                        <p class="text-[15px] font-semibold text-ink">{{ $j->hari }}</p>
+                        <span class="{{ $j->is_active ? 'pill-green' : 'pill-neutral' }}">{{ $j->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                    </div>
+                    <label class="flex cursor-pointer items-center gap-2 text-[12.5px] text-muted">
+                        <input type="checkbox" name="is_active" value="1" @checked($j->is_active) class="h-4 w-4 rounded border-line accent-primary">
+                        Aktif
+                    </label>
+                </div>
+
+                <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <label class="block">
+                        <span class="label">Mulai</span>
+                        <input type="time" name="jam_mulai" value="{{ substr($j->jam_mulai, 0, 5) }}" required class="input">
+                    </label>
+                    <label class="block">
+                        <span class="label">Selesai</span>
+                        <input type="time" name="jam_selesai" value="{{ substr($j->jam_selesai, 0, 5) }}" required class="input">
+                    </label>
+                    <label class="block">
+                        <span class="label">Slot (menit)</span>
+                        <input type="number" name="durasi_slot" value="{{ $j->durasi_slot }}" min="5" max="480" required class="input">
+                    </label>
+                    <label class="block">
+                        <span class="label">Kuota</span>
+                        <input type="number" name="kuota" value="{{ $j->kuota }}" min="1" max="500" required class="input">
+                    </label>
+                </div>
+
+                <div class="mt-3 flex items-center justify-end gap-2">
+                    <button type="submit" form="hapus-{{ $j->id }}"
+                            onclick="return confirm('Hapus jadwal hari {{ $j->hari }}?');"
+                            class="btn-secondary btn-sm text-danger">Hapus</button>
+                    <button type="submit" class="btn-primary btn-sm">Simpan</button>
+                </div>
+            </form>
+            <form id="hapus-{{ $j->id }}" method="POST" action="{{ route('admin.jadwal-dokter.destroy', [$dokter, $j]) }}" class="hidden">
+                @csrf
+                @method('DELETE')
+            </form>
+        @empty
+            <div class="card flex flex-col items-center gap-1 border-dashed p-10 text-center">
+                <p class="text-[14px] font-semibold text-ink">Belum ada jadwal praktik</p>
+                <p class="text-[12.5px] text-muted">Tambahkan hari praktik lewat tombol "Tambah jadwal".</p>
+            </div>
+        @endforelse
+    </div>
+
+    @if (count($hariTersedia) > 0)
+        <dialog id="modal-tambah-jadwal" class="modal-app modal-center">
+            <div class="sheet-panel">
+                <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+                <div class="mb-4 flex items-start gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-semibold leading-none text-primary">+</span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink">Tambah jadwal praktik</h2>
+                        <p class="text-[13px] leading-[1.45] text-muted">{{ $dokter->user->name ?? '-' }} · {{ $dokter->poli->nama ?? '-' }}</p>
+                    </div>
+                    <button type="button" data-tutup-modal="modal-tambah-jadwal" aria-label="Tutup"
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </div>
+
+                <form method="POST" action="{{ route('admin.jadwal-dokter.store', $dokter) }}" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="j-hari" class="label">Hari <span class="text-danger">*</span></label>
+                            <select id="j-hari" name="hari" required class="input">
+                                @foreach ($hariTersedia as $h)
+                                    <option value="{{ $h }}">{{ $h }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="j-durasi" class="label">Slot (menit) <span class="text-danger">*</span></label>
+                            <input id="j-durasi" type="number" name="durasi_slot" value="30" min="5" max="480" required class="input">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                        <div>
+                            <label for="j-mulai" class="label">Mulai <span class="text-danger">*</span></label>
+                            <input id="j-mulai" type="time" name="jam_mulai" value="08:00" required class="input">
+                        </div>
+                        <div>
+                            <label for="j-selesai" class="label">Selesai <span class="text-danger">*</span></label>
+                            <input id="j-selesai" type="time" name="jam_selesai" value="12:00" required class="input">
+                        </div>
+                        <div>
+                            <label for="j-kuota" class="label">Kuota <span class="text-danger">*</span></label>
+                            <input id="j-kuota" type="number" name="kuota" value="8" min="1" max="500" required class="input">
+                        </div>
+                    </div>
+                    <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+                        <button type="button" data-tutup-modal="modal-tambah-jadwal" class="btn-secondary btn-lg sm:w-auto">Batal</button>
+                        <button type="submit" class="btn-primary btn-lg sm:w-auto">Tambah jadwal</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+    @endif
 @endsection

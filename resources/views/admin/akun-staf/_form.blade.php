@@ -9,70 +9,50 @@
         @method('PUT')
     @endif
 
-    <div>
-        <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-muted">Nama</label>
-        <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required
-               class="mt-1.5 block w-full rounded-lg border border-line bg-slate-50 px-3.5 py-2 text-sm text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
-        @error('name')
-            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-        @enderror
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+            <label for="name" class="label">Nama <span class="text-danger">*</span></label>
+            <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required class="input">
+            @error('name') <p class="field-error">{{ $message }}</p> @enderror
+        </div>
+        <div>
+            <label for="email" class="label">Email <span class="text-danger">*</span></label>
+            <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required class="input">
+            @error('email') <p class="field-error">{{ $message }}</p> @enderror
+        </div>
     </div>
 
     <div>
-        <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-muted">Email</label>
-        <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required
-               class="mt-1.5 block w-full rounded-lg border border-line bg-slate-50 px-3.5 py-2 text-sm text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
-        @error('email')
-            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-        @enderror
-    </div>
-
-    <div>
-        <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-muted">Role</label>
-        <select id="role" name="role" required
-                class="mt-1.5 block w-full rounded-lg border border-line bg-slate-50 px-3.5 py-2 text-sm text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
+        <label for="role" class="label">Role <span class="text-danger">*</span></label>
+        <select id="role" name="role" required class="input">
             @foreach (\App\Models\User::ROLE_STAF as $role)
                 <option value="{{ $role }}" @selected(old('role', $user->role) === $role)>{{ ucfirst($role) }}</option>
             @endforeach
         </select>
-        @error('role')
-            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-        @enderror
+        @error('role') <p class="field-error">{{ $message }}</p> @enderror
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-muted">
-                Password {{ $isEdit ? '(opsional)' : '' }}
-            </label>
-            <input id="password" name="password" type="password" @required(! $isEdit)
-                   class="mt-1.5 block w-full rounded-lg border border-line bg-slate-50 px-3.5 py-2 text-sm text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
-            @error('password')
-                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
-            @enderror
+            <label for="password" class="label">Password {{ $isEdit ? '(opsional)' : '' }}</label>
+            <input id="password" name="password" type="password" @required(! $isEdit) class="input" autocomplete="new-password">
+            @error('password') <p class="field-error">{{ $message }}</p> @enderror
         </div>
-
         <div>
-            <label for="password_confirmation" class="block text-xs font-semibold uppercase tracking-wider text-muted">Ulangi password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" @required(! $isEdit)
-                   class="mt-1.5 block w-full rounded-lg border border-line bg-slate-50 px-3.5 py-2 text-sm text-ink focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary">
+            <label for="password_confirmation" class="label">Ulangi password</label>
+            <input id="password_confirmation" name="password_confirmation" type="password" @required(! $isEdit) class="input" autocomplete="new-password">
         </div>
     </div>
-    <p class="text-xs text-faint">Minimal 8 karakter. Kosongkan kalau tidak ingin mengganti password.</p>
 
-    <label class="flex cursor-pointer items-center gap-2 text-sm text-ink">
-        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active ?? true)) class="h-4 w-4 accent-primary">
-        Aktif
+    <p class="text-[12px] text-faint">Minimal 8 karakter. Kosongkan kalau tidak ingin mengganti password.</p>
+
+    <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink">
+        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active ?? true)) class="h-4 w-4 rounded border-line accent-primary">
+        Akun aktif
     </label>
 
-    <div class="flex items-center justify-end gap-3 pt-3">
-        <a href="{{ route('admin.akun-staf.index') }}"
-           class="inline-flex h-[38px] items-center justify-center rounded-[9px] border border-line bg-surface px-4 text-sm font-semibold text-ink no-underline hover:bg-slate-50">
-            Batal
-        </a>
-        <button type="submit"
-                class="inline-flex h-[38px] items-center justify-center rounded-[9px] bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
-            {{ $isEdit ? 'Simpan perubahan' : 'Buat akun' }}
-        </button>
+    <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+        <a href="{{ route('admin.akun-staf.index') }}" class="btn-secondary btn-lg sm:w-auto">Batal</a>
+        <button type="submit" class="btn-primary btn-lg sm:w-auto">{{ $isEdit ? 'Simpan perubahan' : 'Buat akun' }}</button>
     </div>
 </form>

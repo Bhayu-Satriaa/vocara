@@ -39,7 +39,7 @@ class JadwalDokterTest extends TestCase
             ->get(route('admin.jadwal-dokter.show', $dokter))
             ->assertOk()
             ->assertSee('Senin')
-            ->assertSee('Tambah hari praktik');
+            ->assertSee('Tambah jadwal');
     }
 
     public function test_admin_tambah_ubah_hapus_jadwal(): void
