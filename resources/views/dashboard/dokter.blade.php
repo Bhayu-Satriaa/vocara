@@ -10,7 +10,7 @@
                 Selamat datang, {{ $user->name }}@if ($dokterData && $dokterData['doctor']->poli) · {{ $dokterData['doctor']->poli->nama }}@endif @if ($dokterData && $dokterData['doctor']->spesialisasi) · {{ $dokterData['doctor']->spesialisasi }}@endif
             </p>
         </div>
-        <a href="{{ route('dokter.antrean.index') }}" class="btn-primary shrink-0">
+        <a href="{{ route('dokter.antrean.index') }}" class="btn-primary w-full justify-center sm:w-auto">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             Buka Antrean Pasien
         </a>
@@ -67,7 +67,7 @@
                     <h2 class="section-title">Antrean pasien aktif hari ini</h2>
                     <p class="mt-0.5 text-[12.5px] text-muted">Pasien yang sedang diperiksa atau menunggu giliran di {{ $dokterData['doctor']->poli?->nama ?? 'poli Anda' }}.</p>
                 </div>
-                <a href="{{ route('dokter.antrean.index') }}" class="btn-secondary btn-sm shrink-0">Lihat semua</a>
+                <a href="{{ route('dokter.antrean.index') }}" class="shrink-0 text-[12.5px] font-semibold text-primary no-underline hover:underline sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:px-3 sm:py-1.5 sm:text-muted sm:hover:text-ink">Lihat semua</a>
             </div>
 
             {{-- Tabel desktop --}}
@@ -120,24 +120,23 @@
             <div class="mt-2 space-y-2.5 md:hidden">
                 @forelse ($dokterData['berikutnya'] as $item)
                     <div class="rounded-[12px] border border-line p-3.5">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="truncate text-[14px] font-semibold text-ink">{{ $item->patient->nama_lengkap }}</p>
-                                <p class="font-mono text-[11.5px] text-muted">{{ $item->no_antrian !== null ? '#'.$item->no_antrian : '-' }} · {{ $item->patient->no_rm }} · {{ substr((string) $item->jam, 0, 5) }}</p>
-                                @if ($item->keluhan_awal)
-                                    <p class="mt-1 line-clamp-2 text-[12px] text-muted">{{ $item->keluhan_awal }}</p>
-                                @endif
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="pill-primary font-mono">{{ $item->no_antrian !== null ? '#'.$item->no_antrian : '-' }}</span>
+                                <span class="text-[12px] text-muted">{{ substr((string) $item->jam, 0, 5) }}</span>
                             </div>
-                            <span class="{{ $item->status === 'diperiksa' ? 'pill-primary' : 'pill-amber' }} shrink-0">{{ $item->status === 'diperiksa' ? 'Diperiksa' : 'Menunggu' }}</span>
+                            <span class="{{ $item->status === 'diperiksa' ? 'pill-primary' : 'pill-amber' }}">{{ $item->status === 'diperiksa' ? 'Diperiksa' : 'Menunggu' }}</span>
                         </div>
-                        <div class="mt-3 flex justify-end">
+                        <p class="mt-2 text-[14px] font-semibold text-ink">{{ $item->patient->nama_lengkap }}</p>
+                        <p class="text-[12px] text-muted">{{ $item->patient->no_rm }} · {{ $item->keluhan_awal ?: '—' }}</p>
+                        <div class="mt-3">
                             @if ($item->status === 'menunggu')
                                 <form method="POST" action="{{ route('dokter.kunjungan.mulai', $item) }}">
                                     @csrf
-                                    <button type="submit" class="btn-primary btn-sm">Mulai Periksa</button>
+                                    <button type="submit" class="btn-secondary btn-sm w-full justify-center">Mulai Periksa</button>
                                 </form>
                             @else
-                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-primary btn-sm">Lanjutkan Periksa</a>
+                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-primary btn-sm w-full justify-center">Lanjutkan Periksa</a>
                             @endif
                         </div>
                     </div>

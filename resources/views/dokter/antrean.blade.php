@@ -166,27 +166,26 @@
                         };
                     @endphp
                     <div class="rounded-[12px] border border-line p-3.5">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="truncate text-[14px] font-semibold text-ink">{{ $item->patient->nama_lengkap }}</p>
-                                <p class="font-mono text-[11.5px] text-muted">{{ $item->no_antrian !== null ? '#'.$item->no_antrian : '-' }} · {{ $item->patient->no_rm }}</p>
-                                <p class="mt-0.5 text-[12px] text-muted">{{ $item->tgl_kunjungan?->format('d/m') }} {{ substr((string) $item->jam, 0, 5) }} · Check-in {{ $item->checkin_at?->format('H.i') ?? '-' }}</p>
-                            </div>
-                            <span class="{{ $pill }} shrink-0">{{ $label }}</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="pill-primary font-mono">{{ $item->no_antrian !== null ? '#'.$item->no_antrian : '-' }}</span>
+                            <span class="{{ $pill }}">{{ $label }}</span>
                         </div>
-                        @if ($item->keluhan_awal)
-                            <p class="mt-1.5 line-clamp-2 text-[12px] text-muted">{{ $item->keluhan_awal }}</p>
+                        <p class="mt-2 text-[14px] font-semibold text-ink">{{ $item->patient->nama_lengkap }}</p>
+                        <p class="text-[12px] text-muted">{{ $item->patient->no_rm }} · {{ $item->keluhan_awal ?: '—' }}</p>
+                        <p class="mt-0.5 text-[12px] text-muted">Jadwal {{ $item->tgl_kunjungan?->format('d/m') }} {{ substr((string) $item->jam, 0, 5) }} · Check-in {{ $item->checkin_at?->format('H.i') ?? '-' }}</p>
+                        @if ($item->patient->alergi)
+                            <p class="mt-1 inline-flex items-center rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-700">Alergi: {{ $item->patient->alergi }}</p>
                         @endif
-                        <div class="mt-3 flex justify-end">
+                        <div class="mt-3">
                             @if ($item->status === 'menunggu')
                                 <form method="POST" action="{{ route('dokter.kunjungan.mulai', $item) }}">
                                     @csrf
-                                    <button type="submit" class="btn-primary btn-sm">Mulai Periksa</button>
+                                    <button type="submit" class="btn-secondary btn-sm w-full justify-center">Mulai Periksa</button>
                                 </form>
                             @elseif ($item->status === 'diperiksa')
-                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-primary btn-sm">Lanjutkan Periksa</a>
+                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-primary btn-sm w-full justify-center">Lanjutkan Periksa</a>
                             @else
-                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-secondary btn-sm">Lihat Rekam Medis</a>
+                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-secondary btn-sm w-full justify-center">Lihat Rekam Medis</a>
                             @endif
                         </div>
                     </div>

@@ -216,7 +216,7 @@
             </aside>
 
             {{-- Kolom Kanan: Form Tanda Vital, SOAP, Diagnosis ICD-10, & Resep Teks Bebas --}}
-            <form method="POST" action="{{ route('dokter.kunjungan.simpan', $visit) }}" class="space-y-5">
+            <form id="form-pemeriksaan" method="POST" action="{{ route('dokter.kunjungan.simpan', $visit) }}" class="space-y-5">
                 @csrf
                 <input type="hidden" name="diinput_via_suara" value="{{ old('diinput_via_suara', $rekam?->diinput_via_suara ? '1' : '0') }}">
 
@@ -225,7 +225,7 @@
                     <h2 class="text-[17px] font-semibold tracking-tight text-ink">Tanda Vital</h2>
                     <p class="mt-0.5 text-[13px] text-muted">Catat hasil pengukuran fisik dasar pasien saat pemeriksaan.</p>
 
-                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                         <div>
                             <label for="tekanan_darah" class="block text-xs font-semibold text-ink">Tekanan Darah (mmHg)</label>
                             <input id="tekanan_darah" type="text" name="tekanan_darah"
@@ -292,10 +292,7 @@
                             @enderror
                         </div>
                     </div>
-                </section>
-
-                {{-- 2. Catatan SOAP --}}
-                <section class="card p-5 lg:p-6">
+                    <div class="mt-5 border-t border-line-soft pt-5">
                     <h2 class="text-[17px] font-semibold tracking-tight text-ink">Catatan Pemeriksaan (SOAP)</h2>
                     <p class="mt-0.5 text-[13px] text-muted">Subjective dan Assessment wajib diisi saat menyelesaikan pemeriksaan.</p>
 
@@ -347,6 +344,7 @@
                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
+                    </div>
                     </div>
                 </section>
 
@@ -425,10 +423,8 @@
                     @error('diagnosis')
                         <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
                     @enderror
-                </section>
-
-                {{-- 4. Resep Obat Teks Bebas --}}
-                <section class="card p-5 lg:p-6">
+                    <div class="mt-5 border-t border-line-soft pt-5">
+                    {{-- 4. Resep Obat Teks Bebas --}}
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-[17px] font-semibold tracking-tight text-ink">Resep Obat Elektronik (Teks Bebas)</h2>
@@ -486,17 +482,18 @@
                                   placeholder="Catatan tambahan untuk penggunaan obat (mis. habiskan antibiotik)..."
                                   class="mt-1.5 w-full rounded-[10px] border border-line bg-surface p-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-slate-50">{{ old('catatan_resep', $resep?->catatan) }}</textarea>
                     </div>
+                    </div>
                 </section>
 
                 {{-- Tombol Simpan --}}
                 @unless ($hanyaBaca)
-                    <div class="flex flex-wrap items-center justify-end gap-3 rounded-[14px] border border-line bg-surface px-6 py-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                    <div class="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface px-4 py-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-6">
                         <button type="submit" name="aksi" value="draf"
-                                class="inline-flex h-[38px] items-center rounded-[9px] border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink hover:bg-slate-50">
+                                class="inline-flex h-[38px] w-full items-center justify-center rounded-[9px] border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink hover:bg-slate-50 sm:w-auto">
                             Simpan Draf
                         </button>
-                        <button type="submit" name="aksi" value="selesai"
-                                class="inline-flex h-[38px] items-center rounded-[9px] bg-primary px-5 text-[13.5px] font-semibold text-white hover:bg-primary-hover">
+                        <button type="button" data-buka-modal="modal-selesai-periksa"
+                                class="inline-flex h-[38px] w-full items-center justify-center rounded-[9px] bg-primary px-5 text-[13.5px] font-semibold text-white hover:bg-primary-hover sm:w-auto">
                             Selesai &amp; Kirim ke Farmasi
                         </button>
                     </div>
@@ -641,5 +638,44 @@
                 })();
             </script>
         @endpush
+    @endunless
+@unless ($hanyaBaca)
+        {{-- Modal konfirmasi Selesaikan Pemeriksaan (Figma 03a) --}}
+        <dialog id="modal-selesai-periksa" class="modal-app modal-center">
+            <div class="sheet-panel">
+                <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+                <div class="mb-4 flex items-start gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink">Selesaikan Pemeriksaan?</h2>
+                        <p class="mt-1 text-[13px] leading-[1.45] text-muted">
+                            Pemeriksaan {{ $pasien->nama_lengkap }} akan dikirim ke farmasi. Setelah diselesaikan, isi SOAP, diagnosis, dan resep tidak bisa diubah lagi.
+                        </p>
+                    </div>
+                    <button type="button" data-tutup-modal="modal-selesai-periksa" aria-label="Tutup"
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </div>
+
+                <dl class="mb-4 space-y-2 rounded-[10px] border border-line-soft bg-slate-50 px-3.5 py-3 text-[12.5px]">
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Pasien</dt>
+                        <dd class="font-semibold text-ink">{{ $pasien->nama_lengkap }} · {{ $pasien->no_rm ?? 'RM belum terbit' }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Tujuan</dt>
+                        <dd class="font-semibold text-ink">Farmasi</dd>
+                    </div>
+                </dl>
+
+                <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                    <button type="button" data-tutup-modal="modal-selesai-periksa" class="btn-secondary btn-lg sm:w-auto">Batal</button>
+                    <button type="submit" form="form-pemeriksaan" name="aksi" value="selesai" class="btn-primary btn-lg sm:w-auto">Selesai &amp; Kirim ke Farmasi</button>
+                </div>
+            </div>
+        </dialog>
     @endunless
 @endsection
