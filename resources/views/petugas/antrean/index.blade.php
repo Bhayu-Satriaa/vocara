@@ -69,13 +69,13 @@
 
         <form method="GET" action="{{ route('petugas.antrean.index') }}" class="mt-4 flex flex-wrap items-center gap-2.5">
             <input type="hidden" name="tab" value="{{ $tab }}">
-            <label class="relative min-w-0 flex-1 sm:max-w-[280px]">
+            <label class="relative block w-full sm:min-w-0 sm:flex-1 sm:max-w-[280px]">
                 <span class="sr-only">Cari</span>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
                 <input type="search" name="q" value="{{ $searchQuery }}" placeholder="Cari nama, No. RM, atau No. WA..." class="h-10 w-full rounded-[8px] border border-line bg-surface pr-3 pl-9 text-[13px] text-ink placeholder:text-muted focus:border-primary focus:outline-none">
             </label>
             @if ($tab !== 'cari')
-                <select name="poli_id" aria-label="Filter poli" class="h-10 rounded-[8px] border border-line bg-surface px-3 text-[13px] text-ink focus:border-primary focus:outline-none">
+                <select name="poli_id" aria-label="Filter poli" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                     <option value="">Semua poli</option>
                     @foreach ($polis as $poli)
                         <option value="{{ $poli->id }}" @selected((string) $filterPoliId === (string) $poli->id)>{{ $poli->nama }}</option>
@@ -83,14 +83,14 @@
                 </select>
             @endif
             @if ($tab === 'antrean')
-                <select name="status" aria-label="Filter status" class="h-10 rounded-[8px] border border-line bg-surface px-3 text-[13px] text-ink focus:border-primary focus:outline-none">
+                <select name="status" aria-label="Filter status" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                     <option value="semua" @selected($filterStatus === 'semua')>Semua status</option>
                     @foreach (['menunggu' => 'Menunggu', 'diperiksa' => 'Diperiksa', 'selesai' => 'Selesai', 'batal' => 'Batal'] as $nilai => $label)
                         <option value="{{ $nilai }}" @selected($filterStatus === $nilai)>{{ $label }}</option>
                     @endforeach
                 </select>
             @endif
-            <button type="submit" class="btn-secondary">Filter</button>
+            <button type="submit" class="btn-secondary h-10 flex-1 justify-center px-3 sm:flex-none">Filter</button>
         </form>
 
         @if ($tab === 'antrean')
@@ -114,29 +114,35 @@
                             $vM->poli?->nama ?? 'ruang pemeriksaan'
                         );
                     @endphp
+                    @php
+                        $inisialM = collect(explode(' ', (string) ($vM->patient?->nama_lengkap ?? 'P')))->filter()->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->implode('');
+                    @endphp
                     <div class="rounded-[12px] border border-line p-3.5">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-[13px] font-bold text-ink">{{ $vM->no_antrian !== null ? '#'.$vM->no_antrian : '—' }}</span>
-                                    <p class="truncate text-[14px] font-semibold text-ink">{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}</p>
-                                </div>
-                                <p class="text-[12px] text-muted">{{ $vM->patient?->no_wa ?? '—' }}</p>
-                                <p class="mt-0.5 text-[12px] text-muted">{{ $vM->poli?->nama ?? '—' }} · {{ $vM->doctor?->user?->name ?? '—' }}</p>
+                        <div class="flex items-start gap-3">
+                            <span class="avatar">{{ $inisialM }}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                <p class="truncate text-[12px] text-muted">{{ $vM->no_antrian !== null ? '#'.$vM->no_antrian : '—' }} · {{ $vM->patient?->no_wa ?? '—' }}</p>
+                                <p class="mt-0.5 truncate text-[12px] text-muted">{{ $vM->poli?->nama ?? '—' }} · {{ $vM->doctor?->user?->name ?? '—' }}</p>
                             </div>
                             <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
                         </div>
-                        <div class="mt-3 flex flex-wrap justify-end gap-2">
-                            @if ($vM->status === 'menunggu')
-                                <button type="button" class="btn-primary btn-sm" data-panggil="{{ $vM->id }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
-                                <button type="button" class="btn-secondary btn-sm text-danger"
+                        @if ($vM->status === 'menunggu')
+                            <div class="mt-3 flex items-center gap-2">
+                                <button type="button" class="btn-primary btn-sm flex-1 justify-center" data-panggil="{{ $vM->id }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
+                                <button type="button" class="btn-secondary btn-sm flex-1 justify-center text-danger"
                                         data-buka-batal="{{ $vM->id }}"
                                         data-nama="{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}"
                                         data-nomor="{{ $vM->no_antrian ?? '-' }}">Batal</button>
-                            @elseif ($vM->patient)
-                                <a href="{{ route('petugas.scan.hasil', $vM->patient) }}" class="btn-secondary btn-sm">Lihat detail</a>
-                            @endif
-                        </div>
+                            </div>
+                        @elseif ($vM->patient)
+                            <div class="mt-1 flex justify-end">
+                                <a href="{{ route('petugas.scan.hasil', $vM->patient) }}" aria-label="Lihat detail {{ $vM->patient->nama_lengkap }}"
+                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted no-underline hover:bg-slate-50 hover:text-ink">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 @empty
                     <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada antrean yang cocok dengan filter.</p>
