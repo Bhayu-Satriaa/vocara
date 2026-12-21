@@ -44,7 +44,7 @@
                     </div>
 
                     <div class="relative w-full overflow-hidden rounded-xl border border-line bg-slate-950">
-                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[16/9]"></div>
+                        <div id="reader" class="aspect-[4/3] w-full sm:aspect-[21/9]"></div>
 
                         <div id="scanner-idle" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 p-6 text-center text-white">
                             <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-xs">
@@ -277,8 +277,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const size = Math.floor(minDim * 0.72);
                     return { width: size, height: size };
                 },
-                // Samakan rasio dengan kotak viewport: 16:9 di desktop, 4:3 di mobile.
-                aspectRatio: window.innerWidth >= 640 ? 1.777 : 1.333
+                // Samakan rasio dengan kotak viewport: 21:9 di desktop, 4:3 di mobile.
+                aspectRatio: window.innerWidth >= 640 ? 2.333 : 1.333
             };
 
             await html5QrCode.start(
