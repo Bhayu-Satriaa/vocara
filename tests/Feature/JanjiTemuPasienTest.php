@@ -184,7 +184,7 @@ class JanjiTemuPasienTest extends TestCase
         $this->assertDatabaseCount('visits', 0);
     }
 
-    public function test_janji_saya_menampilkan_dan_batal_membebaskan_slot(): void
+    public function test_janji_saya_menampilkan_dan_pengajuan_batal_menunggu_persetujuan(): void
     {
         [$user, $pasien] = $this->pasien();
         $dokter = $this->dokter();
@@ -203,19 +203,79 @@ class JanjiTemuPasienTest extends TestCase
             ->get(route('pasien.janji.saya'))
             ->assertOk()
             ->assertSee('dr. Ayu')
-            ->assertSee('Batalkan janji');
+            ->assertSee('Ajukan pembatalan');
 
         $this->actingAs($user)
-            ->post(route('pasien.janji.batal', $visit))
+            ->post(route('pasien.janji.batal', $visit), ['alasan' => 'berhalangan hadir'])
             ->assertSessionHas('sukses');
 
-        $this->assertSame('batal', $visit->refresh()->status);
+        $this->assertDatabaseHas('pembatalan_janji', [
+            'visit_id' => $visit->id,
+            'patient_id' => $pasien->id,
+            'user_id' => $user->id,
+            'alasan' => 'berhalangan hadir',
+            'status' => 'menunggu',
+        ]);
+        $this->assertSame('booking', $visit->refresh()->status);
 
-        // Slot yang dibatalkan muncul lagi di daftar jam kosong.
+        $this->actingAs($user)
+            ->get(route('pasien.janji.saya'))
+            ->assertOk()
+            ->assertSee('Menunggu persetujuan petugas')
+            ->assertSee('berhalangan hadir')
+            ->assertDontSee('Ajukan pembatalan');
+
+        // Slot belum bebas sebelum petugas menyetujui pengajuan.
         $this->actingAs($user)
             ->get(route('pasien.janji.index', ['dokter_id' => $dokter->id, 'tanggal' => $tanggal]))
             ->assertOk()
-            ->assertSee('08:00');
+            ->assertDontSee('08:00');
+    }
+
+    public function test_alasan_pembatalan_wajib_diisi(): void
+    {
+        [$user, $pasien] = $this->pasien();
+        $dokter = $this->dokter();
+
+        $this->actingAs($user)->post(route('pasien.janji.simpan'), [
+            'patient_id' => $pasien->id,
+            'dokter_id' => $dokter->id,
+            'tanggal' => $this->seninDepan(),
+            'jam' => '08:00',
+        ]);
+
+        $visit = Visit::query()->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('pasien.janji.batal', $visit), ['alasan' => ''])
+            ->assertSessionHasErrors('alasan');
+
+        $this->assertDatabaseCount('pembatalan_janji', 0);
+        $this->assertSame('booking', $visit->refresh()->status);
+    }
+
+    public function test_pengajuan_pembatalan_ganda_ditolak(): void
+    {
+        [$user, $pasien] = $this->pasien();
+        $dokter = $this->dokter();
+
+        $this->actingAs($user)->post(route('pasien.janji.simpan'), [
+            'patient_id' => $pasien->id,
+            'dokter_id' => $dokter->id,
+            'tanggal' => $this->seninDepan(),
+            'jam' => '08:00',
+        ]);
+
+        $visit = Visit::query()->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('pasien.janji.batal', $visit), ['alasan' => 'berhalangan hadir']);
+
+        $this->actingAs($user)
+            ->post(route('pasien.janji.batal', $visit), ['alasan' => 'berhalangan hadir'])
+            ->assertSessionHas('peringatan');
+
+        $this->assertDatabaseCount('pembatalan_janji', 1);
     }
 
     public function test_janji_milik_akun_lain_tidak_bisa_dibatalkan(): void
