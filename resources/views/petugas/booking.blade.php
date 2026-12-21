@@ -91,7 +91,7 @@
                                     <p class="cell-muted">{{ $b->doctor?->user?->name ?? '—' }}</p>
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="flex items-center justify-end gap-2">
+                                    <div class="flex items-center justify-start gap-2">
                                         <button type="button" data-konfirmasi="{{ $b->id }}" data-nama="{{ $b->patient?->nama_lengkap }}" class="btn-primary btn-sm">Konfirmasi</button>
                                         <button type="button" data-tolak="{{ $b->id }}" data-nama="{{ $b->patient?->nama_lengkap }}" class="btn-secondary btn-sm text-danger">Tolak</button>
                                     </div>

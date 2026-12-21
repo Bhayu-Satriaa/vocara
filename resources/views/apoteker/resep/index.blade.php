@@ -134,7 +134,7 @@
                                 <td class="px-4 py-3.5 text-center">
                                     <span class="inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-semibold capitalize {{ $badge }}">{{ $item->status }}</span>
                                 </td>
-                                <td class="px-4 py-3.5 text-right">
+                                <td class="px-4 py-3.5 text-left">
                                     <a href="{{ route('apoteker.resep.show', $item) }}"
                                        class="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-[11.5px] font-semibold text-white hover:bg-primary-hover no-underline">
                                         Buka resep

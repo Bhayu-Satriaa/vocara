@@ -63,7 +63,7 @@
                                     <span class="text-[11.5px] text-faint">—</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-left">
                                 <a href="{{ route('dokter.kunjungan.periksa', $item) }}" class="btn-secondary btn-sm">Buka</a>
                             </td>
                         </tr>

@@ -264,7 +264,7 @@
                             <td class="px-4 py-3 text-[12.5px] text-muted whitespace-nowrap">{{ $v->created_at?->format('H.i') }}</td>
                             <td class="px-4 py-3"><span class="{{ $pill }}">{{ $label }}</span></td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-start gap-2">
                                     @if ($belumVerif && ! in_array($v->status, ['selesai', 'batal', 'booking']))
                                         <button type="button" class="btn-primary btn-sm"
                                                 data-buka-verifikasi

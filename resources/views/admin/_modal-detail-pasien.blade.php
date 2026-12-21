@@ -142,7 +142,7 @@
                             <td class="py-2.5 pr-2 align-top font-medium text-ink whitespace-nowrap">${esc(r.tanggal)}</td>
                             <td class="py-2.5 pr-2 align-top text-muted">${esc(r.poli)} · ${esc(r.dokter)}</td>
                             <td class="py-2.5 pr-2 align-top text-ink">${esc(r.diagnosis)}</td>
-                            <td class="py-2.5 text-right align-top">
+                            <td class="py-2.5 text-left align-top">
                                 <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-faint">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                                 </span>

@@ -117,7 +117,7 @@
                             </td>
                             <td class="px-4 py-3"><span class="{{ $pill }}">{{ $label }}</span></td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-start gap-2">
                                     @if (in_array($visit->status, ['menunggu', 'diperiksa']))
                                         <button type="button" data-panggil="{{ $visit->id }}"
                                                 data-teks="{{ $teksPanggil }}"

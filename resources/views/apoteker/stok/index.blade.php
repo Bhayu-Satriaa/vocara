@@ -91,7 +91,7 @@
                             <td class="px-4 py-3 text-[13px] text-muted">{{ $m->stok_minimum }}</td>
                             <td class="px-4 py-3 text-[13px] text-muted">{{ $m->tgl_kedaluwarsa?->locale('id')->translatedFormat('d M Y') ?? '—' }}</td>
                             <td class="px-4 py-3"><span class="{{ $pill }}">{{ $label }}</span></td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-left">
                                 <button type="button" data-detail-obat="{{ $m->id }}" aria-label="Detail {{ $m->nama }}" class="icon-btn">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
                                 </button>

@@ -193,7 +193,7 @@
                                             {{ $item->status }}
                                         </span>
                                     </td>
-                                    <td class="px-4 py-3.5 text-right">
+                                    <td class="px-4 py-3.5 text-left">
                                         @if ($item->status === 'menunggu')
                                             <form method="POST" action="{{ route('dokter.kunjungan.mulai', $item) }}" class="inline">
                                                 @csrf

@@ -64,7 +64,7 @@
                                 <span class="{{ $item->is_active ? 'pill-green' : 'pill-danger' }}">{{ $item->is_active ? 'Dipakai' : 'Tidak dipakai' }}</span>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-start gap-2">
                                     <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}"
                                             data-buka-pengetahuan data-id="{{ $item->id }}" data-kategori="{{ $item->kategori }}"
                                             data-pertanyaan="{{ $item->pertanyaan }}" data-jawaban="{{ $item->jawaban }}"

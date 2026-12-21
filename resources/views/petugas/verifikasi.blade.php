@@ -43,7 +43,7 @@
                             <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->no_wa }}</td>
                             <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->tgl_lahir?->format('d/m/Y') ?? '-' }}</td>
                             <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->created_at?->format('d/m/Y H:i') }}</td>
-                            <td class="px-4 py-3 text-right">
+                            <td class="px-4 py-3 text-left">
                                 <a href="{{ route('petugas.scan.hasil', $p) }}" class="btn-secondary btn-sm">Buka data</a>
                             </td>
                         </tr>

@@ -98,7 +98,7 @@
                                 <span class="{{ $u->is_active ? 'pill-green' : 'pill-neutral' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex items-center justify-end gap-2">
+                                <div class="flex items-center justify-start gap-2">
                                     <button type="button" aria-label="Ubah akun {{ $u->name }}"
                                             data-buka-akun data-id="{{ $u->id }}" data-name="{{ $u->name }}" data-email="{{ $u->email }}"
                                             data-role="{{ $u->role }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
