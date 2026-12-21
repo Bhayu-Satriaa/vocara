@@ -227,7 +227,12 @@
                 });
 
                 @if ($errors->any())
-                    form.action = @json(old('_method') === 'PUT' ? url('/dashboard/akun-staf').'/'.old('akun_id', 0) : route('admin.akun-staf.store'));
+                    @php
+                        $aksiUlangAkun = old('_method') === 'PUT'
+                            ? url('/dashboard/akun-staf').'/'.old('akun_id', 0)
+                            : route('admin.akun-staf.store');
+                    @endphp
+                    form.action = @json($aksiUlangAkun);
                     window.bukaModal('modal-akun');
                 @endif
             })();

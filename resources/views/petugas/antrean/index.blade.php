@@ -93,6 +93,14 @@
                 <tbody class="divide-y divide-line-soft">
                     @forelse ($antreans as $visit)
                         @php [$pill, $label] = $statusPill[$visit->status] ?? ['pill-neutral', ucfirst($visit->status)]; @endphp
+                        @php
+                            $teksPanggil = sprintf(
+                                'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+                                $visit->no_antrian ?? '-',
+                                $visit->patient?->nama_lengkap ?? 'pasien',
+                                $visit->poli?->nama ?? 'ruang pemeriksaan'
+                            );
+                        @endphp
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-4 py-3">
                                 <span class="inline-flex h-9 min-w-12 items-center justify-center rounded-[10px] bg-primary-soft px-2 text-[12.5px] font-bold text-primary">
@@ -112,7 +120,7 @@
                                 <div class="flex items-center justify-end gap-2">
                                     @if (in_array($visit->status, ['menunggu', 'diperiksa']))
                                         <button type="button" data-panggil="{{ $visit->id }}"
-                                                data-teks="@json(sprintf('Nomor antrean %s, atas nama %s, silakan menuju %s.', $visit->no_antrian ?? '-', $visit->patient?->nama_lengkap ?? 'pasien', $visit->poli?->nama ?? 'ruang pemeriksaan'))"
+                                                data-teks="{{ $teksPanggil }}"
                                                 class="btn-primary btn-sm">Panggil</button>
                                     @endif
                                     @if (! in_array($visit->status, ['selesai', 'batal', 'booking']))
