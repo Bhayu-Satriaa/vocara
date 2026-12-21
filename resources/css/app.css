@@ -306,3 +306,53 @@ dialog.modal-app[open] { display: flex; }
     .sheet-panel.sheet-panel-lg { max-width: 1040px; }
     .sheet-panel.sheet-panel-md { max-width: 980px; }
 }
+
+/* ---------- Animasi tambahan (Des 2026): sederhana, 1x, tanpa animasi berulang ---------- */
+/* Tombol: efek tekan kecil saat diklik */
+button, .btn-primary, .btn-secondary, .btn-danger, .icon-btn {
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+button:not(:disabled):active, .btn-primary:active, .btn-secondary:active, .btn-danger:active, .icon-btn:active {
+    transform: scale(.97);
+}
+
+/* Kartu & KPI yang bisa diklik: sedikit terangkat saat hover */
+.card, .card-lg, .kpi { transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease; }
+a.card:hover, a.card-lg:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .08);
+}
+a.kpi:hover, a.kpi:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 34px -18px rgba(29, 78, 216, .65);
+}
+a.card:active, a.card-lg:active, a.kpi:active { transform: translateY(0) scale(.995); }
+
+/* Baris tabel: perubahan latar hover lebih halus */
+tbody tr { transition: background-color .12s ease; }
+
+/* Modal: panel masuk (fade + naik sedikit) & backdrop fade */
+@keyframes modal-masuk { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes backdrop-masuk { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+    dialog.modal-app[open] .sheet-panel { animation: modal-masuk .2s cubic-bezier(.22, 1, .36, 1) both; }
+    dialog.modal-app[open]::backdrop { animation: backdrop-masuk .18s ease-out both; }
+}
+
+/* Toast: turun halus saat muncul (fade-out tetap lewat transition opacity di app.js) */
+@keyframes toast-masuk { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+@media (prefers-reduced-motion: no-preference) {
+    [data-toast] { animation: toast-masuk .22s cubic-bezier(.22, 1, .36, 1) both; }
+}
+
+/* Badge notifikasi: pop kecil sekali saat halaman dimuat */
+@keyframes notif-muncul { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+    .notif-badge { animation: notif-muncul .3s ease-out both; }
+}
+
+/* Drawer mobile: backdrop ikut fade */
+@keyframes drawer-backdrop { from { opacity: 0; } }
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    [data-drawer] .sidebar-backdrop { animation: drawer-backdrop .22s ease-out both; }
+}

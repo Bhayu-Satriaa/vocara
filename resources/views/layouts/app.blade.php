@@ -269,7 +269,7 @@
                                     class="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
                                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
                                 @if (count($notif) > 0)
-                                    <span class="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9.5px] leading-[1.3] font-semibold text-white">{{ count($notif) > 9 ? '9+' : count($notif) }}</span>
+                                    <span class="notif-badge absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9.5px] leading-[1.3] font-semibold text-white">{{ count($notif) > 9 ? '9+' : count($notif) }}</span>
                                 @endif
                             </button>
                             <div data-dropdown-panel class="dropdown-panel absolute right-0 top-[calc(100%+8px)] z-50 w-[320px] rounded-xl border border-line bg-surface p-2 shadow-[0_12px_32px_rgba(15,23,42,.12)]">

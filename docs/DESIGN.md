@@ -329,25 +329,26 @@ yang route-nya sudah ada**; ikon baru ditambahkan di blok `@switch($item['ikon']
 
 ## Animasi (web)
 
-Prinsipnya: **jangan animasikan semuanya.** Hanya dua hal yang bergerak, sisanya diam.
+Prinsipnya: **sederhana, sekali jalan, tidak berulang**, dan otomatis mati bila pengguna memilih `prefers-reduced-motion`.
 
 | Yang bergerak | Durasi | Easing | Sumber |
 |---|---|---|---|
 | Hover/focus elemen interaktif (`a`, `button`, `input`) — warna latar, border, teks, ring | 150ms | ease | aturan global `app.css` |
+| Tombol ditekan (`.btn-*`, `button`, `.icon-btn`): mengecil 0,97 | 120ms | ease | `:active` |
+| Kartu/KPI yang berupa tautan: naik 1–2px + shadow saat hover | 180ms | ease | `a.card`, `a.card-lg`, `a.kpi` |
+| Baris tabel: latar hover | 120ms | ease | `tbody tr` |
 | Sidebar mengecil/lebar (width, padding, margin konten) | 220ms | ease | blok `.sidebar` / `.main` |
 | Label sidebar (`hide-collapsed`) saat dibuka: fade menyusul setelah jeda 80ms; saat ditutup fade 100ms tanpa jeda | 180ms / 100ms | ease | blok `.hide-collapsed` |
 | Tooltip label sidebar (fade) | 150ms | ease | blok `.nav-item::after` |
-| Isi halaman masuk: fade + naik 6px, **sekali** saat halaman dimuat | 250ms | ease-out | `@keyframes isi-masuk` pada `main` |
+| Isi halaman masuk: fade, **sekali** saat halaman dimuat | 250ms | ease-out | `@keyframes isi-masuk` pada `.isi-masuk` |
+| Kartu login masuk: fade + scale 0,98 → 1 | 500ms | cubic-bezier | `.kartu-login` |
+| Dropdown profil/notifikasi: fade + slide 4px | 150ms | ease | `.dropdown-panel` |
+| Modal (`dialog.modal-app`): panel fade + naik 10px + scale 0,98; backdrop fade | 200ms / 180ms | cubic-bezier / ease-out | `@keyframes modal-masuk`, `backdrop-masuk` |
+| Toast: turun 10px + fade saat muncul; memudar saat ditutup/otomatis | 220ms masuk, 300ms keluar | cubic-bezier / ease | `@keyframes toast-masuk`, `app.js` |
+| Badge notifikasi: pop scale 0,6 → 1 sekali saat halaman dimuat | 300ms | ease-out | `.notif-badge` |
+| Drawer mobile: sidebar slide 280px; backdrop fade | 220ms | ease | blok `@media (max-width:1023px)` |
 
-Yang **tidak** dianimasikan tanpa alasan kuat: kartu/tabel berurutan, angka statistik,
-zoom/scale tombol, parallax, animasi berulang, dan apa pun lebih dari 300ms.
-
-Aturan wajib:
-- Semua gerak dimatikan otomatis oleh `@media (prefers-reduced-motion: reduce)` di `app.css`.
-- Jangan mengandalkan `transitionend`/`animationend` untuk kebenaran data status.
-- Posisi ikon/teks saat rail mengecil diatur lewat `padding-inline` (brand 7px, nav-item
-  17px), bukan `justify-content` (tidak bisa dianimasikan).
-- Jangan mengganti `visibility`+`opacity` pada `.hide-collapsed` dengan `display:none`.
+Yang **tidak** dianimasikan tanpa alasan kuat: angka statistik berjalan, parallax, animasi berulang/infinite, dan apa pun lebih dari 500ms.
 
 ## Larangan singkat (detail di AGENTS.md)
 
