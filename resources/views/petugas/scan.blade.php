@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 </svg>
                 <span>Hentikan Kamera</span>
             `;
-            btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-800 text-[13.5px] font-semibold text-white transition-colors hover:bg-slate-900 shadow-xs';
+            btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-800 text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-slate-900 sm:w-auto sm:px-5';
         } catch (err) {
             console.error('Error menyalakan kamera:', err);
             isScanning = false;
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </svg>
             <span>Mulai Kamera</span>
         `;
-        btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white transition-colors hover:bg-primary-hover shadow-xs';
+        btnToggleCamera.className = 'flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-[13.5px] font-semibold text-white shadow-xs transition-colors hover:bg-primary-hover sm:w-auto sm:px-5';
     }
 
     // Handler saat scan berhasil
