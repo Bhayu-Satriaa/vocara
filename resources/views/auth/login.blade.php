@@ -105,17 +105,7 @@
         </div>
     </div>
 
-    @if (session('sukses'))
-        <div id="toast-login" role="status" aria-live="polite"
-             class="fixed right-4 top-4 z-50 flex max-w-[calc(100vw-2rem)] items-start gap-2.5 rounded-[12px] border border-line bg-slate-100 px-3.5 py-3 text-[13px] leading-[1.45] text-ink shadow-[0_10px_30px_rgba(15,23,42,.15)] transition-opacity duration-300 sm:max-w-sm">
-            <svg class="mt-0.5 shrink-0 text-primary" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
-            <span class="leading-snug">{{ session('sukses') }}</span>
-            <button type="button" id="tutup-toast-login" aria-label="Tutup notifikasi"
-                    class="ml-auto -mt-0.5 -mr-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted hover:text-ink">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-            </button>
-        </div>
-    @endif
+
 
     <script>
         document.querySelector('#lihat-password')?.addEventListener('click', (event) => {
@@ -130,14 +120,5 @@
         document.querySelectorAll('#email, #password').forEach((el) => {
         });
 
-        const toastLogin = document.querySelector('#toast-login');
-        if (toastLogin) {
-            const tutupToast = () => {
-                toastLogin.classList.add('opacity-0');
-                setTimeout(() => toastLogin.remove(), 300);
-            };
-            document.querySelector('#tutup-toast-login')?.addEventListener('click', tutupToast);
-            setTimeout(tutupToast, 3500);
-        }
     </script>
 @endsection

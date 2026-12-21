@@ -135,3 +135,18 @@ document.addEventListener('click', (event) => {
         });
     };
 })();
+
+// Toast flash global ([data-toast]): tampil beberapa detik lalu memudar & hilang.
+(() => {
+    document.querySelectorAll('[data-toast]').forEach((toast) => {
+        let sudah = false;
+        const tutup = () => {
+            if (sudah || !toast.isConnected) return;
+            sudah = true;
+            toast.classList.add('opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        };
+        toast.querySelector('[data-tutup-toast]')?.addEventListener('click', tutup);
+        setTimeout(tutup, Number(toast.dataset.toastDurasi) || 4000);
+    });
+})();

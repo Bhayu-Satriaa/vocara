@@ -104,4 +104,17 @@ class DesainBaruTest extends TestCase
             ->assertSee('required-star text-danger" hidden', false)
             ->assertDontSee('<span class="text-danger">*</span>', false);
     }
+
+    public function test_flash_informasi_tampil_sebagai_toast(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+
+        $this->actingAs($admin)
+            ->withSession(['sukses' => 'Akun Admin Klinik diperbarui.'])
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-toast', false)
+            ->assertSee('Akun Admin Klinik diperbarui.')
+            ->assertSee('data-tutup-toast', false);
+    }
 }

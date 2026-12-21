@@ -311,9 +311,7 @@
     </div>
 @else
     <main class="@yield('main-class', 'flex min-h-screen items-center justify-center bg-canvas p-4')">
-        @if (! request()->routeIs('login'))
-            @include('layouts._flash')
-        @endif
+        @include('layouts._flash')
         @yield('isi')
     </main>
 @endauth
