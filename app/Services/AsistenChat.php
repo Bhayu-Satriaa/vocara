@@ -54,11 +54,12 @@ class AsistenChat
      * Balas satu pertanyaan pasien.
      *
      * @return array{isi: string, intent: string}|null null kalau gateway bermasalah
-     *         (pemanggil sebaiknya jatuh ke jawaban FAQ biasa)
+     *         atau pasien belum terverifikasi (pemanggil sebaiknya jatuh ke jawaban FAQ biasa)
      */
     public function balas(ChatConversation $percakapan, ?Patient $pasien): ?array
     {
-        if (! $this->tersedia()) {
+        // Pasien belum terverifikasi hanya boleh akses FAQ, belum boleh AI/tool booking.
+        if (! $this->tersedia() || ! $pasien?->sudahTerverifikasi()) {
             return null;
         }
 
