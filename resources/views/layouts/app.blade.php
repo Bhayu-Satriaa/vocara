@@ -148,9 +148,9 @@
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15 text-white">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
             </span>
-            <span class="brand-text min-w-0">
-                <span class="block text-[18px] leading-[1.3] font-bold tracking-[-0.5px] text-white">Vocara</span>
-                <span class="block text-[11.5px] leading-[1.4] text-white/70">Sistem Klinik Kesehatan</span>
+            <span class="brand-text min-w-0 whitespace-nowrap">
+                <span class="block text-[18px] leading-[1.3] font-bold tracking-[-0.5px] whitespace-nowrap text-white">Vocara</span>
+                <span class="block text-[11.5px] leading-[1.4] whitespace-nowrap text-white/70">Sistem Klinik Kesehatan</span>
             </span>
             <button id="tutup-sidebar" type="button" aria-label="Tutup menu"
                     class="ml-auto hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10 max-lg:flex">
@@ -160,7 +160,7 @@
 
         <div class="mt-[33px] h-px w-full shrink-0 bg-white/15"></div>
 
-        <nav class="mt-2.5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto">
+        <nav class="mt-2.5 flex min-h-0 flex-1 flex-col gap-2.5 max-lg:overflow-y-auto">
             @foreach ($menuPerGrup as $grup => $items)
                 @if (! $loop->first)
                     <div class="pemisah-grup h-px w-full shrink-0 bg-white/15"></div>
