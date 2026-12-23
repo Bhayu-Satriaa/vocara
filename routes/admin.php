@@ -31,10 +31,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->
     // Laporan rekap kunjungan + log aktivitas (ekspor CSV).
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
+    Route::get('/laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
+    Route::get('/laporan/excel', [LaporanController::class, 'excel'])->name('laporan.excel');
     Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
 
     // Laporan pembayaran (hanya baca; transaksi pembayaran dilakukan petugas).
     Route::get('/laporan/pembayaran', [LaporanPembayaranController::class, 'index'])->name('laporan-pembayaran.index');
+    Route::get('/laporan/pembayaran/pdf', [LaporanPembayaranController::class, 'pdf'])->name('laporan-pembayaran.pdf');
+    Route::get('/laporan/pembayaran/excel', [LaporanPembayaranController::class, 'excel'])->name('laporan-pembayaran.excel');
 
     // Data master: poli, dokter, layanan/tarif, ICD-10 (satu controller, master di URL).
     Route::whereIn('master', DataMasterController::MASTER)->group(function () {

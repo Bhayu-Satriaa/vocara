@@ -6,11 +6,23 @@
 
 @section('isi')
     <div class="space-y-6">
-        <div>
-            <h1 class="text-[24px] leading-tight font-bold tracking-tight text-ink">Laporan pembayaran</h1>
-            <p class="mt-1 text-sm text-muted">
-                Daftar tagihan kunjungan beserta status dan metodenya. Transaksi pembayaran dilakukan oleh petugas.
-            </p>
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h1 class="text-[24px] leading-tight font-bold tracking-tight text-ink">Laporan pembayaran</h1>
+                <p class="mt-1 text-sm text-muted">
+                    Daftar tagihan kunjungan beserta status dan metodenya. Transaksi pembayaran dilakukan oleh petugas.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.laporan-pembayaran.pdf', array_filter(['status' => $status, 'cari' => $cari])) }}"
+                   class="inline-flex h-[34px] items-center rounded-[8px] border border-line px-3.5 text-[13px] font-semibold text-ink no-underline hover:bg-slate-50">
+                    Ekspor PDF
+                </a>
+                <a href="{{ route('admin.laporan-pembayaran.excel', array_filter(['status' => $status, 'cari' => $cari])) }}"
+                   class="inline-flex h-[34px] items-center rounded-[8px] border border-line px-3.5 text-[13px] font-semibold text-ink no-underline hover:bg-slate-50">
+                    Ekspor Excel
+                </a>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
