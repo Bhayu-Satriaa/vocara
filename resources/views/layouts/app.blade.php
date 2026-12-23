@@ -133,7 +133,7 @@
             $menu[] = ['label' => 'Panggil antrean', 'href' => route('petugas.panggil.index'), 'ikon' => 'panggil', 'aktif' => request()->routeIs('petugas.panggil*'), 'grup' => 'AI'];
         } elseif ($user->punyaRole('dokter')) {
             $menu[] = ['label' => 'Antrean pasien', 'href' => route('dokter.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('dokter.antrean*', 'dokter.kunjungan*'), 'grup' => 'Pemeriksaan'];
-            $menu[] = ['label' => 'Scan QR rekam medis', 'href' => route('dokter.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('dokter.scan*'), 'grup' => 'Pemeriksaan'];
+            $menu[] = ['label' => 'Rekam medis via QR', 'href' => route('dokter.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('dokter.scan*'), 'grup' => 'Pemeriksaan'];
             $menu[] = ['label' => 'Riwayat rekam medis', 'href' => route('dokter.riwayat'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('dokter.riwayat*'), 'grup' => 'Pemeriksaan'];
         } elseif ($user->punyaRole('apoteker')) {
             $menu[] = ['label' => 'Daftar resep', 'href' => route('apoteker.resep.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('apoteker.resep*'), 'grup' => 'Farmasi'];
