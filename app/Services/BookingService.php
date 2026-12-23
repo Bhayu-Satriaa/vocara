@@ -24,6 +24,9 @@ use Illuminate\Validation\ValidationException;
  */
 class BookingService
 {
+    /** Status kunjungan yang masih berjalan dan memblokir janji baru untuk data diri itu. */
+    public const STATUS_AKTIF = ['booking', 'menunggu', 'diperiksa', 'farmasi', 'pembayaran'];
+
     /** Dokter yang punya jadwal aktif pada tanggal tersebut. */
     public function dokterPraktikPada(string $tanggal): Collection
     {
@@ -92,6 +95,13 @@ class BookingService
         if (! $pasien->sudahTerverifikasi()) {
             throw ValidationException::withMessages([
                 'jam' => 'Data diri ini belum diverifikasi petugas. Datang ke klinik untuk verifikasi KTP dulu sebelum membuat janji online.',
+            ]);
+        }
+
+        // Satu data diri hanya boleh punya satu janji/kunjungan aktif sampai selesai/batal.
+        if ($aktif = $this->kunjunganAktif($pasien)) {
+            throw ValidationException::withMessages([
+                'janji' => $this->pesanJanjiAktif($aktif),
             ]);
         }
 
@@ -166,6 +176,25 @@ class BookingService
             'alasan' => $alasan,
             'status' => 'menunggu',
         ]);
+    }
+
+    /** Kunjungan/janji aktif milik satu data diri (yang memblokir janji baru). */
+    public function kunjunganAktif(Patient $pasien): ?Visit
+    {
+        return Visit::query()
+            ->where('patient_id', $pasien->id)
+            ->whereIn('status', self::STATUS_AKTIF)
+            ->orderBy('tgl_kunjungan')
+            ->orderBy('jam')
+            ->first();
+    }
+
+    /** Kalimat penolakan saat data diri masih punya janji/kunjungan aktif. */
+    public function pesanJanjiAktif(Visit $aktif): string
+    {
+        $rincian = trim(($aktif->tgl_kunjungan?->format('d-m-Y') ?? '').' jam '.substr((string) $aktif->jam, 0, 5));
+
+        return "Data diri ini masih punya janji/kunjungan aktif ({$rincian}). Selesaikan atau batalkan dulu sebelum membuat janji baru.";
     }
 
     /** Janji yang masih berjalan milik satu data diri. */

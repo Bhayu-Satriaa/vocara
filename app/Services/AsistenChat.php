@@ -556,6 +556,19 @@ class AsistenChat
             ];
         }
 
+        if ($aktif = $this->booking->kunjunganAktif($pasien)) {
+            return [
+                'ok' => false,
+                'pesan' => $this->booking->pesanJanjiAktif($aktif).' Janji baru belum dibuat.',
+                'janji_aktif' => [
+                    'visit_id' => $aktif->id,
+                    'tanggal' => $aktif->tgl_kunjungan?->toDateString(),
+                    'jam' => substr((string) $aktif->jam, 0, 5),
+                    'status' => $aktif->status,
+                ],
+            ];
+        }
+
         $dokter = Doctor::query()->find((int) ($argumen['dokter_id'] ?? 0));
 
         if (! $dokter) {
@@ -745,6 +758,7 @@ class AsistenChat
         9. Tulis "poli", bukan "poly". Contoh: poli umum, poli gigi, poli anak.
         10. Keluhan awal ditanya PALING AKHIR dan hanya sekali. Jangan menanyakan keluhan sebelum dokter, poli, tanggal, dan jam sudah jelas. Setelah pasien setuju pada ringkasan pilihan, baru tanyakan sekali: "Ada keluhan yang mau disampaikan ke dokter? (boleh dilewati)". Kalau pasien sudah menyebut keluhannya sendiri, JANGAN bertanya lagi, cukup ringkas jadi maksimal 120 karakter. Setelah pasien menjawab keluhan itu (menyebut keluhan atau minta dilewati), LANGSUNG panggil buat_janji TANPA meminta konfirmasi ulang — konfirmasi sudah didapat sebelumnya. Kalau pasien minta dilewati, panggil buat_janji tanpa parameter keluhan.
         11. Sebelum memanggil batal_janji, tanyakan alasan pembatalan ke pasien. Pembatalan hanya diajukan dan menunggu persetujuan petugas — slot belum langsung bebas.
+        12. Satu data diri hanya boleh punya satu janji/kunjungan aktif. Kalau cek_janji menunjukkan masih ada janji aktif, jangan memanggil buat_janji; minta pasien menyelesaikan atau membatalkan janji itu dulu.
         PROMPT;
     }
 

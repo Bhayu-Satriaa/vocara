@@ -30,6 +30,10 @@
                 <h2 class="section-title">Pilih dokter dan jam sendiri</h2>
                 <p class="mt-0.5 text-[13px] leading-[1.5] text-muted">Tentukan poli, dokter, tanggal, lalu pilih jam kosong.</p>
 
+                @error('janji')
+                    <p class="mt-4 rounded-[10px] border border-danger/25 bg-danger-soft p-3 text-[13px] text-danger">{{ $message }}</p>
+                @enderror
+
                 @if ($terverifikasi->isEmpty())
                     <div class="mt-4 rounded-[10px] border border-amber-soft bg-amber-soft/50 p-4 text-[13.5px] leading-relaxed text-amber-ink">
                         <p class="font-semibold">Belum ada data diri yang terverifikasi.</p>
@@ -45,7 +49,7 @@
                             <span class="label">Data diri</span>
                             <select name="pasien_id" class="input">
                                 @foreach ($terverifikasi as $p)
-                                    <option value="{{ $p->id }}" @selected($pasienId === $p->id)>
+                                    <option value="{{ $p->id }}" @selected($terpilih?->id === $p->id)>
                                         {{ $p->nama_lengkap }} ({{ $p->hubungan_keluarga }})
                                     </option>
                                 @endforeach
@@ -74,7 +78,23 @@
                         </div>
                     </form>
 
-                    @if ($dokterPilihan && $tanggal)
+                    @if ($janjiAktif)
+                        <div class="mt-4 rounded-[10px] border border-amber-soft bg-amber-soft/50 p-4 text-[13.5px] leading-relaxed text-amber-ink">
+                            <p class="font-semibold">Masih ada janji aktif</p>
+                            <p class="mt-1">
+                                Data diri <strong>{{ $terpilih->nama_lengkap }}</strong> masih punya janji/kunjungan aktif
+                                pada {{ $janjiAktif->tgl_kunjungan?->locale('id')->translatedFormat('l, j F Y') }}
+                                jam {{ substr((string) $janjiAktif->jam, 0, 5) }} ({{ $janjiAktif->status }}).
+                                Selesaikan atau batalkan dulu sebelum membuat janji baru.
+                            </p>
+                            <div class="mt-3 flex flex-wrap gap-2">
+                                <a href="{{ route('pasien.janji.saya') }}" class="btn-secondary btn-sm">Lihat janji saya</a>
+                                <a href="{{ route('pasien.riwayat') }}" class="btn-secondary btn-sm">Riwayat kunjungan</a>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if ($dokterPilihan && $tanggal && ! $janjiAktif)
                         <div class="mt-5 border-t border-line-soft pt-5">
                             <h3 class="text-[15px] font-semibold text-ink">{{ $dokterPilihan->user->name }} — {{ $dokterPilihan->poli?->nama }}</h3>
                             <p class="mt-0.5 text-[12.5px] text-muted">{{ \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('l, j F Y') }}</p>
@@ -88,7 +108,7 @@
                             @else
                                 <form method="POST" action="{{ route('pasien.janji.simpan') }}" class="mt-4">
                                     @csrf
-                                    <input type="hidden" name="patient_id" value="{{ old('patient_id', $pasienId ?: $terverifikasi->first()->id) }}">
+                                    <input type="hidden" name="patient_id" value="{{ old('patient_id', $terpilih?->id ?? $terverifikasi->first()->id) }}">
                                     <input type="hidden" name="dokter_id" value="{{ $dokterPilihan->id }}">
                                     <input type="hidden" name="tanggal" value="{{ $tanggal }}">
 
