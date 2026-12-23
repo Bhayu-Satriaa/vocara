@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Pasien;
 use App\Http\Controllers\Controller;
 use App\Models\ChatConversation;
 use App\Models\ChatMessage;
+use App\Models\SpeechLog;
 use App\Services\AsistenChat;
 use App\Services\BookingService;
 use App\Services\ChatbotService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -44,7 +46,10 @@ class ChatController extends Controller
     public function kirim(Request $request, ChatbotService $chatbot, AsistenChat $asisten): RedirectResponse|JsonResponse
     {
         $data = $request->validate(
-            ['pesan' => ['required', 'string', 'max:500']],
+            [
+                'pesan' => ['required', 'string', 'max:500'],
+                'tipe_input' => ['nullable', Rule::in(['teks', 'suara'])],
+            ],
             [
                 'pesan.required' => 'Tulis pertanyaanmu dulu.',
                 'pesan.max' => 'Pertanyaan terlalu panjang — maksimal 500 karakter.',
@@ -57,7 +62,7 @@ class ChatController extends Controller
             'conversation_id' => $percakapan->id,
             'pengirim' => 'pengguna',
             'isi' => $data['pesan'],
-            'tipe_input' => 'teks',
+            'tipe_input' => $data['tipe_input'] ?? 'teks',
         ]);
 
         $hasil = $asisten->balas($percakapan, $request->user()->profilAktif());
@@ -104,7 +109,10 @@ class ChatController extends Controller
     public function alir(Request $request, ChatbotService $chatbot): StreamedResponse
     {
         $data = $request->validate(
-            ['pesan' => ['required', 'string', 'max:500']],
+            [
+                'pesan' => ['required', 'string', 'max:500'],
+                'tipe_input' => ['nullable', Rule::in(['teks', 'suara'])],
+            ],
             [
                 'pesan.required' => 'Tulis pertanyaanmu dulu.',
                 'pesan.max' => 'Pertanyaan terlalu panjang — maksimal 500 karakter.',
@@ -119,7 +127,7 @@ class ChatController extends Controller
             'conversation_id' => $percakapan->id,
             'pengirim' => 'pengguna',
             'isi' => $data['pesan'],
-            'tipe_input' => 'teks',
+            'tipe_input' => $data['tipe_input'] ?? 'teks',
         ]);
 
         return response()->stream(function () use ($chatbot, $percakapan, $pasien, $data, $levelBuffer) {
@@ -197,6 +205,26 @@ class ChatController extends Controller
         }
 
         flush();
+    }
+
+    /** Catat pemakaian suara chatbot (STT/TTS) untuk rekap fitur AI Speech. */
+    public function catatSuara(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'tipe' => ['required', Rule::in(['stt', 'tts'])],
+            'teks' => ['required', 'string', 'max:2000'],
+            'durasi_detik' => ['nullable', 'integer', 'min:0', 'max:600'],
+        ]);
+
+        SpeechLog::query()->create([
+            'user_id' => $request->user()->id,
+            'konteks' => 'chatbot',
+            'tipe' => $data['tipe'],
+            'teks' => $data['teks'],
+            'durasi_detik' => $data['durasi_detik'] ?? null,
+        ]);
+
+        return response()->json(['ok' => true], 201);
     }
 
     /**

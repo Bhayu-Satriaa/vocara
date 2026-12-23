@@ -24,14 +24,12 @@ Dokumen ini adalah **ringkasan status dan memori konteks cepat** untuk agent/AI 
   - **Sistem Fallback**: Bekerja normal! Ketika gateway AI offline/kehabisan kredit, chatbot secara otomatis fallback ke pencarian basis pengetahuan lokal (FAQ klinik) dari tabel `chatbot_knowledge`.
   - **Keputusan User**: Kode chatbot di-hold (tidak perlu diubah-ubah sekarang).
 
-### B. AI Speech (Job Utama Jian - Fitur Wajib PBL)
-- **Rencana Teknis**: Sudah dirancang lengkap di `rencana_ai_speech.md` (atau lihat ringkasan di bawah).
-- **Tiga Konteks Pemakaian**:
-  1. **TTS Chatbot Pasien**: Tombol 🔊 di gelembung jawaban bot untuk membacakan jawaban.
-  2. **STT Chatbot Pasien**: Tombol 🎤 di samping input chat agar pasien bisa bicara langsung. Jika input via suara, jawaban bot otomatis dibacakan (auto-TTS).
-  3. **TTS Panggilan Antrean Petugas**: Tombol 📢 "Panggil" untuk membacakan nomor antrean dan nama pasien di ruang tunggu.
-- **Strategi API**: Menggunakan **Web Speech API browser-native** (`speechSynthesis` & `webkitSpeechRecognition`) sebagai tulang punggung utama karena bebas kuota, tanpa API key, dan bisa didemokan kapan saja.
-- **Database & Log**: Tabel `speech_logs` dan model `SpeechLog` **sudah ada sejak migrasi awal** (`konteks`: chatbot/soap/antrean, `tipe`: stt/tts, `teks`, `durasi_detik`). **Tidak perlu migrasi baru**.
+### B. AI Speech (Job Utama Jian - Fitur Wajib PBL) — SELESAI (21 Des 2026)
+- **Kondisi**: TTS + STT chatbot pasien sudah jalan (Web Speech API browser-native: `speechSynthesis` untuk 🔊 baca jawaban, `webkitSpeechRecognition`/`SpeechRecognition` untuk 🎤 input suara; input suara → jawaban otomatis dibacakan). Tombol 🔊 ada di tiap gelembung bot (termasuk riwayat lama). Mic butuh localhost/HTTPS + izin browser.
+- **Log**: setiap STT/TTS dicatat ke `speech_logs` lewat `POST /chat/suara` (`ChatController::catatSuara`, konteks `chatbot`).
+- **Tipe input**: `chat_messages.tipe_input` = `suara` untuk pesan dari mic; `dibacakan_tts` belum diisi (belum dipakai).
+- **Anti-spam**: rate limiter `chatbot` (per pasien, `AppServiceProvider`) — bawaan 6 pesan/menit & 60 pesan/hari, atur lewat `CHAT_BATAS_PER_MENIT` / `CHAT_BATAS_PER_HARI`. Lewat batas → 429 JSON `{pesan}` (ditampilkan di gelembung bot) atau error form.
+- **TTS Panggilan Antrean Petugas**: sudah ada di `resources/views/petugas/antrean/index.blade.php` (`suarakanTeks()`), tetap jalan.
 
 ### C. Modul Petugas & Antrean (Job Nabil)
 - **Status Pekerjaan Nabil**:
