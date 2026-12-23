@@ -37,7 +37,7 @@
                 <p class="mt-1 text-sm text-muted">
                     Data diri <strong>{{ $pasien->nama_lengkap }}</strong> belum diverifikasi petugas. Tunjukkan
                     kartu QR di meja pendaftaran saat datang pertama kali — setelah itu chatbot bisa
-                    membuatkan janji.
+                    membuatkan janji. Sementara ini chatbot hanya menjawab FAQ dan belum bisa membuat janji temu.
                 </p>
             @elseif ($janji->isEmpty())
                 <p class="mt-1 text-sm text-muted">

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Pasien;
 
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
+use App\Models\PembatalanJanji;
 use App\Models\Visit;
 use App\Services\BookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -76,20 +79,34 @@ class JanjiTemuController extends Controller
             ->orderBy('jam')
             ->get();
 
-        return view('pasien.janji-saya', ['janji' => $janji]);
+        $pembatalan = PembatalanJanji::query()
+            ->whereIn('visit_id', $janji->pluck('id'))
+            ->where('status', 'menunggu')
+            ->get()
+            ->keyBy('visit_id');
+
+        return view('pasien.janji-saya', ['janji' => $janji, 'pembatalan' => $pembatalan]);
     }
 
-    /** Batalkan janji milik akun ini (slot otomatis bebas lagi). */
+    /** Ajukan pembatalan janji milik akun ini; menunggu persetujuan petugas. */
     public function batal(Request $request, Visit $visit, BookingService $booking): RedirectResponse
     {
         abort_unless($request->user()->patients()->whereKey($visit->patient_id)->exists(), 403, 'Janji ini bukan milik akun kamu.');
 
-        if ($visit->status !== 'booking') {
-            return back()->with('peringatan', 'Janji ini sudah dikonfirmasi petugas, hubungi meja pendaftaran untuk membatalkan.');
+        $data = $request->validate(
+            ['alasan' => ['required', 'string', 'max:255']],
+            [
+                'alasan.required' => 'Alasan pembatalan wajib diisi.',
+                'alasan.max' => 'Alasan terlalu panjang — maksimal 255 karakter.',
+            ],
+        );
+
+        try {
+            $booking->ajukanPembatalan($visit, $request->user()->id, $data['alasan']);
+        } catch (ValidationException $e) {
+            return back()->with('peringatan', Arr::flatten($e->errors())[0] ?? 'Pembatalan gagal diajukan.');
         }
 
-        $booking->batal($visit);
-
-        return back()->with('sukses', "Janji {$visit->patient->nama_lengkap} pada {$visit->tgl_kunjungan->format('d-m-Y')} jam ".substr((string) $visit->jam, 0, 5).' dibatalkan.');
+        return back()->with('sukses', "Pengajuan pembatalan janji {$visit->patient->nama_lengkap} pada {$visit->tgl_kunjungan->format('d-m-Y')} jam ".substr((string) $visit->jam, 0, 5).' terkirim dan menunggu persetujuan petugas.');
     }
 }

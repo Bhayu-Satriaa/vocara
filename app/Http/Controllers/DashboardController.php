@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Poli;
+use App\Models\Prescription;
 use App\Models\User;
 use App\Models\Visit;
 use Carbon\Carbon;
@@ -18,16 +19,72 @@ class DashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
+        $pasien = $user->punyaRole('pasien') ? $user->profilAktif() : null;
 
         return view("dashboard.{$user->role}", [
             'user' => $user,
             'statistik' => $user->punyaRole('admin') ? $this->statistikAdmin() : [],
             'analitik' => $user->punyaRole('admin') ? $this->analitikAdmin(request()->query('bulan', '')) : null,
             // Multi-profile: dashboard menampilkan data diri yang sedang dipakai akun ini.
-            'pasien' => $user->punyaRole('pasien') ? $user->profilAktif() : null,
+            'pasien' => $pasien,
+            'peringatan' => $user->punyaRole('pasien') ? $this->peringatanPasien($pasien) : null,
             'dokterData' => $user->punyaRole('dokter') ? $this->ringkasanDokter($user) : null,
+            'petugasData' => $user->punyaRole('petugas') ? $this->ringkasanPetugas() : null,
+            'apotekerData' => $user->punyaRole('apoteker') ? $this->ringkasanApoteker() : null,
             'ringkasan' => $user->punyaRole('pasien') ? $this->ringkasanPasien($user) : null,
         ]);
+    }
+
+    /**
+     * Peringatan janji temu terdekat untuk dashboard pasien: data diri aktif, status masih
+     * booking/menunggu, dan waktunya hari ini atau tinggal ≤ 24 jam.
+     *
+     * @return array{visit: Visit, lewat: bool, sisa_teks: string, tanggal_teks: string, tombol: string, tautan: string}|null
+     */
+    private function peringatanPasien(?Patient $pasien): ?array
+    {
+        if (! $pasien) {
+            return null;
+        }
+
+        $batas = now()->addHours(24);
+
+        $daftar = Visit::query()
+            ->where('patient_id', $pasien->id)
+            ->whereIn('status', ['booking', 'menunggu'])
+            ->whereDate('tgl_kunjungan', '>=', today())
+            ->whereDate('tgl_kunjungan', '<=', today()->addDay())
+            ->with(['doctor.user', 'poli'])
+            ->orderBy('tgl_kunjungan')
+            ->orderBy('jam')
+            ->get();
+
+        foreach ($daftar as $visit) {
+            $waktu = Carbon::parse($visit->tgl_kunjungan->toDateString().' '.$visit->jam);
+
+            if (! $waktu->isToday() && $waktu->gt($batas)) {
+                continue;
+            }
+
+            $detik = $waktu->getTimestamp() - now()->getTimestamp();
+            $lewat = $detik < 0;
+            $menit = max(0, (int) floor($detik / 60));
+
+            return [
+                'visit' => $visit,
+                'lewat' => $lewat,
+                'sisa_teks' => $lewat
+                    ? 'sudah lewat'
+                    : ($menit < 60 ? "dalam ± {$menit} menit" : 'dalam ± '.(int) ceil($menit / 60).' jam'),
+                'tanggal_teks' => $waktu->isToday()
+                    ? 'Hari ini'
+                    : ($waktu->isTomorrow() ? 'Besok' : $waktu->locale('id')->translatedFormat('l, j F Y')),
+                'tombol' => $waktu->isToday() && ! $lewat ? 'Lihat antrean' : 'Lihat janji saya',
+                'tautan' => $waktu->isToday() && ! $lewat ? route('pasien.antrean') : route('pasien.janji.saya'),
+            ];
+        }
+
+        return null;
     }
 
     /** Ringkasan dashboard pasien: hanya data diri milik akun ini. */
@@ -168,6 +225,49 @@ class DashboardController extends Controller
                 'selesai' => (clone $baseQuery)->whereIn('status', ['farmasi', 'pembayaran', 'selesai'])->count(),
             ],
             'berikutnya' => $berikutnya,
+        ];
+    }
+
+    /** Ringkasan operasional loket pendaftaran / kasir untuk hari ini. */
+    private function ringkasanPetugas(): array
+    {
+        $antreanHariIni = Visit::query()->whereDate('tgl_kunjungan', today());
+
+        return [
+            'stats' => [
+                'menunggu' => (clone $antreanHariIni)->where('status', 'menunggu')->count(),
+                'booking_pending' => Visit::query()
+                    ->where('status', 'booking')
+                    ->whereDate('tgl_kunjungan', '>=', today())
+                    ->count(),
+                'belum_verifikasi' => Patient::query()->where('verification_status', 'belum')->count(),
+            ],
+            'antrean' => Visit::query()
+                ->with(['patient', 'poli', 'doctor.user'])
+                ->whereDate('tgl_kunjungan', today())
+                ->whereIn('status', ['menunggu', 'diperiksa', 'pembayaran'])
+                ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 ELSE 3 END")
+                ->orderBy('no_antrian')
+                ->limit(5)
+                ->get(),
+        ];
+    }
+
+    /** Ringkasan dashboard apoteker: resep masuk dan resep yang masih aktif. */
+    private function ringkasanApoteker(): array
+    {
+        $resepAktif = Prescription::query()
+            ->with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])
+            ->whereIn('status', Prescription::STATUS_AKTIF)
+            ->dalamJendela()
+            ->orderByRaw("case status when 'menunggu' then 0 else 1 end")
+            ->orderBy('created_at')
+            ->limit(5)
+            ->get();
+
+        return [
+            'stats' => Prescription::statistik(),
+            'resep' => $resepAktif,
         ];
     }
 }

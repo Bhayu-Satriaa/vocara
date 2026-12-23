@@ -60,12 +60,15 @@ class AsistenChat
      * Balas satu pertanyaan pasien.
      *
      * @return array{isi: string, intent: string}|null null kalau gateway bermasalah
-     *         (pemanggil sebaiknya jatuh ke jawaban FAQ biasa)
+     *         atau pasien belum terverifikasi (pemanggil sebaiknya jatuh ke jawaban FAQ biasa)
      */
     public function balas(ChatConversation $percakapan, ?Patient $pasien): ?array
     {
-        if (! $this->tersedia()) {
-            Log::warning('Chatbot tanpa gateway model: LLM_BASE_URL/LLM_MODEL belum diisi');
+        // Pasien belum terverifikasi hanya boleh akses FAQ, belum boleh AI/tool booking.
+        if (! $this->tersedia() || ! $pasien?->sudahTerverifikasi()) {
+            if (! $this->tersedia()) {
+                Log::warning('Chatbot tanpa gateway model: LLM_BASE_URL/LLM_MODEL belum diisi');
+            }
 
             return null;
         }
@@ -488,7 +491,7 @@ class AsistenChat
             'cek_jadwal' => $this->cekJadwal((int) ($argumen['dokter_id'] ?? 0), $tanggal),
             'buat_janji' => $this->buatJanji($pasien, $argumen, $tanggal),
             'cek_janji' => $this->cekJanji($pasien),
-            'batal_janji' => $this->batalJanji($pasien, (int) ($argumen['visit_id'] ?? 0)),
+            'batal_janji' => $this->batalJanji($pasien, (int) ($argumen['visit_id'] ?? 0), trim((string) ($argumen['alasan'] ?? ''))),
             default => ['ok' => false, 'pesan' => "Tool {$nama} tidak dikenal."],
         };
     }
@@ -633,10 +636,14 @@ class AsistenChat
         return ['ok' => true, 'janji' => $janji, 'pesan' => $janji === [] ? 'Belum ada janji aktif.' : null];
     }
 
-    private function batalJanji(?Patient $pasien, int $visitId): array
+    private function batalJanji(?Patient $pasien, int $visitId, string $alasan): array
     {
         if (! $pasien) {
             return ['ok' => false, 'pesan' => 'Belum ada data diri.'];
+        }
+
+        if ($alasan === '') {
+            return ['ok' => false, 'pesan' => 'Alasan pembatalan wajib diisi. Tanyakan alasan pembatalan ke pasien dulu.'];
         }
 
         $visit = Visit::query()->whereKey($visitId)->where('patient_id', $pasien->id)->first();
@@ -645,9 +652,19 @@ class AsistenChat
             return ['ok' => false, 'pesan' => 'Janji itu bukan milik data diri yang sedang dipakai.'];
         }
 
-        $this->booking->batal($visit);
+        try {
+            $ajuan = $this->booking->ajukanPembatalan($visit, (int) $pasien->user_id, $alasan);
+        } catch (ValidationException $e) {
+            return ['ok' => false, 'pesan' => Arr::flatten($e->errors())[0] ?? 'Pembatalan gagal diajukan.'];
+        }
 
-        return ['ok' => true, 'visit_id' => $visit->id, 'pesan' => 'Janji dibatalkan dan jamnya sudah bebas lagi.'];
+        return [
+            'ok' => true,
+            'pembatalan_id' => $ajuan->id,
+            'visit_id' => $visit->id,
+            'status' => 'menunggu',
+            'pesan' => 'Pengajuan pembatalan dikirim dan menunggu persetujuan petugas. Slot belum bebas sampai disetujui.',
+        ];
     }
 
     private function intentUntuk(string $tool): string
@@ -726,6 +743,7 @@ class AsistenChat
         8. JANGAN pakai tanda pisah panjang "—" atau "–" sama sekali. Pakai koma atau titik untuk memisah kalimat, dan tanda hubung biasa hanya untuk rentang angka.
         9. Tulis "poli", bukan "poly". Contoh: poli umum, poli gigi, poli anak.
         10. Keluhan awal ditanya PALING AKHIR dan hanya sekali. Jangan menanyakan keluhan sebelum dokter, poli, tanggal, dan jam sudah jelas. Setelah pasien setuju pada ringkasan pilihan, baru tanyakan sekali: "Ada keluhan yang mau disampaikan ke dokter? (boleh dilewati)". Kalau pasien sudah menyebut keluhannya sendiri, JANGAN bertanya lagi, cukup ringkas jadi maksimal 120 karakter. Setelah pasien menjawab keluhan itu (menyebut keluhan atau minta dilewati), LANGSUNG panggil buat_janji TANPA meminta konfirmasi ulang — konfirmasi sudah didapat sebelumnya. Kalau pasien minta dilewati, panggil buat_janji tanpa parameter keluhan.
+        11. Sebelum memanggil batal_janji, tanyakan alasan pembatalan ke pasien. Pembatalan hanya diajukan dan menunggu persetujuan petugas — slot belum langsung bebas.
         PROMPT;
     }
 
@@ -767,10 +785,11 @@ class AsistenChat
             ]],
             ['type' => 'function', 'function' => [
                 'name' => 'batal_janji',
-                'description' => 'Batalkan satu janji temu milik pasien.',
+                'description' => 'Ajukan pembatalan satu janji temu milik pasien. Wajib sebut alasan; pembatalan menunggu persetujuan petugas dan slot belum langsung bebas.',
                 'parameters' => ['type' => 'object', 'properties' => [
                     'visit_id' => ['type' => 'integer', 'description' => 'ID janji dari cek_janji.'],
-                ], 'required' => ['visit_id']],
+                    'alasan' => ['type' => 'string', 'description' => 'Alasan pembatalan dari pasien (wajib).'],
+                ], 'required' => ['visit_id', 'alasan']],
             ]],
         ];
     }

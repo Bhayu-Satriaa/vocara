@@ -168,9 +168,16 @@ class ChatbotAiTest extends TestCase
         ]);
     }
 
-    public function test_buat_janji_ditolak_kalau_belum_diverifikasi(): void
+    public function test_pasien_belum_terverifikasi_hanya_dapat_faq_tanpa_ai(): void
     {
         $dokter = $this->dokter();
+
+        ChatbotKnowledge::query()->create([
+            'kategori' => 'Pendaftaran',
+            'pertanyaan' => 'syarat daftar berobat apa saja',
+            'jawaban' => 'Bawa kartu identitas dan nomor WhatsApp aktif.',
+            'is_active' => true,
+        ]);
 
         $this->fakeSkrip([
             ['kata' => 'buat', 'tool' => 'buat_janji', 'argumen' => [
@@ -185,9 +192,20 @@ class ChatbotAiTest extends TestCase
             ->post(route('pasien.chat.kirim'), ['pesan' => 'buatkan janji dokter gigi senin jam 8']);
 
         $this->assertDatabaseCount('visits', 0);
+        Http::assertNothingSent();
         $this->assertDatabaseHas('chat_messages', [
             'pengirim' => 'bot',
-            'intent' => 'buat_janji',
+            'intent' => 'tidak_dikenal',
+        ]);
+
+        $this->actingAs($this->pasien(terverifikasi: false, email: 'faq@klinik.test'))
+            ->post(route('pasien.chat.kirim'), ['pesan' => 'syarat daftar berobat apa']);
+
+        Http::assertNothingSent();
+        $this->assertDatabaseHas('chat_messages', [
+            'pengirim' => 'bot',
+            'intent' => 'faq',
+            'isi' => 'Bawa kartu identitas dan nomor WhatsApp aktif.',
         ]);
     }
 
@@ -443,6 +461,44 @@ class ChatbotAiTest extends TestCase
         $this->assertStringContainsString('tetap WAJIB dari hasil tool', $sistem);
         $this->assertStringContainsString('Keluhan awal ditanya PALING AKHIR', $sistem);
         $this->assertStringContainsString('maksimal 120 karakter', $sistem);
+    }
+
+    public function test_batal_janji_lewat_chatbot_hanya_mengajukan_menunggu_persetujuan(): void
+    {
+        $dokter = $this->dokter();
+        $pasien = $this->pasien();
+        $visit = Visit::query()->create([
+            'patient_id' => $pasien->profilAktif()->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $dokter->poli_id,
+            'tgl_kunjungan' => $this->seninDepan(),
+            'jam' => '08:00',
+            'status' => 'booking',
+            'sumber' => 'online',
+        ]);
+
+        $this->fakeSkrip([
+            ['kata' => 'batal', 'tool' => 'batal_janji', 'argumen' => [
+                'visit_id' => $visit->id,
+                'alasan' => 'berhalangan hadir',
+            ]],
+        ], 'Pengajuan pembatalan sudah dikirim dan menunggu persetujuan petugas.');
+
+        $this->actingAs($pasien)
+            ->post(route('pasien.chat.kirim'), ['pesan' => 'batalkan janji saya, alasan berhalangan hadir']);
+
+        $this->assertSame('booking', $visit->refresh()->status);
+        $this->assertDatabaseHas('pembatalan_janji', [
+            'visit_id' => $visit->id,
+            'patient_id' => $pasien->profilAktif()->id,
+            'user_id' => $pasien->id,
+            'alasan' => 'berhalangan hadir',
+            'status' => 'menunggu',
+        ]);
+        $this->assertDatabaseHas('chat_messages', [
+            'pengirim' => 'bot',
+            'intent' => 'batal_janji',
+        ]);
     }
 
     public function test_panel_janji_tampil_di_halaman_chat(): void

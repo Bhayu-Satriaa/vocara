@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Disease;
 use App\Models\Doctor;
 use App\Models\MedicalRecord;
+use App\Models\Payment;
 use App\Models\MedicalRecordDiagnosis;
 use App\Models\Prescription;
 use App\Models\PrescriptionItem;
@@ -120,9 +121,23 @@ class PemeriksaanController extends Controller
 
             $rekamMedis->diagnoses()->delete();
             foreach ($diagnosisList as $diag) {
+                $diseaseId = $diag['disease_id'] ?? null;
+
+                // Diagnosis yang diketik manual langsung masuk data induk diseases
+                // (kode_icd10 unik), jadi tampil sama seperti pilihan daftar di
+                // riwayat/rekam medis dan bisa dipilih lagi di pemeriksaan berikutnya.
+                if (! $diseaseId) {
+                    $diseaseId = Disease::query()
+                        ->firstOrCreate(
+                            ['kode_icd10' => $diag['kode_manual']],
+                            ['nama' => $diag['nama_manual']],
+                        )
+                        ->id;
+                }
+
                 MedicalRecordDiagnosis::query()->create([
                     'medical_record_id' => $rekamMedis->id,
-                    'disease_id' => $diag['disease_id'],
+                    'disease_id' => $diseaseId,
                     'tipe' => $diag['tipe'],
                 ]);
             }
@@ -157,6 +172,10 @@ class PemeriksaanController extends Controller
             if ($aksi === 'selesai') {
                 $statusBerikutnya = count($resepItems) > 0 ? 'farmasi' : 'pembayaran';
                 $visit->update(['status' => $statusBerikutnya]);
+
+                if ($statusBerikutnya === 'pembayaran') {
+                    Payment::pastikan($visit);
+                }
 
                 ActivityLog::catat(
                     'selesai_pemeriksaan',

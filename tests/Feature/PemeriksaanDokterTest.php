@@ -647,4 +647,115 @@ class PemeriksaanDokterTest extends TestCase
             'subjective' => 'Pusing sejak pagi',
         ]);
     }
+
+    private function buatVisitDiperiksa(): array
+    {
+        [$user, $dokter, $poli] = $this->buatDokter();
+        $pasien = $this->buatPasien();
+
+        $visit = Visit::query()->create([
+            'patient_id' => $pasien->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $poli->id,
+            'tgl_kunjungan' => today()->toDateString(),
+            'jam' => '13:00:00',
+            'no_antrian' => 1,
+            'status' => 'diperiksa',
+        ]);
+
+        return [$user, $visit];
+    }
+
+    public function test_diagnosis_icd10_manual_disimpan_ke_data_induk(): void
+    {
+        [$user, $visit] = $this->buatVisitDiperiksa();
+
+        $this->actingAs($user)
+            ->get(route('dokter.kunjungan.periksa', $visit))
+            ->assertOk()
+            ->assertSee('Ketik manual (tidak ada di daftar)')
+            ->assertSee('kode_manual', false)
+            ->assertSee('nama_manual', false);
+
+        $this->actingAs($user)
+            ->post(route('dokter.kunjungan.simpan', $visit), [
+                'aksi' => 'selesai',
+                'subjective' => 'Tebalnya kulit di telapak kaki',
+                'assessment' => 'Kalus kulit',
+                'diagnosis' => [
+                    ['disease_id' => '__manual__', 'kode_manual' => 'l84.0', 'nama_manual' => 'Kalus kulit', 'tipe' => 'primer'],
+                ],
+            ])
+            ->assertRedirect(route('dokter.antrean.index', ['tanggal' => today()->toDateString()]))
+            ->assertSessionHas('sukses');
+
+        $disease = Disease::query()->where('kode_icd10', 'L84.0')->first();
+        $this->assertNotNull($disease);
+        $this->assertSame('Kalus kulit', $disease->nama);
+        $this->assertDatabaseHas('medical_record_diagnoses', [
+            'disease_id' => $disease->id,
+            'tipe' => 'primer',
+        ]);
+    }
+
+    public function test_diagnosis_icd10_manual_wajib_kode_format_dan_nama(): void
+    {
+        [$user, $visit] = $this->buatVisitDiperiksa();
+
+        $this->actingAs($user)
+            ->from(route('dokter.kunjungan.periksa', $visit))
+            ->post(route('dokter.kunjungan.simpan', $visit), [
+                'aksi' => 'selesai',
+                'subjective' => 'Keluhan',
+                'assessment' => 'Assessment',
+                'diagnosis' => [
+                    ['disease_id' => '__manual__', 'kode_manual' => '', 'nama_manual' => 'Ada nama tanpa kode', 'tipe' => 'primer'],
+                    ['disease_id' => '__manual__', 'kode_manual' => '123', 'nama_manual' => 'Kode salah format', 'tipe' => 'sekunder'],
+                    ['disease_id' => '__manual__', 'kode_manual' => 'Z99.9', 'nama_manual' => '', 'tipe' => 'sekunder'],
+                ],
+            ])
+            ->assertRedirect(route('dokter.kunjungan.periksa', $visit))
+            ->assertSessionHasErrors([
+                'diagnosis.0.kode_manual',
+                'diagnosis.1.kode_manual',
+                'diagnosis.2.nama_manual',
+            ]);
+
+        $this->assertDatabaseMissing('diseases', ['kode_icd10' => 'Z99.9']);
+        $this->assertDatabaseHas('visits', ['id' => $visit->id, 'status' => 'diperiksa']);
+    }
+
+    public function test_diagnosis_icd10_manual_duplikat_dengan_pilihan_daftar_ditolak(): void
+    {
+        [$user, $visit] = $this->buatVisitDiperiksa();
+        $penyakit = Disease::query()->create(['kode_icd10' => 'K30', 'nama' => 'Dispepsia']);
+
+        $this->actingAs($user)
+            ->from(route('dokter.kunjungan.periksa', $visit))
+            ->post(route('dokter.kunjungan.simpan', $visit), [
+                'aksi' => 'selesai',
+                'subjective' => 'Mual',
+                'assessment' => 'Dispepsia',
+                'diagnosis' => [
+                    ['disease_id' => $penyakit->id, 'tipe' => 'primer'],
+                    ['disease_id' => '__manual__', 'kode_manual' => 'k30', 'nama_manual' => 'Dispepsia', 'tipe' => 'sekunder'],
+                ],
+            ])
+            ->assertSessionHasErrors(['diagnosis']);
+
+        $this->assertSame(1, Disease::query()->where('kode_icd10', 'K30')->count());
+    }
+
+    public function test_kartu_dashboard_dokter_menautkan_ke_antrean_terfilter(): void
+    {
+        [$user] = $this->buatDokter();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee(e(route('dokter.antrean.index', ['status' => 'semua'])), false)
+            ->assertSee(e(route('dokter.antrean.index', ['status' => 'menunggu'])), false)
+            ->assertSee(e(route('dokter.antrean.index', ['status' => 'diperiksa'])), false)
+            ->assertSee(e(route('dokter.antrean.index', ['status' => 'selesai_periksa'])), false);
+    }
 }

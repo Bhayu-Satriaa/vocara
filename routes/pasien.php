@@ -3,6 +3,7 @@
 use App\Http\Controllers\Pasien\ChatController;
 use App\Http\Controllers\Pasien\JanjiTemuController;
 use App\Http\Controllers\Pasien\KartuQrController;
+use App\Http\Controllers\Pasien\KunjunganController;
 use App\Http\Controllers\Pasien\ProfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,20 @@ Route::middleware(['auth', 'role:pasien'])->group(function () {
     Route::post('/chat/baru', [ChatController::class, 'baru'])
         ->middleware('profil')
         ->name('pasien.chat.baru');
+
+    // Kunjungan pasien: hanya data diri yang sedang aktif dipakai akun ini.
+    Route::get('/antrean-saya', [KunjunganController::class, 'antrean'])
+        ->middleware('profil')
+        ->name('pasien.antrean');
+    Route::get('/riwayat-kunjungan', [KunjunganController::class, 'riwayat'])
+        ->middleware('profil')
+        ->name('pasien.riwayat');
+    Route::get('/resep-saya', [KunjunganController::class, 'resep'])
+        ->middleware('profil')
+        ->name('pasien.resep');
+    Route::get('/tagihan-saya', [KunjunganController::class, 'tagihan'])
+        ->middleware('profil')
+        ->name('pasien.tagihan');
 
     // Janji temu mandiri. Booking hanya untuk data diri terverifikasi (gerbang di
     // BookingService), dan slot selalu dihitung backend.

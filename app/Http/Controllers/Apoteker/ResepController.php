@@ -1,0 +1,178 @@
+<?php
+
+namespace App\Http\Controllers\Apoteker;
+
+use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
+use App\Models\Doctor;
+use App\Models\Payment;
+use App\Models\Prescription;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+/**
+ * Wilayah apoteker: daftar resep masuk, ubah status (menunggu → disiapkan →
+ * selesai), serah obat, dan cetak etiket.
+ *
+ * Tanpa manajemen stok (keputusan tim): obat pada resep berupa teks bebas dari
+ * dokter, jadi tidak ada pengurangan stok atau peringatan stok habis.
+ */
+class ResepController extends Controller
+{
+    /** Daftar resep masuk. */
+    public function index(Request $request): View
+    {
+        $status = (string) $request->input('status', 'aktif');
+        $q = trim((string) $request->input('q', ''));
+
+        // Filter dokter (opsional). Nilai asing/terhapus diabaikan -> semua dokter.
+        $daftarDokter = Doctor::query()
+            ->with(['user', 'poli'])
+            ->whereHas('user')
+            ->get()
+            ->sortBy(fn (Doctor $d) => $d->user->name)
+            ->values();
+        $dokterId = $request->integer('dokter');
+        if (! $daftarDokter->contains('id', $dokterId)) {
+            $dokterId = null;
+        }
+
+        // Nilai status yang kosong/asing jatuh kembali ke filter bawaan "aktif",
+        // bukan diam-diam menampilkan semua status seperti sebelumnya.
+        if (! in_array($status, ['aktif', 'semua'], true) && ! in_array($status, Prescription::STATUS, true)) {
+            $status = 'aktif';
+        }
+
+        $query = Prescription::with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])
+            ->dalamJendela();
+
+        if ($status === 'aktif') {
+            $query->whereIn('status', Prescription::STATUS_AKTIF);
+        } elseif ($status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        // Ditautkan dari kartu "Diserahkan Hari Ini" dashboard: hanya resep yang
+        // diserahkan pada hari ini.
+        if ($request->input('hari') === 'ini') {
+            $query->whereDate('diserahkan_at', today());
+        }
+
+        if ($dokterId !== null) {
+            $query->where('doctor_id', $dokterId);
+        }
+
+        if ($q !== '') {
+            $query->whereHas('visit.patient', function ($pasien) use ($q) {
+                $pasien->where('nama_lengkap', 'like', "%{$q}%")
+                    ->orWhere('no_rm', 'like', "%{$q}%");
+            });
+        }
+
+        $resep = $query
+            ->orderByRaw("case status when 'menunggu' then 0 when 'disiapkan' then 1 else 2 end")
+            ->orderByDesc('created_at')
+            ->paginate(15)
+            ->withQueryString();
+
+        $statistik = Prescription::statistik();
+
+        return view('apoteker.resep.index', [
+            'resep' => $resep,
+            'statistik' => $statistik,
+            'filterStatus' => $status,
+            'filterDokter' => $dokterId,
+            'daftarDokter' => $daftarDokter,
+            'searchQuery' => $q,
+        ]);
+    }
+
+    /** Detail satu resep + aksi yang masih boleh dilakukan. */
+    public function show(Prescription $prescription): View
+    {
+        $prescription->load(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items', 'apoteker']);
+
+        ActivityLog::catat(
+            'buka_resep',
+            "Apoteker membuka resep {$prescription->visit->patient->nama_lengkap} ({$prescription->visit->patient->no_rm}) kunjungan #{$prescription->visit_id}",
+            $prescription
+        );
+
+        return view('apoteker.resep.show', ['prescription' => $prescription]);
+    }
+
+    /** Tandai resep sedang disiapkan. */
+    public function siapkan(Prescription $prescription): RedirectResponse
+    {
+        if ($prescription->status !== 'menunggu') {
+            return back()->with('peringatan', 'Hanya resep berstatus menunggu yang bisa ditandai disiapkan.');
+        }
+
+        $prescription->update([
+            'status' => 'disiapkan',
+            'apoteker_id' => auth()->id(),
+        ]);
+
+        ActivityLog::catat(
+            'resep_disiapkan',
+            "Apoteker mulai menyiapkan resep {$prescription->visit->patient->nama_lengkap} ({$prescription->visit->patient->no_rm})",
+            $prescription
+        );
+
+        return back()->with('sukses', 'Resep ditandai sedang disiapkan.');
+    }
+
+    /** Serahkan obat: resep selesai, kunjungan pindah ke pembayaran. */
+    public function serahkan(Prescription $prescription): RedirectResponse
+    {
+        if ($prescription->status === 'selesai') {
+            return back()->with('peringatan', 'Resep ini sudah diserahkan sebelumnya.');
+        }
+
+        // Urutan tetap: menunggu → disiapkan → selesai. Obat baru boleh diserahkan
+        // setelah resep ditandai sedang disiapkan, supaya tidak ada yang melompat.
+        if ($prescription->status !== 'disiapkan') {
+            return back()->with('peringatan', 'Tandai resep sedang disiapkan dulu sebelum obat diserahkan.');
+        }
+
+        DB::transaction(function () use ($prescription) {
+            $prescription->update([
+                'status' => 'selesai',
+                'apoteker_id' => auth()->id(),
+                'diserahkan_at' => now(),
+            ]);
+
+            // Obat sudah di tangan pasien: kunjungan lanjut ke pembayaran (kasir/admin).
+            if ($prescription->visit->status === 'farmasi') {
+                $prescription->visit->update(['status' => 'pembayaran']);
+                Payment::pastikan($prescription->visit);
+            }
+
+            ActivityLog::catat(
+                'serah_obat',
+                "Apoteker menyerahkan {$prescription->items()->count()} obat kepada {$prescription->visit->patient->nama_lengkap} ({$prescription->visit->patient->no_rm})",
+                $prescription
+            );
+        });
+
+        return redirect()
+            ->route('apoteker.resep.index')
+            ->with('sukses', "Obat untuk {$prescription->visit->patient->nama_lengkap} sudah diserahkan. Kunjungan masuk tahap pembayaran.");
+    }
+
+    /** Etiket obat siap cetak (satu etiket per obat). */
+    public function etiket(Prescription $prescription): View
+    {
+        $prescription->load(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items', 'apoteker']);
+
+        ActivityLog::catat(
+            'cetak_etiket',
+            "Apoteker mencetak etiket resep {$prescription->visit->patient->nama_lengkap} ({$prescription->visit->patient->no_rm})",
+            $prescription
+        );
+
+        return view('apoteker.resep.etiket', ['prescription' => $prescription]);
+    }
+}

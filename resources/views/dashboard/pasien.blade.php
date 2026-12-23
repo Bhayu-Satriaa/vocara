@@ -11,7 +11,7 @@
             ['label' => 'Janji Saya', 'sub' => 'Cek & batalkan janji', 'href' => route('pasien.janji.saya'), 'ikon' => 'daftar'],
             ['label' => 'Kartu QR', 'sub' => 'QR untuk check-in', 'href' => route('pasien.qr'), 'ikon' => 'kartu'],
             ['label' => 'Data Diri', 'sub' => 'Profil anggota keluarga', 'href' => route('pasien.profil'), 'ikon' => 'user'],
-            ['label' => 'Tanya Asisten AI', 'sub' => 'Keluhan & pilih poli', 'href' => route('pasien.chat'), 'ikon' => 'chat'],
+            ['label' => 'Tanya Chatbot', 'sub' => 'Buat janji temu & FAQ', 'href' => route('pasien.chat'), 'ikon' => 'chat'],
         ];
         $janjiBerikut = $pasien ? ($ringkasan['janji']->first() ?? null) : null;
         $terakhir = $pasien ? $ringkasan['terakhir'] : null;
@@ -32,6 +32,35 @@
     </div>
 
     @if ($pasien)
+        @if ($peringatan)
+            @php $visitPeringatan = $peringatan['visit']; @endphp
+            <div role="status"
+                 class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-amber-soft bg-amber-soft px-4 py-3">
+                <div class="flex items-start gap-3">
+                    <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-amber-ink">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <div>
+                        <p class="text-[14px] font-bold text-amber-ink">
+                            {{ $peringatan['lewat'] ? 'Janji temu hari ini sudah lewat' : 'Janji temu sudah dekat' }}
+                        </p>
+                        <p class="mt-0.5 text-[13px] text-amber-ink">
+                            {{ $visitPeringatan->doctor?->user?->name }} &middot; {{ $visitPeringatan->poli?->nama }} —
+                            {{ $peringatan['tanggal_teks'] }}, pukul {{ substr((string) $visitPeringatan->jam, 0, 5) }}
+                            ({{ $peringatan['sisa_teks'] }}).
+                            @if ($peringatan['lewat'])
+                                Segera hubungi petugas pendaftaran.
+                            @endif
+                        </p>
+                    </div>
+                </div>
+                <a href="{{ $peringatan['tautan'] }}"
+                   class="inline-flex h-[34px] shrink-0 items-center rounded-[9px] border border-amber-soft bg-surface px-3 text-[12.5px] font-semibold text-amber-ink no-underline hover:bg-amber-50">
+                    {{ $peringatan['tombol'] }}
+                </a>
+            </div>
+        @endif
+
         {{-- Strip info: posisi pasien sekarang, tanpa perlu buka menu lain. --}}
         <div class="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-[10px] border border-line bg-surface px-4 py-2.5 text-[12.5px] text-muted">
             <span>Status: <span class="font-semibold {{ $pasien->sudahTerverifikasi() ? 'text-green-ink' : 'text-amber-ink' }}">{{ $pasien->sudahTerverifikasi() ? 'terverifikasi' : 'menunggu verifikasi KTP' }}</span></span>

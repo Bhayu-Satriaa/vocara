@@ -23,7 +23,7 @@ Keterangan status:
 | Chatbot AI | Pasien: FAQ klinik, bantu booking, triase awal + saran poli. Admin: kelola basis pengetahuan + lihat riwayat percakapan. Dokter: melihat ringkasan triase sebelum pasien masuk | 🔜 Direncanakan | Jian |
 | AI Speech — TTS | Panggilan nomor antrean oleh petugas; pembacaan jawaban chatbot untuk pasien | 🔜 Direncanakan | Jian |
 | AI Speech — STT | Dikte catatan SOAP oleh dokter; pasien berbicara ke chatbot | 🔜 Direncanakan | Jian |
-| QR code pasien | Registrasi & check-in, buka rekam medis (dokter), serah obat (apoteker) | ✅ Sudah jadi (kartu QR + scan petugas + verifikasi KTP) | Jian (modul petugas) |
+| QR code pasien | Registrasi & check-in, buka rekam medis (dokter), serah obat (apoteker) | ✅ Sudah jadi (kartu QR + scan petugas/dokter/apoteker + verifikasi KTP) | Jian (modul petugas), Royan (scan dokter & apoteker) |
 
 Aturan mengikat: **chatbot bukan pengganti dokter** — disclaimer wajib tampil pada
 triase dan saran, keputusan medis tetap di tangan dokter.
@@ -52,29 +52,31 @@ triase dan saran, keputusan medis tetap di tangan dokter.
 | Daftarkan pasien walk-in (QR otomatis) | 🔜 Direncanakan |
 | Pencarian manual pasien kalau QR hilang | 🔜 Direncanakan |
 | Kelola antrean + konfirmasi booking online + nomor antrean | 🔜 Direncanakan |
+| Transaksi pembayaran kunjungan (checkbox lunas, metode tunai/kredit, jumlah pembayaran) + cetak kwitansi | ✅ Sudah jadi — `/dashboard/pembayaran` |
 | Panggilan antrean lewat suara (TTS) | 🔜 Direncanakan (Jian) |
 
-Pembayaran dan kwitansi **sementara** ditangani admin, bukan petugas.
+Transaksi pembayaran dan kwitansi ditangani **petugas pendaftaran**; admin hanya
+mengelola **laporan pembayaran** (hanya baca).
 
 ### Dokter
 
 | Fitur | Status |
 |---|---|
-| Daftar pasien hari ini | 🔜 Direncanakan |
-| Buka rekam medis lewat scan QR | 🔜 Direncanakan |
-| Riwayat rekam medis pasien | 🔜 Direncanakan |
-| Input pemeriksaan format SOAP + tanda vital | 🔜 Direncanakan |
-| Diagnosis memakai ICD-10 | 🔜 Direncanakan |
-| Resep elektronik (teks bebas: nama obat, dosis, aturan pakai) | 🔜 Direncanakan |
+| Daftar pasien hari ini | ✅ Sudah jadi — `/dokter/antrean` (filter status + tanggal) |
+| Buka rekam medis lewat scan QR | ✅ Sudah jadi — `/dokter/scan` |
+| Riwayat rekam medis pasien | ✅ Sudah jadi |
+| Input pemeriksaan format SOAP + tanda vital | ✅ Sudah jadi — `/dokter/kunjungan/{id}/periksa` |
+| Diagnosis memakai ICD-10 | ✅ Sudah jadi — pilih dari daftar atau ketik manual (kode + nama) |
+| Resep elektronik (teks bebas: nama obat, dosis, aturan pakai) | ✅ Sudah jadi — lanjut ke antrean apoteker |
 | Dikte catatan SOAP (STT) + ringkasan triase chatbot | 🔜 Direncanakan (Jian) |
 
 ### Apoteker
 
 | Fitur | Status |
 |---|---|
-| Daftar resep masuk berisi obat dari resep dokter (teks) + status (menunggu/disiapkan/selesai) | 🔜 Direncanakan |
-| Scan QR saat penyerahan obat | 🔜 Direncanakan |
-| Cetak etiket | 🔜 Direncanakan |
+| Daftar resep masuk berisi obat dari resep dokter (teks) + status (menunggu/disiapkan/selesai) | ✅ Sudah jadi — `/apoteker/resep` (filter status, cari, filter dokter) |
+| Scan QR saat penyerahan obat | ✅ Sudah jadi — `/apoteker/scan` (tercatat di `qr_scan_logs`) |
+| Cetak etiket | ✅ Sudah jadi — `/apoteker/resep/{id}/etiket` |
 
 **Tanpa manajemen stok** (dihapus sementara): stok masuk, keluar, kedaluwarsa, dan stok
 minimum tidak dicatat. Konsekuensinya apoteker tidak dapat peringatan kalau obat
@@ -85,12 +87,12 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
 | Fitur | Status |
 |---|---|
 | Manajemen akun semua role (panel Filament di `/admin`) | ✅ Sudah jadi (akun staf) |
-| Data master: poli, dokter, jadwal, tarif, ICD-10 | ✅ Sudah jadi (lewat seeder) / 🔜 CRUD lewat panel |
+| Data master: poli, dokter, jadwal, tarif, ICD-10 | ✅ Sudah jadi — CRUD poli, dokter, layanan/tarif, kode ICD-10 (`/dashboard/data-master`), jadwal dokter; obat tetap lewat seeder karena resep teks bebas |
 | Dashboard statistik: kunjungan, penyakit terbanyak | 🔜 Direncanakan |
-| Pembayaran: toggle status (lunas / belum lunas) + metode (transfer / cash) + cetak kwitansi | 🔜 Direncanakan |
-| Laporan dan ekspor PDF/Excel | 🔜 Direncanakan |
+| Pembayaran: toggle status (lunas / belum lunas) + metode (transfer / cash) + cetak kwitansi | ✅ Sudah jadi — dilakukan petugas di `/dashboard/pembayaran` (checkbox lunas, metode tunai/kredit, jumlah pembayaran, kwitansi cetak, tercatat di log aktivitas); admin hanya melihat laporan pembayaran di `/dashboard/laporan/pembayaran` (hanya baca) |
+| Laporan dan ekspor PDF/Excel | ✅ Sudah jadi — laporan kunjungan & laporan pembayaran bisa diekspor PDF dan Excel (`.xlsx`), selain CSV dan halaman cetak |
 | Log aktivitas (scan QR, akses rekam medis) | ✅ Sudah jadi |
-| Kelola basis pengetahuan chatbot + pengaturan suara | 🔜 Direncanakan (Jian) |
+| Kelola basis pengetahuan chatbot + pengaturan suara | ✅ Sudah jadi (basis pengetahuan chatbot) / 🔜 pengaturan suara (Jian) |
 
 ### Lintas role
 
@@ -136,8 +138,20 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
   profil aktif di `/profil`.
 - **Janji temu mandiri** — `/janji-temu` (pilih data diri, dokter, tanggal, jam kosong)
   dan `/janji-saya` (daftar + batal); hanya untuk data diri yang sudah diverifikasi petugas.
-- **94 test otomatis lulus (395 assertion)** — mencakup login staf, panel admin,
-  login Google pasien, profil pasien, pemindaian QR, dan multi profil.
+- **167 test otomatis lulus (822 assertion)** — mencakup login staf, panel admin,
+  login Google pasien, profil pasien, pemindaian QR, multi profil, pembayaran petugas,
+  laporan pembayaran admin, dan CRUD data master.
+- **Pembayaran (petugas) + laporan pembayaran (admin)** — transaksi di
+  `/dashboard/pembayaran` oleh petugas: tagihan otomatis dari tarif/obat, tandai
+  lunas (checkbox), metode tunai/kredit, jumlah pembayaran, kwitansi cetak,
+  tercatat di log aktivitas. Admin melihat
+  laporan pembayaran di `/dashboard/laporan/pembayaran` (hanya baca).
+- **Data master admin** — `/dashboard/data-master`: CRUD poli, dokter, layanan/tarif,
+  kode ICD-10 (selain jadwal dokter yang sudah ada).
+- **Laporan cetak** — `/dashboard/laporan/cetak` tampilan ramah-print di samping CSV.
+- **Ekspor PDF & Excel asli** — laporan kunjungan (`/dashboard/laporan/pdf`, `/excel`) dan
+  laporan pembayaran (`/dashboard/laporan/pembayaran/pdf`, `/excel`) memakai DomPDF dan
+  PhpSpreadsheet; filter status/tanggal ikut terbawa.
 
 ## 5. Keputusan teknis yang sudah final
 
@@ -164,11 +178,10 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
 | Juli | Design web keseluruhan |
 | Ridwan | Multi profil (1 akun banyak biodata, mirip Mobile JKN) |
 | Nabil | Bantu design + janji temu booking |
-| Royan | Belum dikonfirmasi |
+| Royan | Pemeriksaan dokter + farmasi/apoteker |
 
-**Belum ada pemiliknya** (perlu keputusan): antrean & check-in petugas · pemeriksaan
-dokter (SOAP) · farmasi (serah obat) · pembayaran & kwitansi (admin) · data master +
-statistik admin.
+**Belum ada pemiliknya** (perlu keputusan): antrean & check-in petugas · pembayaran &
+kwitansi (admin) · data master + statistik admin.
 
 ## 7. Masih terbuka — bahan diskusi dengan dospem
 
@@ -200,9 +213,10 @@ statistik admin.
 1. ✅ Skema, model, seeder, login staf, panel admin, login pasien + QR.
 2. ✅ Scan QR + verifikasi KTP (modul petugas, bagian QR).
 3. ✅ Multi profil (selesai — 2 migrasi + `MultiprofilPasienTest`).
-4. 🔜 Janji temu / booking kunjungan → antrean & check-in.
-5. 🔜 Pemeriksaan dokter (SOAP, ICD-10, resep) → farmasi (serah obat) → pembayaran &
-   kwitansi (admin). Manajemen stok obat ditunda, bukan dibatalkan.
+4. ✅ Janji temu / booking kunjungan (Nabil, PR #19). 🔜 Antrean & check-in petugas.
+5. ✅ Pemeriksaan dokter (SOAP, ICD-10, resep) → farmasi (serah obat,
+   `royan/farmasi-apoteker`). 🔜 Pembayaran & kwitansi (admin). Manajemen stok obat ditunda, bukan
+   dibatalkan.
 6. 🔜 Data master + statistik admin.
 7. 🔜 **Terakhir: chatbot AI, lalu AI Speech** (fitur wajib, ditunjukkan di demo akhir).
 
