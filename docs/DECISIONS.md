@@ -123,3 +123,29 @@ dan consent pasien untuk penggunaan data oleh AI.
    **janji temu/kunjungan**, lalu pemeriksaan dokter → farmasi (serah obat) →
    pembayaran & kwitansi (admin) → data master + statistik admin → terakhir chatbot
    lalu AI speech. Manajemen stok obat ditunda, bukan dibatalkan.
+
+## Catatan implementasi modul admin
+
+- **Pembayaran (petugas)** — Diperbarui sesuai keputusan pengguna: transaksi
+  pembayaran dilakukan **petugas** di `/dashboard/pembayaran` (tandai lunas, pilih
+  metode, cetak kwitansi); **admin hanya mengelola laporan pembayaran** di
+  `/dashboard/laporan/pembayaran` (hanya baca). Implementasi memakai nilai yang sudah
+  ada di skema: `payments.status` = `belum_bayar` / `lunas` (bukan `belum_lunas`);
+  `payments.metode` = `tunai` / `kredit` (migrasi `2026_12_23_1000029` mengubah enum
+  lama `transfer/qris/bpjs` dan memetakan data lamanya ke `kredit`), plus kolom
+  `payments.jumlah_bayar` untuk nominal yang diterima petugas. Form pembayaran petugas:
+  centang **Lunas**, dropdown metode **Tunai/Kredit**, dan isian **Jumlah pembayaran**;
+  centang dilepas mengembalikan status ke `belum_bayar` dan kunjungan ke tahap
+  `pembayaran`. Baris `payments` dibuat otomatis
+  (`Payment::pastikan()`) saat kunjungan masuk tahap `pembayaran` dari pemeriksaan
+  dokter tanpa resep atau dari serah obat apoteker. Nominal dihitung sekali saat baris
+  dibuat: jasa dari `visit_services` kalau ada, kalau tidak `doctors.tarif_konsultasi`;
+  obat dari `prescription_items` (jumlah × harga). Petugas menandai lunas sehingga
+  kunjungan berubah `selesai`, dan tindakan tercatat di `activity_logs`
+  (`bayar_kunjungan`).
+- **Data master** — CRUD admin tersedia untuk poli, dokter, layanan/tarif, dan kode
+  ICD-10 di `/dashboard/data-master`; data yang sudah dipakai transaksi tidak dihapus,
+  cukup dinonaktifkan (`is_active`). Data master obat tidak dibuat CRUD (resep teks
+  bebas, stok ditunda).
+- **Ekspor laporan** — Selain CSV, laporan punya tampilan cetak ramah-print
+  (`/dashboard/laporan/cetak`) tanpa menambah library PDF/Excel.

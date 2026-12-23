@@ -52,9 +52,11 @@ triase dan saran, keputusan medis tetap di tangan dokter.
 | Daftarkan pasien walk-in (QR otomatis) | 🔜 Direncanakan |
 | Pencarian manual pasien kalau QR hilang | 🔜 Direncanakan |
 | Kelola antrean + konfirmasi booking online + nomor antrean | 🔜 Direncanakan |
+| Transaksi pembayaran kunjungan (checkbox lunas, metode tunai/kredit, jumlah pembayaran) + cetak kwitansi | ✅ Sudah jadi — `/dashboard/pembayaran` |
 | Panggilan antrean lewat suara (TTS) | 🔜 Direncanakan (Jian) |
 
-Pembayaran dan kwitansi **sementara** ditangani admin, bukan petugas.
+Transaksi pembayaran dan kwitansi ditangani **petugas pendaftaran**; admin hanya
+mengelola **laporan pembayaran** (hanya baca).
 
 ### Dokter
 
@@ -85,12 +87,12 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
 | Fitur | Status |
 |---|---|
 | Manajemen akun semua role (panel Filament di `/admin`) | ✅ Sudah jadi (akun staf) |
-| Data master: poli, dokter, jadwal, tarif, ICD-10 | ✅ Sudah jadi (lewat seeder) / 🔜 CRUD lewat panel |
+| Data master: poli, dokter, jadwal, tarif, ICD-10 | ✅ Sudah jadi — CRUD poli, dokter, layanan/tarif, kode ICD-10 (`/dashboard/data-master`), jadwal dokter; obat tetap lewat seeder karena resep teks bebas |
 | Dashboard statistik: kunjungan, penyakit terbanyak | 🔜 Direncanakan |
-| Pembayaran: toggle status (lunas / belum lunas) + metode (transfer / cash) + cetak kwitansi | 🔜 Direncanakan |
-| Laporan dan ekspor PDF/Excel | 🔜 Direncanakan |
+| Pembayaran: toggle status (lunas / belum lunas) + metode (transfer / cash) + cetak kwitansi | ✅ Sudah jadi — dilakukan petugas di `/dashboard/pembayaran` (checkbox lunas, metode tunai/kredit, jumlah pembayaran, kwitansi cetak, tercatat di log aktivitas); admin hanya melihat laporan pembayaran di `/dashboard/laporan/pembayaran` (hanya baca) |
+| Laporan dan ekspor PDF/Excel | ✅ Sudah jadi — laporan + ekspor CSV + cetak laporan (print browser); PDF/Excel belum |
 | Log aktivitas (scan QR, akses rekam medis) | ✅ Sudah jadi |
-| Kelola basis pengetahuan chatbot + pengaturan suara | 🔜 Direncanakan (Jian) |
+| Kelola basis pengetahuan chatbot + pengaturan suara | ✅ Sudah jadi (basis pengetahuan chatbot) / 🔜 pengaturan suara (Jian) |
 
 ### Lintas role
 
@@ -136,8 +138,17 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
   profil aktif di `/profil`.
 - **Janji temu mandiri** — `/janji-temu` (pilih data diri, dokter, tanggal, jam kosong)
   dan `/janji-saya` (daftar + batal); hanya untuk data diri yang sudah diverifikasi petugas.
-- **94 test otomatis lulus (395 assertion)** — mencakup login staf, panel admin,
-  login Google pasien, profil pasien, pemindaian QR, dan multi profil.
+- **165 test otomatis lulus (802 assertion)** — mencakup login staf, panel admin,
+  login Google pasien, profil pasien, pemindaian QR, multi profil, pembayaran petugas,
+  laporan pembayaran admin, dan CRUD data master.
+- **Pembayaran (petugas) + laporan pembayaran (admin)** — transaksi di
+  `/dashboard/pembayaran` oleh petugas: tagihan otomatis dari tarif/obat, tandai
+  lunas (checkbox), metode tunai/kredit, jumlah pembayaran, kwitansi cetak,
+  tercatat di log aktivitas. Admin melihat
+  laporan pembayaran di `/dashboard/laporan/pembayaran` (hanya baca).
+- **Data master admin** — `/dashboard/data-master`: CRUD poli, dokter, layanan/tarif,
+  kode ICD-10 (selain jadwal dokter yang sudah ada).
+- **Laporan cetak** — `/dashboard/laporan/cetak` tampilan ramah-print di samping CSV.
 
 ## 5. Keputusan teknis yang sudah final
 
