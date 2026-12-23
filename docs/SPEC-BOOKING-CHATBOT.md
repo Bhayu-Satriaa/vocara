@@ -84,8 +84,8 @@ lalu, jam harus termasuk slot yang tersedia, dokter harus praktik hari itu).
 TTS membacakan jawaban + STT bicara ke chatbot, tercatat di `speech_logs`
 (`konteks='chatbot'`). Gemini Live sebagai mode tambahan; jalur bebas kuota lebih dulu.
 
-### Fase 6 (opsional) — Triase untuk dokter
-Ringkasan keluhan masuk `triage_results` (`ringkasan_keluhan`, `poli_disarankan`,
+### Fase 6 (dibatalkan) — Triase untuk dokter
+**Dibatalkan:** chatbot dilarang keras membantu memilihkan poli berdasarkan keluhan. `triage_results` (`ringkasan_keluhan`, `poli_disarankan`,
 `tingkat_urgensi`) dan terlihat dokter sebelum pasien masuk, dengan disclaimer
 "bukan pengganti dokter".
 

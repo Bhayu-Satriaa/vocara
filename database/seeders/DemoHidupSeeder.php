@@ -20,7 +20,6 @@ use App\Models\PrescriptionItem;
 use App\Models\QrScanLog;
 use App\Models\Service;
 use App\Models\SpeechLog;
-use App\Models\TriageResult;
 use App\Models\User;
 use App\Models\Visit;
 use App\Models\VisitService;
@@ -472,22 +471,7 @@ class DemoHidupSeeder extends Seeder
         $logScan($pasien['dian'], $apoteker, 'farmasi', now()->setTime(9, 5));
         $logScan($pasien['maya'], $apoteker, 'farmasi', now()->setTime(9, 20));
 
-        // Triase chatbot untuk kunjungan Ani + chat pasien demo
-        if ($visitDiperiksaAni) {
-            $conv = ChatConversation::firstOrCreate(
-                ['user_id' => null, 'patient_id' => $pasien['ani']->id, 'mode' => 'teks'],
-                ['started_at' => now()->subMinutes(30)]
-            );
-            if ($conv->messages()->count() === 0) {
-                ChatMessage::create(['conversation_id' => $conv->id, 'pengirim' => 'pengguna', 'isi' => 'Halo, saya demam 2 hari dan batuk berdahak, nyeri saat menelan.', 'tipe_input' => 'teks', 'intent' => 'triase', 'created_at' => now()->subMinutes(30)]);
-                ChatMessage::create(['conversation_id' => $conv->id, 'pengirim' => 'bot', 'isi' => 'Terima kasih. Gejala Anda mengarah ke infeksi saluran napas atas. Silakan periksa ke Poli Umum. Ini bukan pengganti pemeriksaan dokter.', 'tipe_input' => 'teks', 'intent' => 'triase', 'created_at' => now()->subMinutes(29)]);
-            }
-            TriageResult::updateOrCreate(
-                ['visit_id' => $visitDiperiksaAni->id],
-                ['conversation_id' => $conv->id, 'ringkasan_keluhan' => 'Demam 2 hari, batuk berdahak, nyeri menelan. Mengarah ke ISPA tanpa tanda bahaya.', 'poli_disarankan' => $poliUmum->id, 'tingkat_urgensi' => 'rendah']
-            );
-        }
-
+        // Contoh chat informasi/FAQ (bukan triase/saran poli)
         if ($userSiti) {
             $convSiti = ChatConversation::firstOrCreate(
                 ['user_id' => $userSiti->id, 'patient_id' => $pasien['siti']->id, 'mode' => 'teks'],
@@ -504,8 +488,8 @@ class DemoHidupSeeder extends Seeder
                 ['started_at' => now()->subHours(2)]
             );
             if ($convRizky->messages()->count() === 0) {
-                ChatMessage::create(['conversation_id' => $convRizky->id, 'pengirim' => 'pengguna', 'isi' => 'Saya merasa pusing dan demam ringan sejak kemarin.', 'tipe_input' => 'suara', 'intent' => 'triase', 'created_at' => now()->subHours(2)]);
-                ChatMessage::create(['conversation_id' => $convRizky->id, 'pengirim' => 'bot', 'isi' => 'Keluhan Anda bisa ditangani di Poli Umum. Silakan daftar janji temu atau datang langsung. Informasi ini bukan diagnosis dan bukan pengganti dokter.', 'tipe_input' => 'teks', 'intent' => 'triase', 'dibacakan_tts' => true, 'created_at' => now()->subHours(2)->addMinute()]);
+                ChatMessage::create(['conversation_id' => $convRizky->id, 'pengirim' => 'pengguna', 'isi' => 'Saya mau buat janji temu ke dokter gigi besok pagi.', 'tipe_input' => 'suara', 'intent' => 'booking', 'created_at' => now()->subHours(2)]);
+                ChatMessage::create(['conversation_id' => $convRizky->id, 'pengirim' => 'bot', 'isi' => 'Baik, berikut jadwal dokter gigi yang masih kosong besok. Pilih jam yang diinginkan lalu saya bantu buat janji temu.', 'tipe_input' => 'teks', 'intent' => 'booking', 'dibacakan_tts' => true, 'created_at' => now()->subHours(2)->addMinute()]);
             }
         }
 
@@ -542,7 +526,7 @@ class DemoHidupSeeder extends Seeder
             ['kategori' => 'Umum', 'pertanyaan' => 'Jam berapa klinik buka?', 'jawaban' => 'Klinik buka Senin–Jumat pukul 08.00–16.00 dan Sabtu pukul 08.00–12.00.'],
             ['kategori' => 'Pendaftaran', 'pertanyaan' => 'Bagaimana cara daftar pasien baru?', 'jawaban' => 'Pasien baru wajib datang ke klinik untuk verifikasi KTP. Setelah data diri terverifikasi, Anda bisa booking online melalui akun pasien.'],
             ['kategori' => 'Farmasi', 'pertanyaan' => 'Kapan obat bisa diambil?', 'jawaban' => 'Obat bisa diambil di farmasi setelah resep selesai disiapkan. Tunjukkan kartu QR pasien saat pengambilan.'],
-            ['kategori' => 'Umum', 'pertanyaan' => 'Apakah chatbot ini menggantikan dokter?', 'jawaban' => 'Tidak. Chatbot hanya membantu informasi dan triase awal. Keputusan medis tetap di tangan dokter.'],
+            ['kategori' => 'Umum', 'pertanyaan' => 'Apakah chatbot ini menggantikan dokter?', 'jawaban' => 'Tidak. Chatbot hanya membantu informasi/FAQ klinik dan membuat janji temu, tidak memilihkan poli berdasarkan keluhan. Keputusan medis tetap di tangan dokter.'],
         ];
         foreach ($kb as $row) {
             ChatbotKnowledge::updateOrCreate(

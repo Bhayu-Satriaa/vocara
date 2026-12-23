@@ -357,7 +357,7 @@ Yang **tidak** dianimasikan tanpa alasan kuat: angka statistik berjalan, paralla
 - Login Google hanya untuk role pasien; staf memakai email + password.
 - Form/konfirmasi = modal (dialog desktop / bottom sheet mobile), bukan halaman baru;
   detail profil = dropdown di bawah tombol profil, bukan modal tengah.
-- Triase/saran chatbot wajib menampilkan disclaimer "bukan pengganti dokter".
+- Chatbot hanya informasi/FAQ dan janji temu; tidak memilihkan poli berdasarkan keluhan; disclaimer "bukan pengganti dokter" wajib tampil.
 - Jangan mengarang data statistik di kartu; angka mengikuti data aplikasi.
 - Jangan memakai hex lepas di view — tambahkan token di `@theme` bila belum ada.
 - Navigasi & tombol jangan menunjuk halaman yang belum ada route-nya.

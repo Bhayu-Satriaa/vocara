@@ -23,7 +23,7 @@ class PemeriksaanController extends Controller
 {
     /**
      * Tampilkan halaman pemeriksaan dokter (SOAP, tanda vital, diagnosis ICD-10,
-     * resep teks bebas) beserta ringkasan pasien, triase chatbot, dan riwayat medis.
+     * resep teks bebas) beserta ringkasan pasien, ringkasan keluhan awal, dan riwayat medis.
      */
     public function show(Request $request, Visit $visit): View|RedirectResponse
     {
@@ -47,7 +47,6 @@ class PemeriksaanController extends Controller
             'doctor.user',
             'medicalRecord.diagnoses.disease',
             'prescription.items',
-            'triageResult.poli',
         ]);
 
         $riwayatMedis = Visit::query()
