@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Apoteker;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Doctor;
+use App\Models\Payment;
 use App\Models\Prescription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -146,6 +147,7 @@ class ResepController extends Controller
             // Obat sudah di tangan pasien: kunjungan lanjut ke pembayaran (kasir/admin).
             if ($prescription->visit->status === 'farmasi') {
                 $prescription->visit->update(['status' => 'pembayaran']);
+                Payment::pastikan($prescription->visit);
             }
 
             ActivityLog::catat(

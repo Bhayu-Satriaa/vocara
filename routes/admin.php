@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AkunStafController;
+use App\Http\Controllers\Admin\DataMasterController;
 use App\Http\Controllers\Admin\JadwalDokterController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\LaporanPembayaranController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\PengetahuanChatbotController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->
     // Laporan rekap kunjungan + log aktivitas (ekspor CSV).
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/ekspor', [LaporanController::class, 'ekspor'])->name('laporan.ekspor');
+    Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
+
+    // Laporan pembayaran (hanya baca; transaksi pembayaran dilakukan petugas).
+    Route::get('/laporan/pembayaran', [LaporanPembayaranController::class, 'index'])->name('laporan-pembayaran.index');
+
+    // Data master: poli, dokter, layanan/tarif, ICD-10 (satu controller, master di URL).
+    Route::whereIn('master', DataMasterController::MASTER)->group(function () {
+        Route::get('/data-master/{master}', [DataMasterController::class, 'index'])->name('data-master.index');
+        Route::get('/data-master/{master}/create', [DataMasterController::class, 'create'])->name('data-master.create');
+        Route::post('/data-master/{master}', [DataMasterController::class, 'store'])->name('data-master.store');
+        Route::get('/data-master/{master}/{id}/edit', [DataMasterController::class, 'edit'])->name('data-master.edit');
+        Route::put('/data-master/{master}/{id}', [DataMasterController::class, 'update'])->name('data-master.update');
+        Route::delete('/data-master/{master}/{id}', [DataMasterController::class, 'destroy'])->name('data-master.destroy');
+    });
 
     // Akun staf (pasien tidak dibuat dari sini).
     Route::get('/akun-staf', [AkunStafController::class, 'index'])->name('akun-staf.index');

@@ -49,6 +49,20 @@ class LaporanController extends Controller
         ]);
     }
 
+    /** Tampilan laporan siap cetak (print browser); tidak menambah library PDF. */
+    public function cetak(Request $request): View
+    {
+        [$dari, $sampai] = $this->rentang($request);
+        $rekap = $this->rekapKunjungan($dari, $sampai);
+
+        return view('admin.laporan-cetak', [
+            'dari' => $dari->toDateString(),
+            'sampai' => $sampai->toDateString(),
+            'rekap' => $rekap,
+            'total' => array_sum(array_column($rekap, 'total')),
+        ]);
+    }
+
     /** Rentang tanggal dari query; default bulan berjalan. Tanggal ngawur jatuh ke default. */
     private function rentang(Request $request): array
     {
