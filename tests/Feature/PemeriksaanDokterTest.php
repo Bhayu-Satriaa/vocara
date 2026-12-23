@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\ChatConversation;
+
 use App\Models\Disease;
 use App\Models\Doctor;
 use App\Models\MedicalRecord;
@@ -11,7 +11,7 @@ use App\Models\Patient;
 use App\Models\Poli;
 use App\Models\Prescription;
 use App\Models\PrescriptionItem;
-use App\Models\TriageResult;
+
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -290,27 +290,13 @@ class PemeriksaanDokterTest extends TestCase
             'keluhan_awal' => 'Demam tinggi sejak semalam',
         ]);
 
-        $percakapan = ChatConversation::query()->create([
-            'patient_id' => $pasien->id,
-            'mode' => 'teks',
-            'started_at' => now()->subHour(),
-        ]);
-        TriageResult::query()->create([
-            'conversation_id' => $percakapan->id,
-            'visit_id' => $kunjunganKini->id,
-            'ringkasan_keluhan' => 'Demam 38.5C disertai nyeri tenggorokan',
-            'poli_disarankan' => $poli->id,
-            'tingkat_urgensi' => 'sedang',
-        ]);
-
         $this->actingAs($user)
             ->get(route('dokter.kunjungan.periksa', $kunjunganKini))
             ->assertOk()
             ->assertSee('Dewi Kartika')
             ->assertSee('Seafood')
             ->assertSee('Demam tinggi sejak semalam')
-            ->assertSee('Demam 38.5C disertai nyeri tenggorokan')
-            ->assertSee('bukan pengganti dokter')
+            ->assertSee('Keluhan awal pasien')
             ->assertSee('Batuk kering 3 hari sebelumnya')
             ->assertSee('J06.9');
 

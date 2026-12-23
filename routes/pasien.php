@@ -46,6 +46,14 @@ Route::middleware(['auth', 'role:pasien'])->group(function () {
     Route::post('/chat/suara', [ChatController::class, 'catatSuara'])
         ->middleware(['profil', 'throttle:120,1'])
         ->name('pasien.chat.suara');
+    // TTS native jawaban chatbot (audio dari 9Router; gagal → fallback browser).
+    Route::post('/chat/suara-tts', [ChatController::class, 'suaraTts'])
+        ->middleware(['profil', 'throttle:30,1'])
+        ->name('pasien.chat.tts');
+    // STT native suara pasien (transkripsi 9Router; gagal → fallback browser).
+    Route::post('/chat/dengar', [ChatController::class, 'dengar'])
+        ->middleware(['profil', 'throttle:20,1'])
+        ->name('pasien.chat.dengar');
     // Tutup percakapan sesi ini dan mulai layar kosong (riwayat tetap tersimpan).
     Route::post('/chat/baru', [ChatController::class, 'baru'])
         ->middleware('profil')

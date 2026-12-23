@@ -16,7 +16,7 @@ class ChatbotSuaraTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function pasien(): User
+    private function pasien(bool $terverifikasi = true): User
     {
         /** @var User $user */
         $user = User::factory()->pasien()->create(['email' => 'pasien@klinik.test']);
@@ -27,7 +27,7 @@ class ChatbotSuaraTest extends TestCase
             'no_wa' => '081234567890',
             'tgl_lahir' => '1995-05-20',
             'jenis_kelamin' => 'L',
-            'verification_status' => 'terverifikasi',
+            'verification_status' => $terverifikasi ? 'terverifikasi' : 'belum',
         ]);
 
         return $user->refresh();
@@ -39,6 +39,20 @@ class ChatbotSuaraTest extends TestCase
         Http::fake(['*' => fn () => Http::response([
             'choices' => [['message' => ['role' => 'assistant', 'content' => $teks], 'finish_reason' => 'stop']],
         ], 200)]);
+    }
+
+    public function test_pasien_belum_verifikasi_dapat_pesan_gerbang_bukan_asisten_sibuk(): void
+    {
+        Http::fake();
+
+        $this->actingAs($this->pasien(false))
+            ->postJson(route('pasien.chat.kirim'), ['pesan' => 'saya mau buat janji temu'])
+            ->assertOk()
+            ->assertJsonPath('intent', 'belum_verifikasi')
+            ->assertJsonPath('jawaban', \App\Services\ChatbotService::JAWABAN_BELUM_VERIFIKASI);
+
+        // Model AI tidak dipanggil untuk pasien belum terverifikasi.
+        Http::assertNothingSent();
     }
 
     public function test_input_suara_tersimpan_dengan_tipe_suara(): void

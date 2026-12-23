@@ -72,6 +72,18 @@ return [
         'timeout' => (int) env('TTS_TIMEOUT', 25),
     ],
 
+    /*
+    | STT native chatbot: rekaman suara pasien ditranskripsi lewat endpoint
+    | /v1/audio/transcriptions 9Router (model Gemini multimodal). Gagal → 503,
+    | halaman memakai SpeechRecognition browser sebagai cadangan.
+    */
+    'stt' => [
+        'base_url' => env('STT_BASE_URL', env('LLM_BASE_URL', 'http://127.0.0.1:20128/v1')),
+        'key' => env('STT_API_KEY', env('LLM_API_KEY', '9router-lokal')),
+        'model' => env('STT_MODEL', 'gemini/gemini-3.5-flash-lite'),
+        'timeout' => (int) env('STT_TIMEOUT', 30),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
