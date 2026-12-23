@@ -60,10 +60,16 @@
                     <h2 class="text-[15px] font-bold tracking-tight text-ink">Rekap kunjungan per poli</h2>
                     <p class="mt-0.5 text-[12.5px] text-muted">Periode {{ \Carbon\Carbon::parse($dari)->locale('id')->translatedFormat('j M Y') }} – {{ \Carbon\Carbon::parse($sampai)->locale('id')->translatedFormat('j M Y') }}, tanpa kunjungan batal.</p>
                 </div>
-                <a href="{{ route('admin.laporan.ekspor', ['dari' => $dari, 'sampai' => $sampai]) }}"
-                   class="inline-flex h-[34px] items-center rounded-[8px] border border-line px-3.5 text-[13px] font-semibold text-ink no-underline hover:bg-slate-50">
-                    Ekspor CSV
-                </a>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('admin.laporan.cetak', ['dari' => $dari, 'sampai' => $sampai]) }}" target="_blank"
+                       class="inline-flex h-[34px] items-center rounded-[8px] border border-line px-3.5 text-[13px] font-semibold text-ink no-underline hover:bg-slate-50">
+                        Cetak laporan
+                    </a>
+                    <a href="{{ route('admin.laporan.ekspor', ['dari' => $dari, 'sampai' => $sampai]) }}"
+                       class="inline-flex h-[34px] items-center rounded-[8px] border border-line px-3.5 text-[13px] font-semibold text-ink no-underline hover:bg-slate-50">
+                        Ekspor CSV
+                    </a>
+                </div>
             </div>
 
             <div class="overflow-x-auto">
