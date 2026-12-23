@@ -124,8 +124,39 @@ dan consent pasien untuk penggunaan data oleh AI.
    pembayaran & kwitansi (admin) → data master + statistik admin → terakhir chatbot
    lalu AI speech. Manajemen stok obat ditunda, bukan dibatalkan.
 
-## Data demo semua role (Des 2026)
+## Catatan implementasi modul admin
 
-- `php artisan db:seed --class=DemoHidupSeeder` mengisi data dummy agar semua halaman semua role terlihat hidup (aman dijalankan ulang).
-- Isi: 16 obat dengan kategori/kedaluwarsa & variasi stok (aman/menipis/habis/segera kedaluwarsa), pasien demo terverifikasi + 2 data diri belum verifikasi, kunjungan hari ini untuk 3 dokter dengan status menunggu/diperiksa/farmasi/pembayaran/selesai/batal/booking, rekam medis + diagnosis ICD-10, resep (menunggu/disiapkan/selesai) beserta item, pembayaran belum bayar & lunas, riwayat rekam medis 5 hari terakhir, log scan QR (checkin/pemeriksaan/farmasi), triase chatbot + percakapan, log AI Speech, pembatalan janji (menunggu & disetujui), serta tambahan pengetahuan chatbot.
-- Akun pasien demo: `pasien.demo@klinik.test` / `password` (Siti Aminah + profil anak Aisyah Putri). Akun staf/dokter tetap dari `AdminSeeder` & `MasterDataSeeder` (password `password`).
+- **Pembayaran (petugas)** — Diperbarui sesuai keputusan pengguna: transaksi
+  pembayaran dilakukan **petugas** di `/dashboard/pembayaran` (tandai lunas, pilih
+  metode, cetak kwitansi); **admin hanya mengelola laporan pembayaran** di
+  `/dashboard/laporan/pembayaran` (hanya baca). Implementasi memakai nilai yang sudah
+  ada di skema: `payments.status` = `belum_bayar` / `lunas` (bukan `belum_lunas`);
+  `payments.metode` = `tunai` / `kredit` (migrasi `2026_12_23_1000029` mengubah enum
+  lama `transfer/qris/bpjs` dan memetakan data lamanya ke `kredit`), plus kolom
+  `payments.jumlah_bayar` untuk nominal yang diterima petugas. Form pembayaran petugas:
+  centang **Lunas**, dropdown metode **Tunai/Kredit**, dan isian **Jumlah pembayaran**;
+  centang dilepas mengembalikan status ke `belum_bayar` dan kunjungan ke tahap
+  `pembayaran`. Baris `payments` dibuat otomatis
+  (`Payment::pastikan()`) saat kunjungan masuk tahap `pembayaran` dari pemeriksaan
+  dokter tanpa resep atau dari serah obat apoteker. Nominal dihitung sekali saat baris
+  dibuat: jasa dari `visit_services` kalau ada, kalau tidak `doctors.tarif_konsultasi`;
+  obat dari `prescription_items` (jumlah × harga). Petugas menandai lunas sehingga
+  kunjungan berubah `selesai`, dan tindakan tercatat di `activity_logs`
+  (`bayar_kunjungan`).
+- **Data master** — CRUD admin tersedia untuk poli, dokter, layanan/tarif, dan kode
+  ICD-10 di `/dashboard/data-master`; data yang sudah dipakai transaksi tidak dihapus,
+  cukup dinonaktifkan (`is_active`). Data master obat tidak dibuat CRUD (resep teks
+  bebas, stok ditunda).
+- **Ekspor laporan** — Selain CSV, laporan punya tampilan cetak ramah-print
+  (`/dashboard/laporan/cetak`) tanpa menambah library PDF/Excel.
+
+
+## Ekspor laporan PDF & Excel
+
+- Paket baru (disetujui pemilik tugas): `barryvdh/laravel-dompdf` ^3.1 untuk PDF dari
+  Blade dan `phpoffice/phpspreadsheet` ^5.13 untuk `.xlsx` langsung. Di-commit terpisah
+  dari kode di `composer.json` / `composer.lock`.
+- Laporan kunjungan per poli dan laporan pembayaran admin masing-masing punya route
+  ekspor PDF dan Excel yang mengikuti filter aktif (`dari`/`sampai`, `status`/`cari`).
+  View PDF memakai HTML + CSS sederhana (tanpa Tailwind/Vite) karena DomPDF tidak
+  menjalankan aset modern. Ekspor CSV dan halaman cetak tetap dipertahankan.

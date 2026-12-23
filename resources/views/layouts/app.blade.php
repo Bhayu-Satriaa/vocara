@@ -116,16 +116,19 @@
             $menu[] = ['label' => 'Data pasien', 'href' => route('admin.pasien.index'), 'ikon' => 'user', 'aktif' => request()->routeIs('admin.pasien*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Scan QR pasien', 'href' => route('petugas.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('petugas.scan*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Antrean', 'href' => route('petugas.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('petugas.antrean*', 'petugas.verifikasi*'), 'grup' => 'Pendaftaran'];
+            $menu[] = ['label' => 'Data master', 'href' => route('admin.data-master.index', 'poli'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('admin.data-master*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Jadwal dokter', 'href' => route('admin.jadwal-dokter.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('admin.jadwal-dokter*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Akun staf', 'href' => route('admin.akun-staf.index'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('admin.akun-staf*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Pengetahuan chatbot', 'href' => route('admin.pengetahuan-chatbot.index'), 'ikon' => 'chat', 'aktif' => request()->routeIs('admin.pengetahuan-chatbot*'), 'grup' => 'Kelola'];
-            $menu[] = ['label' => 'Laporan & log', 'href' => route('admin.laporan.index'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('admin.laporan*'), 'grup' => 'Kelola'];
+            $menu[] = ['label' => 'Laporan & log', 'href' => route('admin.laporan.index'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('admin.laporan.index', 'admin.laporan.ekspor', 'admin.laporan.pdf', 'admin.laporan.excel', 'admin.laporan.cetak'), 'grup' => 'Kelola'];
+            $menu[] = ['label' => 'Laporan pembayaran', 'href' => route('admin.laporan-pembayaran.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('admin.laporan-pembayaran*'), 'grup' => 'Kelola'];
         } elseif ($user->punyaRole('petugas')) {
             $nMenunggu = \App\Models\Visit::query()->whereDate('tgl_kunjungan', today())->where('status', 'menunggu')->count();
             $menu[] = ['label' => 'Scan QR pasien', 'href' => route('petugas.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('petugas.scan*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Pasien walk-in', 'href' => route('petugas.pasien.create'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('petugas.pasien*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Antrean', 'href' => route('petugas.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('petugas.antrean*', 'petugas.verifikasi*'), 'grup' => 'Pendaftaran', 'badge' => $nMenunggu];
             $menu[] = ['label' => 'Konfirmasi booking', 'href' => route('petugas.booking.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('petugas.booking*'), 'grup' => 'Pendaftaran'];
+            $menu[] = ['label' => 'Pembayaran', 'href' => route('petugas.pembayaran.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('petugas.pembayaran*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Panggil antrean', 'href' => route('petugas.panggil.index'), 'ikon' => 'panggil', 'aktif' => request()->routeIs('petugas.panggil*'), 'grup' => 'AI'];
         } elseif ($user->punyaRole('dokter')) {
             $menu[] = ['label' => 'Antrean pasien', 'href' => route('dokter.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('dokter.antrean*', 'dokter.kunjungan*'), 'grup' => 'Pemeriksaan'];
@@ -134,7 +137,6 @@
         } elseif ($user->punyaRole('apoteker')) {
             $menu[] = ['label' => 'Daftar resep', 'href' => route('apoteker.resep.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('apoteker.resep*'), 'grup' => 'Farmasi'];
             $menu[] = ['label' => 'Scan penyerahan', 'href' => route('apoteker.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('apoteker.scan*'), 'grup' => 'Farmasi'];
-            $menu[] = ['label' => 'Stok obat', 'href' => route('apoteker.stok.index'), 'ikon' => 'stok', 'aktif' => request()->routeIs('apoteker.stok*'), 'grup' => 'Farmasi'];
             $menu[] = ['label' => 'Cetak etiket', 'href' => route('apoteker.etiket.index'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('apoteker.etiket*'), 'grup' => 'Farmasi'];
         } else {
             $menu[] = ['label' => 'Profil', 'href' => route('pasien.profil'), 'ikon' => 'user', 'aktif' => request()->routeIs('pasien.profil*'), 'grup' => 'Layanan'];

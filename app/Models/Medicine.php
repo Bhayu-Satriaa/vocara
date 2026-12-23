@@ -9,11 +9,11 @@ class Medicine extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['kode', 'nama', 'kategori', 'satuan', 'harga', 'stok', 'stok_minimum', 'tgl_kedaluwarsa', 'is_active'];
+    protected $fillable = ['kode', 'nama', 'satuan', 'harga', 'stok', 'stok_minimum', 'is_active'];
 
     protected function casts(): array
     {
-        return ['harga' => 'decimal:2', 'is_active' => 'boolean', 'tgl_kedaluwarsa' => 'date'];
+        return ['harga' => 'decimal:2', 'is_active' => 'boolean'];
     }
 
     public function movements(): HasMany

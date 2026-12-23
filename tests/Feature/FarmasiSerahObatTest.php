@@ -150,7 +150,6 @@ class FarmasiSerahObatTest extends TestCase
                 'menunggu' => 1,
                 'disiapkan' => 0,
                 'selesai_hari_ini' => 0,
-                'stok_menipis' => 0,
             ] && $data['resep']->count() === 1);
     }
 
@@ -371,8 +370,7 @@ class FarmasiSerahObatTest extends TestCase
             ->assertOk()
             ->assertSee(e(route('apoteker.resep.index', ['status' => 'menunggu'])), false)
             ->assertSee(e(route('apoteker.resep.index', ['status' => 'disiapkan'])), false)
-            ->assertSee(e(route('apoteker.resep.index', ['status' => 'selesai', 'hari' => 'ini'])), false)
-            ->assertSee(e(route('apoteker.stok.index', ['status' => 'menipis'])), false);
+            ->assertSee(e(route('apoteker.resep.index', ['status' => 'selesai', 'hari' => 'ini'])), false);
 
         // Kartu "Diserahkan Hari Ini" hanya menampilkan yang diserahkan hari ini.
         $visitKemarin = Visit::query()->create([

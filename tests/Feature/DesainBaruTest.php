@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Medicine;
 use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -11,38 +10,6 @@ use Tests\TestCase;
 class DesainBaruTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_apoteker_menambah_obat_dan_stok_masuk(): void
-    {
-        $apoteker = User::factory()->role('apoteker')->create();
-
-        $this->actingAs($apoteker)->post(route('apoteker.stok.store'), [
-            'nama' => 'Amoksisilin 500 mg',
-            'kategori' => 'Antibiotik',
-            'satuan' => 'tablet',
-            'stok_awal' => 24,
-            'stok_minimum' => 10,
-            'tgl_kedaluwarsa' => today()->addMonths(6)->toDateString(),
-        ])->assertSessionHas('sukses');
-
-        $obat = Medicine::query()->firstOrFail();
-        $this->assertSame(24, $obat->stok);
-        $this->assertSame('Antibiotik', $obat->kategori);
-        $this->assertDatabaseHas('medicine_stock_movements', ['medicine_id' => $obat->id, 'tipe' => 'masuk', 'jumlah' => 24]);
-
-        $this->actingAs($apoteker)->post(route('apoteker.stok.masuk', $obat), ['jumlah' => 6])->assertSessionHas('sukses');
-        $this->assertSame(30, $obat->refresh()->stok);
-
-        $this->actingAs($apoteker)->get(route('apoteker.stok.index'))->assertOk()->assertSee('Amoksisilin 500 mg');
-        $this->actingAs($apoteker)->getJson(route('apoteker.stok.show', $obat))->assertOk()->assertJson(['nama' => 'Amoksisilin 500 mg', 'stok' => 30]);
-    }
-
-    public function test_selain_apoteker_tidak_boleh_membuka_stok_obat(): void
-    {
-        $petugas = User::factory()->role('petugas')->create();
-
-        $this->actingAs($petugas)->get(route('apoteker.stok.index'))->assertForbidden();
-    }
 
     public function test_admin_bisa_menonaktifkan_dan_mengaktifkan_akun_staf(): void
     {

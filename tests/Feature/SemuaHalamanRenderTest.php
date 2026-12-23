@@ -81,7 +81,6 @@ class SemuaHalamanRenderTest extends TestCase
             'dashboard',
             'apoteker.resep.index',
             'apoteker.etiket.index',
-            'apoteker.stok.index',
             'apoteker.scan',
         ] as $rute) {
             $this->actingAs($apoteker)->get(route($rute))->assertOk();

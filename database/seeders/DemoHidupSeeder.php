@@ -11,7 +11,6 @@ use App\Models\Doctor;
 use App\Models\MedicalRecord;
 use App\Models\MedicalRecordDiagnosis;
 use App\Models\Medicine;
-use App\Models\MedicineStockMovement;
 use App\Models\Patient;
 use App\Models\Payment;
 use App\Models\PembatalanJanji;
@@ -54,41 +53,8 @@ class DemoHidupSeeder extends Seeder
         $poliAnak = Poli::where('nama', 'Poli Anak')->firstOrFail();
         $konsultasi = Service::where('nama', 'Konsultasi Dokter')->first();
 
-        // ---------- 1. Obat & stok ----------
-        $obat = [
-            ['kode' => 'OBT-001', 'nama' => 'Paracetamol 500 mg', 'kategori' => 'Analgesik', 'satuan' => 'tablet', 'harga' => 500, 'stok' => 320, 'stok_minimum' => 100, 'tgl' => '+420 days'],
-            ['kode' => 'OBT-002', 'nama' => 'Amoksisilin 500 mg', 'kategori' => 'Antibiotik', 'satuan' => 'tablet', 'harga' => 1200, 'stok' => 240, 'stok_minimum' => 100, 'tgl' => '+600 days'],
-            ['kode' => 'OBT-003', 'nama' => 'Antasida DOEN', 'kategori' => 'Antasida', 'satuan' => 'tablet', 'harga' => 600, 'stok' => 60, 'stok_minimum' => 80, 'tgl' => '+30 days'],
-            ['kode' => 'OBT-004', 'nama' => 'Oralit', 'kategori' => 'Cairan & Elektrolit', 'satuan' => 'sachet', 'harga' => 3000, 'stok' => 80, 'stok_minimum' => 20, 'tgl' => '+300 days'],
-            ['kode' => 'OBT-005', 'nama' => 'Vitamin C 500 mg', 'kategori' => 'Vitamin', 'satuan' => 'tablet', 'harga' => 800, 'stok' => 18, 'stok_minimum' => 50, 'tgl' => '+45 days'],
-            ['kode' => 'OBT-006', 'nama' => 'CTM 4 mg', 'kategori' => 'Antihistamin', 'satuan' => 'tablet', 'harga' => 400, 'stok' => 0, 'stok_minimum' => 50, 'tgl' => '+280 days'],
-            ['kode' => 'OBT-007', 'nama' => 'Asam Mefenamat 500 mg', 'kategori' => 'Analgesik', 'satuan' => 'tablet', 'harga' => 900, 'stok' => 180, 'stok_minimum' => 60, 'tgl' => '+500 days'],
-            ['kode' => 'OBT-008', 'nama' => 'Ibuprofen 400 mg', 'kategori' => 'Analgesik', 'satuan' => 'tablet', 'harga' => 700, 'stok' => 140, 'stok_minimum' => 60, 'tgl' => '+380 days'],
-            ['kode' => 'OBT-009', 'nama' => 'Ambroxol 30 mg', 'kategori' => 'Obat Batuk', 'satuan' => 'tablet', 'harga' => 650, 'stok' => 38, 'stok_minimum' => 40, 'tgl' => '+320 days'],
-            ['kode' => 'OBT-010', 'nama' => 'Omeprazole 20 mg', 'kategori' => 'Antasida', 'satuan' => 'kapsul', 'harga' => 1500, 'stok' => 120, 'stok_minimum' => 50, 'tgl' => '+400 days'],
-            ['kode' => 'OBT-011', 'nama' => 'Metformin 500 mg', 'kategori' => 'Antidiabetik', 'satuan' => 'tablet', 'harga' => 1000, 'stok' => 200, 'stok_minimum' => 60, 'tgl' => '+70 days'],
-            ['kode' => 'OBT-012', 'nama' => 'Amlodipine 5 mg', 'kategori' => 'Antihipertensi', 'satuan' => 'tablet', 'harga' => 1100, 'stok' => 150, 'stok_minimum' => 60, 'tgl' => '+450 days'],
-            ['kode' => 'OBT-013', 'nama' => 'Captopril 25 mg', 'kategori' => 'Antihipertensi', 'satuan' => 'tablet', 'harga' => 800, 'stok' => 0, 'stok_minimum' => 40, 'tgl' => '+260 days'],
-            ['kode' => 'OBT-014', 'nama' => 'Ibuprofen Sirup 100 mg/5 ml', 'kategori' => 'Analgesik', 'satuan' => 'botol', 'harga' => 12000, 'stok' => 45, 'stok_minimum' => 15, 'tgl' => '+150 days'],
-            ['kode' => 'OBT-015', 'nama' => 'Loratadine 10 mg', 'kategori' => 'Antihistamin', 'satuan' => 'tablet', 'harga' => 1200, 'stok' => 95, 'stok_minimum' => 30, 'tgl' => '+60 days'],
-            ['kode' => 'OBT-016', 'nama' => 'Povidone Iodine 60 ml', 'kategori' => 'Antiseptik', 'satuan' => 'botol', 'harga' => 9000, 'stok' => 25, 'stok_minimum' => 10, 'tgl' => '+500 days'],
-        ];
-        $medicines = [];
-        foreach ($obat as $data) {
-            $tgl = $data['tgl'];
-            unset($data['tgl']);
-            $med = Medicine::updateOrCreate(['kode' => $data['kode']], $data + [
-                'is_active' => true,
-                'tgl_kedaluwarsa' => now()->modify($tgl)->toDateString(),
-            ]);
-            $medicines[$med->kode] = $med;
-
-            MedicineStockMovement::firstOrCreate(
-                ['medicine_id' => $med->id, 'tipe' => 'masuk', 'keterangan' => 'Stok awal gudang farmasi'],
-                ['jumlah' => $med->stok ?: 50, 'created_by' => $apoteker->id, 'created_at' => now()->subDays(3)]
-            );
-        }
-        $this->command?->info('Obat & stok: '.count($medicines).' item');
+        // Obat dasar berasal dari MasterDataSeeder.
+        $medicines = Medicine::all()->keyBy('kode');
 
         // ---------- 2. Kode ICD-10 tambahan ----------
         $penyakit = [
@@ -589,7 +555,7 @@ class DemoHidupSeeder extends Seeder
         if (class_exists(ActivityLog::class)) {
             $catat = ActivityLog::class;
             if (method_exists($catat, 'catat')) {
-                $catat::catat('seeder_demo', 'Data demo semua role diisi (kunjungan, rekam medis, resep, pembayaran, stok obat).', $admin);
+                $catat::catat('seeder_demo', 'Data demo semua role diisi (kunjungan, rekam medis, resep, pembayaran).', $admin);
             }
         }
 

@@ -301,7 +301,7 @@ antrean, kartu, kalender, chat, laporan.
   Modal Selesaikan Pemeriksaan, Riwayat Rekam Medis, Detail Rekam Medis, Scan QR Rekam Medis.
 - **Pasien**: Dashboard, Profil, Kartu QR, Janji Temu, Janji Saya, Tanya Chatbot; modal
   Tambah Data Diri, Batalkan Janji.
-- **Apoteker**: Dashboard, Daftar Resep, Scan Penyerahan Obat, Stok Obat, Cetak Etiket;
+- **Apoteker**: Dashboard, Daftar Resep, Scan Penyerahan Obat, Cetak Etiket;
   modal Proses Resep, Tambah Obat, Detail Obat.
 - **Login** — Login Staf desktop (normal/error/toast sukses) dan Daftar Pasien desktop
   (normal/error/toast sukses); mobile: Login Staf, Daftar Pasien (normal/error).
@@ -320,7 +320,7 @@ Menu sidebar di Figma (kelompok → item):
 - **Dokter** — Menu utama: Dashboard · Pemeriksaan: Antrean pasien (badge 12), Scan QR rekam
   medis, Riwayat rekam medis.
 - **Pasien** — Menu utama: Dashboard · Layanan: Profil, Kartu QR, Janji temu, Tanya chatbot.
-- **Apoteker** — Menu utama: Dashboard · Farmasi: Daftar resep, Scan penyerahan, Stok obat,
+- **Apoteker** — Menu utama: Dashboard · Farmasi: Daftar resep, Scan penyerahan,
   Cetak etiket.
 
 Di web, menu dibangun di `layouts/app.blade.php` (array `$menu`). **Tautkan hanya halaman
@@ -381,7 +381,6 @@ Redesign web sudah memakai token dan pola di dokumen ini (Blade + Tailwind v4, J
 | Daftar pasien dokter & riwayat | `dokter/antrean.blade.php`, `dokter/riwayat.blade.php` | `dokter.antrean.index`, `dokter.riwayat` |
 | Profil & data diri pasien (modal tambah data diri) | `pasien/profil.blade.php`, `pasien/_form-profil.blade.php` | `pasien.profil.index` |
 | Janji temu saya (modal batal janji) | `pasien/janji-saya.blade.php` | `pasien.janji.saya` |
-| Stok obat (kartu KPI, filter, modal tambah/stok masuk/detail) | `apoteker/stok/index.blade.php` | `apoteker.stok.index` |
 | Cetak etiket (pilih resep + pratinjau) | `apoteker/etiket-index.blade.php` | `apoteker.etiket.index` |
 
 Catatan perilaku:
@@ -389,8 +388,7 @@ Catatan perilaku:
 - Sidebar desktop 240px, collapse 76px (`data-collapsed` + `localStorage`), drawer mobile 280px di bawah 1024px.
 - Modal memakai `<dialog>` dengan kelas `modal-app modal-center` + `sheet-panel`; buka lewat `window.bukaModal(id)`, tutup lewat `data-tutup-modal`.
 - Label wajib memakai `*` merah (`.text-danger`), field wajib validasi HTML5.
-- Pencarian topbar mengarah ke pencarian sesuai role: admin (`admin.cari`), petugas (`petugas.antrean.index?q=`), dokter (`dokter.riwayat?q=`), apoteker (`apoteker.stok.index?q=`), pasien (`pasien.janji.index?q=`).
-- Tabel obat apoteker menambah kolom `kategori` dan `tgl_kedaluwarsa` di `medicines` (migrasi `add_kategori_dan_kedaluwarsa_to_medicines_table`).
+- Pencarian topbar mengarah ke pencarian sesuai role: admin (`admin.cari`), petugas (`petugas.antrean.index?q=`), dokter (`dokter.riwayat?q=`), apoteker (`apoteker.resep.index?q=`), pasien (`pasien.janji.index?q=`).
 
 ## Checklist halaman baru
 
@@ -430,17 +428,14 @@ Catatan perilaku:
 - Versi mobile petugas: tabel Antrean (tab Antrean hari ini / Booking online / Data pasien), Antrean hari ini di Dashboard, Antrean verifikasi, dan daftar booking diganti daftar kartu di bawah breakpoint `md`; kalender booking & modal hasil scan sudah menumpuk vertikal di mobile.
 ### Pembaruan desain apoteker (Des 2026)
 
-- Dashboard apoteker: judul "Dashboard apoteker", sub "Selamat datang, {nama}. Resep masuk dan tugas farmasi hari ini.", 4 kartu KPI gradien (Resep menunggu, Sedang disiapkan, Selesai hari ini, Stok menipis) + kartu "Resep masuk terbaru" berisi baris resep (`RSP-xxxx · nama`, dokter · poli · jam, pill status, tombol Proses untuk menunggu / chevron untuk lainnya, tombol "Lihat semua resep").
+- Dashboard apoteker: judul "Dashboard apoteker", sub "Selamat datang, {nama}. Resep masuk dan tugas farmasi hari ini.", 3 kartu KPI gradien (Resep menunggu, Sedang disiapkan, Selesai hari ini) + kartu "Resep masuk terbaru" berisi baris resep (`RSP-xxxx · nama`, dokter · poli · jam, pill status, tombol Proses untuk menunggu / chevron untuk lainnya, tombol "Lihat semua resep").
 - Daftar resep (`apoteker/resep/index.blade.php`): judul "Daftar resep", 4 KPI gradien, tab Semua (n) / Menunggu (n) / Disiapkan (n) / Selesai (n) (bawaan Semua), filter cari pasien/no. resep, poli, tanggal (7 hari terakhir / Hari ini), tombol Filter; kolom No. resep, Pasien, Dokter, Resep (obat pertama + jumlah/dosis/aturan), Status, Aksi (Proses / chevron); 5 baris per halaman; versi kartu di mobile.
 - Scan penyerahan obat: judul "Scan penyerahan obat", layout dua kolom — kiri kartu tab Kamera / Input manual (viewport terang "Kamera belum aktif", tombol "Mulai kamera", field "Token QR Pasien" placeholder "Tempel token QR di sini", tombol "Cari resep", catatan "Bisa juga pakai scanner QR USB."), kanan kartu "Resep siap diserahkan" & "Scan terakhir".
-- Stok obat: tombol "Stok masuk" & "Tambah obat" dipindah ke baris filter di dalam kartu, filter utama "Filter" (bukan Terapkan), KPI memakai ikon, tabel jadi kartu di mobile.
 - Cetak etiket: tombol cetak rata kanan, panel kanan dipecah jadi kartu "Status resep" dan "Isi etiket" terpisah.
-- Migrasi `2026_12_21_1000028_create_pembatalan_janji_table` & `tambah_kategori_dan_kedaluwarsa_medicines` sudah dijalankan di MySQL lokal (perbaikan QueryException kolom `kategori` pada stok obat).
 ### Mobile apoteker (Des 2026)
 
 - Dashboard: KPI 2×2, "Lihat semua resep" jadi tautan teks biru di mobile, kartu resep masuk terbaru bertumpuk (judul `RSP-xxxx · nama` + pill status di kanan, meta dokter · poli · jam, tombol Proses lebar penuh untuk menunggu / chevron kanan bawah untuk lainnya).
 - Daftar resep: tab status & pencarian penuh di mobile, filter poli / tanggal (bawaan "Hari ini") / tombol Filter; kartu resep berisi pill kode biru + pill status, nama pasien, `RM · dokter · poli`, nama obat, `n obat · aturan pakai`, tombol Proses lebar penuh untuk menunggu (status lain tanpa tombol).
-- Stok obat: filter kategori & status auto-submit (tanpa tombol Filter di mobile), tombol "Stok masuk" & "+ Tambah obat" 50:50 di baris sendiri, kartu obat tanpa tombol (seluruh kartu membuka detail) dengan ringkasan `stok satuan · min X · ED tanggal`.
 - Cetak etiket: satu kolom; tombol "Cetak N etiket" lebar penuh di mobile; badge status menempel di kanan judul "Status resep"; pratinjau etiket judul normal dan nama pasien · RM semi-bold.
 - Scan penyerahan: sama dengan halaman Scan QR pasien (lihat bagian petugas) — kartu kanan (Resep siap diserahkan, Scan terakhir) menumpuk di bawah kamera pada mobile.
 ### Pembaruan desain dokter (Des 2026)

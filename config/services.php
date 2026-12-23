@@ -33,10 +33,29 @@ return [
     'llm' => [
         'base_url' => env('LLM_BASE_URL', 'http://127.0.0.1:20128/v1'),
         'key' => env('LLM_API_KEY', '9router-lokal'),
-        'model' => env('LLM_MODEL', 'cmc/moonshotai/Kimi-K2.7-Code-Highspeed'),
-        'model_fallback' => env('LLM_MODEL_FALLBACK', 'cmc/zai-org/GLM-5.2-Fast'),
-        'max_tokens' => (int) env('LLM_MAX_TOKENS', 1200),
-        'timeout' => (int) env('LLM_TIMEOUT', 60),
+        // Dipilih ulang 21 Des 2026 dari /v1/models 9Router lalu diuji tool calling
+        // (Gateway sudah tidak punya provider `cmc`). Hasil uji cepat: GLM-5.3-Flash:fast
+        // 1,28 dtk · gemini-3.1-flash-lite 1,15 dtk · glm-5.3-flash 1,84 dtk ·
+        // ocg/deepseek-v4.1-flash 3,23 dtk · MiniMax-M3.1-Flash 3,51 dtk.
+        'model' => env('LLM_MODEL', 'spacehost/glm-5.3-flash:fast'),
+        'model_fallback' => env('LLM_MODEL_FALLBACK', 'spacehost/ocg/deepseek-v4.1-flash'),
+        'max_tokens' => (int) env('LLM_MAX_TOKENS', 800),
+        // Kosongkan (bawaan) — jangan dikirim. Catatan uji 5 Nov 2026: menambahkan
+        // reasoning_effort justru MEMICU jalur "berpikir" sehingga jawaban jadi 8-16 dtk,
+        // sedangkan tanpa parameter itu hanya 1,5-2,5 dtk.
+        'reasoning_effort' => env('LLM_REASONING_EFFORT'),
+        // Jalur streaming (SSE) sudah tersedia, tapi di 9Router lokal ini terukur lebih
+        // LAMBAT (8-17 dtk) daripada jalur biasa (1,5-2,2 dtk). Nyalakan hanya kalau
+        // gateway-nya sudah membaik: CHAT_STREAM=true.
+        'chat_stream' => (bool) env('CHAT_STREAM', false),
+        // 60 dtk terlalu lama: kalau model utama menggantung, pasien menunggu satu menit
+        // sebelum model cadangan dicoba (terukur 64 dtk pada uji 5 Nov 2026). 30 dtk sudah
+        // jauh di atas waktu normal (2-8 dtk) dan tetap memberi ruang untuk jawaban panjang.
+        'timeout' => (int) env('LLM_TIMEOUT', 30),
+        // Batas pertanyaan chatbot per pasien (anti-spam). Satu pertanyaan bisa memicu
+        // beberapa panggilan model (ronde tool calling), jadi batas dihitung per pesan.
+        'batas_per_menit' => (int) env('CHAT_BATAS_PER_MENIT', 6),
+        'batas_per_hari' => (int) env('CHAT_BATAS_PER_HARI', 60),
     ],
 
     'resend' => [

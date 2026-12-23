@@ -129,5 +129,5 @@ yang di-toggle admin**: kunjungan menjadi `selesai` setelah admin menandai pemba
 
 - **Admin:** pencarian global topbar (`/dashboard/cari`) untuk pasien (nama, No. RM, No. WA) dan akun staf; tombol aktif/nonaktif akun staf di daftar akun.
 - **Petugas:** halaman konfirmasi booking online dengan tampilan kalender mingguan (default) dan daftar, filter poli, tombol konfirmasi/tolak; halaman panggil antrean dengan TTS Web Speech API dan pengaturan suara; halaman antrean dipisah dari tab booking.
-- **Apoteker:** halaman Stok obat (kartu ringkasan, filter cari/kategori/status, modal Tambah obat, Stok masuk, Detail obat + riwayat) dan halaman Cetak etiket (pilih resep, pratinjau etiket, tombol cetak).
+- **Apoteker:** halaman Cetak etiket (pilih resep, pratinjau etiket, tombol cetak). Tidak ada fitur stok obat — apoteker hanya menerima catatan resep dari dokter.
 - **Pasien:** modal Tambah data diri di halaman Profil dan modal Ajukan pembatalan di halaman Janji temu saya.

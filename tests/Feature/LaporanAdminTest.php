@@ -121,6 +121,47 @@ class LaporanAdminTest extends TestCase
         $this->assertStringContainsString('"Poli Umum",1,0,1', $csv);
     }
 
+    public function test_cetak_laporan_menampilkan_rekap_siap_print(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+        $poli = $this->poli('Poli Umum');
+        $dokter = $this->dokter($poli, 'dr. Umum');
+        $this->kunjungan($dokter, today()->toDateString(), 'menunggu');
+
+        $this->actingAs($admin)->get(route('admin.laporan.cetak', [
+            'dari' => today()->toDateString(),
+            'sampai' => today()->toDateString(),
+        ]))->assertOk()
+            ->assertSee('Laporan rekap kunjungan per poli')
+            ->assertSee('Poli Umum');
+
+        $this->actingAs(User::factory()->role('petugas')->create())
+            ->get(route('admin.laporan.cetak'))
+            ->assertForbidden();
+    }
+
+    public function test_ekspor_pdf_dan_excel_laporan_kunjungan(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+        $poli = $this->poli('Poli Umum');
+        $dokter = $this->dokter($poli, 'dr. Umum');
+        $this->kunjungan($dokter, today()->toDateString(), 'menunggu');
+
+        $filter = ['dari' => today()->toDateString(), 'sampai' => today()->toDateString()];
+
+        $pdf = $this->actingAs($admin)->get(route('admin.laporan.pdf', $filter));
+        $pdf->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+
+        $excel = $this->actingAs($admin)->get(route('admin.laporan.excel', $filter));
+        $excel->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringStartsWith('PK', $excel->streamedContent());
+
+        $petugas = User::factory()->role('petugas')->create();
+        $this->actingAs($petugas)->get(route('admin.laporan.pdf'))->assertForbidden();
+        $this->actingAs($petugas)->get(route('admin.laporan.excel'))->assertForbidden();
+    }
+
     public function test_halaman_laporan_tertutup_untuk_selain_admin(): void
     {
         $petugas = User::factory()->role('petugas')->create();

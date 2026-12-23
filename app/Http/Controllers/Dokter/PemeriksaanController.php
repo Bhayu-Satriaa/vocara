@@ -8,6 +8,7 @@ use App\Models\ActivityLog;
 use App\Models\Disease;
 use App\Models\Doctor;
 use App\Models\MedicalRecord;
+use App\Models\Payment;
 use App\Models\MedicalRecordDiagnosis;
 use App\Models\Prescription;
 use App\Models\PrescriptionItem;
@@ -171,6 +172,10 @@ class PemeriksaanController extends Controller
             if ($aksi === 'selesai') {
                 $statusBerikutnya = count($resepItems) > 0 ? 'farmasi' : 'pembayaran';
                 $visit->update(['status' => $statusBerikutnya]);
+
+                if ($statusBerikutnya === 'pembayaran') {
+                    Payment::pastikan($visit);
+                }
 
                 ActivityLog::catat(
                     'selesai_pemeriksaan',

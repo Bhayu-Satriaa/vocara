@@ -23,10 +23,12 @@
                 <div>
                     <h2 class="section-title">Rekap kunjungan per poli</h2>
                 </div>
-                <a href="{{ route('admin.laporan.ekspor', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn-secondary btn-sm">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-                    Ekspor CSV
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('admin.laporan.pdf', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn-secondary btn-sm">Ekspor PDF</a>
+                    <a href="{{ route('admin.laporan.excel', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn-secondary btn-sm">Ekspor Excel</a>
+                    <a href="{{ route('admin.laporan.cetak', ['dari' => $dari, 'sampai' => $sampai]) }}" target="_blank" class="btn-secondary btn-sm">Cetak laporan</a>
+                    <a href="{{ route('admin.laporan.ekspor', ['dari' => $dari, 'sampai' => $sampai]) }}" class="btn-secondary btn-sm">Ekspor CSV</a>
+                </div>
             </div>
 
             <form method="GET" action="{{ route('admin.laporan.index') }}" class="mt-4 flex flex-wrap items-end gap-3">

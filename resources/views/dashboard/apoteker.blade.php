@@ -5,12 +5,11 @@
 
 @section('isi')
     @php
-        $stats = $apotekerData['stats'] ?? ['menunggu' => 0, 'disiapkan' => 0, 'selesai_hari_ini' => 0, 'stok_menipis' => 0];
+        $stats = $apotekerData['stats'] ?? ['menunggu' => 0, 'disiapkan' => 0, 'selesai_hari_ini' => 0];
         $kpi = [
             ['label' => 'Resep menunggu', 'nilai' => $stats['menunggu'], 'unit' => 'resep', 'note' => 'Belum disiapkan', 'ikon' => 'users', 'href' => route('apoteker.resep.index', ['status' => 'menunggu'])],
             ['label' => 'Sedang disiapkan', 'nilai' => $stats['disiapkan'], 'unit' => 'resep', 'note' => 'Di meja racik', 'ikon' => 'dokumen', 'href' => route('apoteker.resep.index', ['status' => 'disiapkan'])],
             ['label' => 'Selesai hari ini', 'nilai' => $stats['selesai_hari_ini'], 'unit' => 'resep', 'note' => 'Siap diserahkan', 'ikon' => 'kotak', 'href' => route('apoteker.resep.index', ['status' => 'selesai', 'hari' => 'ini'])],
-            ['label' => 'Stok menipis', 'nilai' => $stats['stok_menipis'], 'unit' => 'obat', 'note' => 'Di bawah stok minimum', 'ikon' => 'kalender', 'href' => route('apoteker.stok.index', ['status' => 'menipis'])],
         ];
     @endphp
 
