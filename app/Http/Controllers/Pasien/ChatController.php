@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Pasien;
 use App\Http\Controllers\Controller;
 use App\Models\ChatConversation;
 use App\Models\ChatMessage;
+use App\Models\Patient;
 use App\Models\SpeechLog;
 use App\Services\AsistenChat;
 use App\Services\BookingService;
 use App\Services\ChatbotService;
+use App\Services\PenyuaraTeks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -68,16 +71,7 @@ class ChatController extends Controller
         $hasil = $asisten->balas($percakapan, $request->user()->profilAktif());
 
         if ($hasil === null) {
-            $faq = $chatbot->cariJawaban($data['pesan']);
-
-            // Model tidak menjawab. Kalau modelnya memang tidak diaktifkan, "tidak dikenal"
-            // sudah tepat; kalau model ada tapi gagal dihubungi, katakan jujur sedang sibuk.
-            $baku = $asisten->tersedia() ? ChatbotService::JAWABAN_SIBUK : ChatbotService::JAWABAN_TIDAK_DIKENAL;
-
-            $hasil = [
-                'isi' => $faq?->jawaban ?? $baku,
-                'intent' => $faq ? 'faq' : 'tidak_dikenal',
-            ];
+            $hasil = $this->jawabanCadangan($chatbot, $asisten, $data['pesan'], $request->user()->profilAktif());
         }
 
         ChatMessage::query()->create([
@@ -152,12 +146,11 @@ class ChatController extends Controller
             }
 
             if (trim($teks) === '') {
-                // Gateway bermasalah → jawab dari basis pengetahuan seperti jalur biasa,
-                // dan kalau tidak ada yang cocok, katakan jujur bahwa asisten sedang sibuk.
-                $faq = $chatbot->cariJawaban($data['pesan']);
-                $baku = $asisten->tersedia() ? ChatbotService::JAWABAN_SIBUK : ChatbotService::JAWABAN_TIDAK_DIKENAL;
-                $teks = $faq?->jawaban ?? $baku;
-                $intent = $faq ? 'faq' : 'tidak_dikenal';
+                // Gateway bermasalah → jawab dari basis pengetahuan seperti jalur biasa.
+                // Pasien belum terverifikasi diberi penjelasan gerbang, bukan "sibuk".
+                $cadangan = $this->jawabanCadangan($chatbot, $asisten, $data['pesan'], $pasien);
+                $teks = $cadangan['isi'];
+                $intent = $cadangan['intent'];
 
                 echo $this->peristiwaSse(['delta' => $teks]);
                 $this->kurasBuffer($levelBuffer);
@@ -205,6 +198,72 @@ class ChatController extends Controller
         }
 
         flush();
+    }
+
+    /**
+     * Jawaban saat model AI tidak menjawab: FAQ lokal dulu; kalau tak cocok,
+     * pasien belum terverifikasi dapat penjelasan gerbang; sisanya "sibuk"/"tidak dikenal".
+     *
+     * @return array{isi: string, intent: string}
+     */
+    private function jawabanCadangan(ChatbotService $chatbot, AsistenChat $asisten, string $pesan, ?Patient $pasien): array
+    {
+        $faq = $chatbot->cariJawaban($pesan);
+
+        if ($faq) {
+            return ['isi' => $faq->jawaban, 'intent' => 'faq'];
+        }
+
+        // Pasien belum terverifikasi yang menanyakan janji temu diberi penjelasan gerbang.
+        if ($pasien && ! $pasien->sudahTerverifikasi() && preg_match('/\b(janji|booking|reservasi|temu)\b/i', $pesan)) {
+            return ['isi' => ChatbotService::JAWABAN_BELUM_VERIFIKASI, 'intent' => 'belum_verifikasi'];
+        }
+
+        return [
+            'isi' => $asisten->tersedia() ? ChatbotService::JAWABAN_SIBUK : ChatbotService::JAWABAN_TIDAK_DIKENAL,
+            'intent' => 'tidak_dikenal',
+        ];
+    }
+
+    /**
+     * Audio TTS native untuk jawaban chatbot (Gemini TTS lewat 9Router).
+     * Gagal → 503 supaya halaman fallback ke Web Speech API browser.
+     */
+    public function suaraTts(Request $request, PenyuaraTeks $penyuara): Response|JsonResponse
+    {
+        $data = $request->validate([
+            'teks' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $hasil = $penyuara->buat($data['teks'], 'perempuan');
+
+        if ($hasil === null) {
+            return response()->json(['pesan' => 'TTS native tidak tersedia.'], 503);
+        }
+
+        return response($hasil['audio'], 200, [
+            'Content-Type' => $hasil['tipe'],
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
+    /**
+     * Transkripsi suara pasien (STT native lewat 9Router).
+     * Gagal → 503 supaya halaman fallback ke SpeechRecognition browser.
+     */
+    public function dengar(Request $request, PenyuaraTeks $penyuara): JsonResponse
+    {
+        $request->validate([
+            'audio' => ['required', 'file', 'max:10240'],
+        ]);
+
+        $teks = $penyuara->dengar($request->file('audio'));
+
+        if ($teks === null) {
+            return response()->json(['pesan' => 'STT native tidak tersedia.'], 503);
+        }
+
+        return response()->json(['teks' => $teks]);
     }
 
     /** Catat pemakaian suara chatbot (STT/TTS) untuk rekap fitur AI Speech. */

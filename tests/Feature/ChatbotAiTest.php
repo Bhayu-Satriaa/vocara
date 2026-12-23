@@ -195,7 +195,7 @@ class ChatbotAiTest extends TestCase
         Http::assertNothingSent();
         $this->assertDatabaseHas('chat_messages', [
             'pengirim' => 'bot',
-            'intent' => 'tidak_dikenal',
+            'intent' => 'belum_verifikasi',
         ]);
 
         $this->actingAs($this->pasien(terverifikasi: false, email: 'faq@klinik.test'))

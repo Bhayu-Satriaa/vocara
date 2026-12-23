@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\LaporanPembayaranController;
 use App\Http\Controllers\Admin\PasienController;
 use App\Http\Controllers\Admin\PencarianController;
 use App\Http\Controllers\Admin\PengetahuanChatbotController;
+use App\Http\Controllers\Admin\RiwayatChatbotController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -69,4 +70,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->
     Route::get('/pengetahuan-chatbot/{pengetahuan}/edit', [PengetahuanChatbotController::class, 'edit'])->name('pengetahuan-chatbot.edit');
     Route::put('/pengetahuan-chatbot/{pengetahuan}', [PengetahuanChatbotController::class, 'update'])->name('pengetahuan-chatbot.update');
     Route::delete('/pengetahuan-chatbot/{pengetahuan}', [PengetahuanChatbotController::class, 'destroy'])->name('pengetahuan-chatbot.destroy');
+
+    // Riwayat percakapan chatbot pasien (baca saja).
+    Route::get('/riwayat-chatbot', [RiwayatChatbotController::class, 'index'])->name('riwayat-chatbot.index');
+    Route::get('/riwayat-chatbot/{percakapan}', [RiwayatChatbotController::class, 'show'])->name('riwayat-chatbot.show');
 });

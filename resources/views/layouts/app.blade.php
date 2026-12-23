@@ -120,6 +120,7 @@
             $menu[] = ['label' => 'Jadwal dokter', 'href' => route('admin.jadwal-dokter.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('admin.jadwal-dokter*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Akun staf', 'href' => route('admin.akun-staf.index'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('admin.akun-staf*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Pengetahuan chatbot', 'href' => route('admin.pengetahuan-chatbot.index'), 'ikon' => 'chat', 'aktif' => request()->routeIs('admin.pengetahuan-chatbot*'), 'grup' => 'Kelola'];
+            $menu[] = ['label' => 'Riwayat chatbot', 'href' => route('admin.riwayat-chatbot.index'), 'ikon' => 'chat', 'aktif' => request()->routeIs('admin.riwayat-chatbot*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Laporan & log', 'href' => route('admin.laporan.index'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('admin.laporan.index', 'admin.laporan.ekspor', 'admin.laporan.pdf', 'admin.laporan.excel', 'admin.laporan.cetak'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Laporan pembayaran', 'href' => route('admin.laporan-pembayaran.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('admin.laporan-pembayaran*'), 'grup' => 'Kelola'];
         } elseif ($user->punyaRole('petugas')) {

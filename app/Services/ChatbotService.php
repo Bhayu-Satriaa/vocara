@@ -28,6 +28,12 @@ class ChatbotService
      */
     public const JAWABAN_SIBUK = 'Maaf, asisten sedang sibuk dan belum bisa menjawab sekarang. Coba kirim ulang sebentar lagi, atau tanyakan langsung ke petugas klinik.';
 
+    /**
+     * Pasien belum terverifikasi hanya boleh pakai FAQ (model AI tidak dipanggil).
+     * Kalau pertanyaannya tidak cocok FAQ, jelaskan gerbangnya — jangan "asisten sibuk".
+     */
+    public const JAWABAN_BELUM_VERIFIKASI = 'Kartu QR/data dirimu belum diverifikasi petugas, jadi chatbot belum bisa membuatkan janji temu. Tunjukkan kartu QR di meja pendaftaran saat datang pertama kali, lalu coba lagi setelah diverifikasi.';
+
     /** Kata yang terlalu umum, dibuang sebelum pencocokan. */
     private const KATA_UMUM = [
         'apa', 'apakah', 'bagaimana', 'cara', 'dan', 'atau', 'yang', 'di', 'ke', 'dari',

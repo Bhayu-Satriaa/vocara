@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Poli;
 use App\Models\Visit;
-use App\Services\PenyuaraAntrean;
+use App\Services\PenyuaraTeks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -325,7 +325,7 @@ class AntreanController extends Controller
      * Audio TTS native untuk panggilan antrean (Gemini TTS lewat 9Router).
      * Gagal → 503 supaya halaman jatuh ke Web Speech API browser.
      */
-    public function suara(Request $request, Visit $visit, PenyuaraAntrean $penyuara): Response|JsonResponse
+    public function suara(Request $request, Visit $visit, PenyuaraTeks $penyuara): Response|JsonResponse
     {
         $jenis = $request->query('jenis') === 'laki' ? 'laki' : 'perempuan';
         $hasil = $penyuara->buat($this->pesanPanggilan($visit), $jenis);

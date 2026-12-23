@@ -119,24 +119,14 @@
                     </div>
                 @endif
 
-                @if ($visit->triageResult)
+                @if ($visit->keluhan_awal)
                     <section class="rounded-[14px] border border-indigo-200/80 bg-indigo-50/40 p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                        <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-[15px] font-semibold tracking-tight text-ink">Ringkasan Keluhan dari Chatbot</h2>
-                            <span class="rounded-[6px] bg-indigo-soft px-2.5 py-0.5 text-[11px] font-semibold capitalize text-indigo-ink">
-                                Urgensi: {{ $visit->triageResult->tingkat_urgensi }}
-                            </span>
-                        </div>
+                        <h2 class="text-[15px] font-semibold tracking-tight text-ink">Keluhan awal pasien</h2>
                         <p class="mt-2.5 text-xs leading-relaxed text-ink">
-                            {{ $visit->triageResult->ringkasan_keluhan }}
+                            {{ $visit->keluhan_awal }}
                         </p>
-                        @if ($visit->triageResult->poli)
-                            <p class="mt-2 text-[11.5px] text-muted">
-                                Saran poli: <span class="font-medium text-ink">{{ $visit->triageResult->poli->nama }}</span>
-                            </p>
-                        @endif
                         <p class="mt-3 rounded-lg border border-dashed border-indigo-200 bg-white/80 px-3 py-2 text-[11px] text-muted">
-                            Catatan chatbot AI hanya informasi/FAQ, bukan pengganti dokter; keputusan medis tetap di tangan dokter.
+                            Keluhan awal dari pasien (chatbot/booking), bukan diagnosis; keputusan medis tetap di tangan dokter.
                         </p>
                     </section>
                 @endif

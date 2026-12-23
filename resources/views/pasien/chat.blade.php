@@ -84,6 +84,8 @@
             <form method="POST" action="{{ route('pasien.chat.kirim') }}" id="form-chat"
                   data-alir="{{ config('services.llm.chat_stream') ? route('pasien.chat.alir') : '' }}"
                   data-suara="{{ route('pasien.chat.suara') }}"
+                  data-tts="{{ route('pasien.chat.tts') }}"
+                  data-dengar="{{ route('pasien.chat.dengar') }}"
                   class="flex items-center gap-2 border-t border-line-soft p-3">
                 @csrf
                 <div class="flex-1">
@@ -150,8 +152,11 @@
                 }).catch(() => {});
             };
 
-            // === TTS: bacakan jawaban bot dengan suara Bahasa Indonesia ===
-            const suarakan = (teks) => {
+            // === TTS: bacakan jawaban bot ===
+            // Coba TTS native (Gemini TTS lewat 9Router); kalau gagal pakai Web Speech browser.
+            const audioCache = new Map();
+
+            const suarakanBrowser = (teks) => {
                 if (!suaraDidukung || !teks) return;
 
                 window.speechSynthesis.cancel();
@@ -168,6 +173,47 @@
                 window.speechSynthesis.speak(u);
             };
 
+            const suarakan = async (teks) => {
+                if (!teks) return;
+
+                try {
+                    let url = audioCache.get(teks);
+                    if (!url) {
+                        const jawab = await fetch(form.dataset.tts, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'audio/mpeg',
+                                'X-CSRF-TOKEN': token(),
+                            },
+                            body: JSON.stringify({ teks }),
+                        });
+                        if (!jawab.ok) throw new Error('tts native gagal');
+                        url = URL.createObjectURL(await jawab.blob());
+                        audioCache.set(teks, url);
+                        if (audioCache.size > 20) {
+                            const [lama, alamat] = audioCache.entries().next().value;
+                            URL.revokeObjectURL(alamat);
+                            audioCache.delete(lama);
+                        }
+                    }
+
+                    const audio = new Audio(url);
+                    const mulai = Date.now();
+                    await new Promise((resolve, reject) => {
+                        audio.onended = () => {
+                            catatSuara('tts', teks, Math.round((Date.now() - mulai) / 1000));
+                            resolve();
+                        };
+                        audio.onerror = reject;
+                        audio.play().catch(reject);
+                    });
+                    return;
+                } catch (e) {}
+
+                suarakanBrowser(teks);
+            };
+
             // Satu listener untuk semua tombol 🔊 (yang dirender server maupun yang baru).
             kotak.addEventListener('click', (e) => {
                 const tombol = e.target.closest('.btn-baca');
@@ -176,7 +222,7 @@
             });
 
             const pasangTombolBaca = (isi) => {
-                if (!suaraDidukung || !isi || isi.parentElement.querySelector('.btn-baca')) return;
+                if (!isi || isi.parentElement.querySelector('.btn-baca')) return;
 
                 const tombol = document.createElement('button');
                 tombol.type = 'button';
@@ -266,6 +312,7 @@
                 sibuk = true;
                 if (tombolKirim) tombolKirim.disabled = true;
                 if (pengenal) pengenal.stop();
+                if (sedangRekam) perekam?.stop();
 
                 document.getElementById('pesan-kosong')?.remove();
 
@@ -417,10 +464,17 @@
                 kirimPesan(pesan, 'teks');
             });
 
-            // === STT: tombol 🎤 bicara ke chatbot (Web Speech API) ===
+            // === STT: tombol 🎤 bicara ke chatbot ===
+            // Coba rekam suara → transkripsi native (9Router). Kalau MediaRecorder/izin gagal,
+            // jatuh ke SpeechRecognition browser.
             const Pengenal = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const bisaRekam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
             let pengenal = null;
             let mendengar = false;
+            let perekam = null;
+            let potonganSuara = [];
+            let aliranMic = null;
+            let sedangRekam = false;
 
             const tampilGalatSuara = (pesan) => {
                 if (!papanGalat) return;
@@ -428,52 +482,137 @@
                 papanGalat.classList.remove('hidden');
             };
 
-            if (Pengenal && tombolMic) {
-                tombolMic.hidden = false;
+            const aturTombolMic = (aktif, label) => {
+                if (!tombolMic) return;
+                tombolMic.textContent = aktif ? '⏹' : '🎤';
+                tombolMic.title = aktif ? (label || 'Berhenti mendengar') : 'Bicara ke chatbot';
+            };
 
-                const selesaiDengar = () => {
-                    mendengar = false;
-                    tombolMic.textContent = '🎤';
-                    tombolMic.title = 'Bicara ke chatbot';
+            const selesaiDengar = () => {
+                mendengar = false;
+                if (tombolMic) tombolMic.disabled = false;
+                aturTombolMic(false);
+            };
+
+            const mulaiDengarBrowser = () => {
+                if (!Pengenal) {
+                    tampilGalatSuara('Browser ini belum mendukung input suara. Ketik pertanyaanmu.');
+                    return;
+                }
+
+                pengenal = new Pengenal();
+                pengenal.lang = 'id-ID';
+                pengenal.interimResults = false;
+                pengenal.maxAlternatives = 1;
+
+                pengenal.onstart = () => {
+                    mendengar = true;
+                    aturTombolMic(true, 'Berhenti mendengar');
+                    papanGalat?.classList.add('hidden');
                 };
 
+                pengenal.onend = selesaiDengar;
+
+                pengenal.onerror = (e) => {
+                    if (e.error !== 'aborted' && e.error !== 'no-speech') {
+                        tampilGalatSuara('Mikrofon tidak bisa dipakai. Pastikan izin mikrofon diberikan (butuh localhost/HTTPS).');
+                    }
+                };
+
+                pengenal.onresult = (e) => {
+                    const teks = (e.results[0]?.[0]?.transcript ?? '').trim();
+                    if (teks === '') return;
+                    catatSuara('stt', teks, null);
+                    kirimPesan(teks, 'suara');
+                };
+
+                try {
+                    pengenal.start();
+                } catch {
+                    selesaiDengar();
+                }
+            };
+
+            const mulaiRekamNative = async () => {
+                try {
+                    aliranMic = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    potonganSuara = [];
+                    perekam = new MediaRecorder(aliranMic);
+
+                    perekam.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) potonganSuara.push(e.data);
+                    };
+
+                    perekam.onstop = async () => {
+                        aliranMic?.getTracks().forEach((t) => t.stop());
+                        aliranMic = null;
+                        sedangRekam = false;
+                        if (tombolMic) {
+                            tombolMic.disabled = true;
+                            tombolMic.textContent = '⏳';
+                        }
+
+                        let gagal = false;
+                        try {
+                            const blob = new Blob(potonganSuara, { type: perekam.mimeType || 'audio/webm' });
+                            const data = new FormData();
+                            data.append('audio', blob, 'suara.webm');
+                            const jawab = await fetch(form.dataset.dengar, {
+                                method: 'POST',
+                                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': token() },
+                                body: data,
+                            });
+                            if (!jawab.ok) throw new Error('stt native gagal');
+                            const hasil = await jawab.json();
+                            const teks = (hasil.teks || '').trim();
+                            if (teks === '') {
+                                tampilGalatSuara('Suara tidak terbaca. Coba bicara lebih jelas.');
+                            } else {
+                                catatSuara('stt', teks, null);
+                                kirimPesan(teks, 'suara');
+                            }
+                        } catch (e) {
+                            gagal = true;
+                        }
+
+                        if (tombolMic) tombolMic.disabled = false;
+
+                        // STT native gagal → cadangan Web Speech API browser.
+                        if (gagal) {
+                            mulaiDengarBrowser();
+                        } else {
+                            aturTombolMic(false);
+                        }
+                    };
+
+                    perekam.start();
+                    sedangRekam = true;
+                    aturTombolMic(true, 'Berhenti merekam');
+                    papanGalat?.classList.add('hidden');
+                } catch (e) {
+                    // Izin mikrofon ditolak / MediaRecorder gagal → coba Web Speech browser.
+                    mulaiDengarBrowser();
+                }
+            };
+
+            if ((bisaRekam || Pengenal) && tombolMic) {
+                tombolMic.hidden = false;
+
                 tombolMic.addEventListener('click', () => {
+                    if (sedangRekam) {
+                        perekam?.stop();
+                        return;
+                    }
+
                     if (mendengar) {
                         pengenal?.stop();
                         return;
                     }
 
-                    pengenal = new Pengenal();
-                    pengenal.lang = 'id-ID';
-                    pengenal.interimResults = false;
-                    pengenal.maxAlternatives = 1;
-
-                    pengenal.onstart = () => {
-                        mendengar = true;
-                        tombolMic.textContent = '⏹';
-                        tombolMic.title = 'Berhenti mendengar';
-                        papanGalat?.classList.add('hidden');
-                    };
-
-                    pengenal.onend = selesaiDengar;
-
-                    pengenal.onerror = (e) => {
-                        if (e.error !== 'aborted' && e.error !== 'no-speech') {
-                            tampilGalatSuara('Mikrofon tidak bisa dipakai. Pastikan izin mikrofon diberikan (butuh localhost/HTTPS).');
-                        }
-                    };
-
-                    pengenal.onresult = (e) => {
-                        const teks = (e.results[0]?.[0]?.transcript ?? '').trim();
-                        if (teks === '') return;
-                        catatSuara('stt', teks, null);
-                        kirimPesan(teks, 'suara');
-                    };
-
-                    try {
-                        pengenal.start();
-                    } catch {
-                        selesaiDengar();
+                    if (bisaRekam) {
+                        mulaiRekamNative();
+                    } else {
+                        mulaiDengarBrowser();
                     }
                 });
             }
