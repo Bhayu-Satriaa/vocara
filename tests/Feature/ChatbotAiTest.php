@@ -461,6 +461,7 @@ class ChatbotAiTest extends TestCase
         $this->assertStringContainsString('tetap WAJIB dari hasil tool', $sistem);
         $this->assertStringContainsString('Keluhan awal ditanya PALING AKHIR', $sistem);
         $this->assertStringContainsString('maksimal 120 karakter', $sistem);
+        $this->assertStringContainsString('DILARANG KERAS membantu pasien memilihkan poli', $sistem);
     }
 
     public function test_batal_janji_lewat_chatbot_hanya_mengajukan_menunggu_persetujuan(): void

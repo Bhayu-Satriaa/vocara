@@ -33,7 +33,7 @@ rincian fitur; aturan umum dan konvensi kode ada di `AGENTS.md`.
 - Diagnosis memakai ICD-10.
 - Resep elektronik berupa teks bebas: nama obat, dosis, aturan pakai — tidak memilih
   dari data master obat.
-- AI: dikte catatan SOAP (speech-to-text); ringkasan triase chatbot sebelum pasien
+- AI: dikte catatan SOAP (speech-to-text); ringkasan keluhan awal dari chatbot sebelum pasien
   masuk.
 
 ## Apoteker
@@ -62,7 +62,7 @@ rincian fitur; aturan umum dan konvensi kode ada di `AGENTS.md`.
 - Lihat antrean, riwayat kunjungan/resep/tagihan, jadwal praktik.
   Tagihan menampilkan status **lunas** / **belum lunas** beserta metode
   **transfer** / **cash** — hanya dilihat, tidak bisa diubah pasien.
-- AI chatbot: FAQ, bantu booking, triase awal dan saran poli.
+- AI chatbot: FAQ klinik dan bantu buat janji temu (tidak memilihkan poli berdasarkan keluhan).
 - AI speech: bicara ke chatbot (STT) dan jawaban dibacakan (TTS).
 
 ## Lintas role
@@ -74,14 +74,14 @@ rincian fitur; aturan umum dan konvensi kode ada di `AGENTS.md`.
 
 Dua jalur yang sudah diputuskan sebagai fitur wajib:
 
-- **Chatbot** — dipakai pasien (FAQ, bantu booking, triase awal & saran poli); admin
+- **Chatbot** — dipakai pasien (FAQ klinik & bantu buat janji temu; dilarang memilihkan poli berdasarkan keluhan); admin
   mengelola basis pengetahuan dan melihat riwayat percakapan; dokter bisa melihat
-  ringkasan triase sebelum pasien masuk.
+  ringkasan keluhan awal sebelum pasien masuk.
 - **Speech** — text-to-speech untuk panggilan antrean (petugas) dan pembacaan jawaban
   chatbot (pasien); speech-to-text untuk dikte catatan SOAP (dokter) dan bicara ke
   chatbot (pasien).
 - **Aturan wajib:** chatbot bukan pengganti dokter — disclaimer harus tampil pada
-  triase dan saran, keputusan medis tetap di tangan dokter.
+  informasi/FAQ dan janji temu, serta dilarang membantu memilih poli berdasarkan keluhan; keputusan medis tetap di tangan dokter.
 - **Sudah diputuskan** (rincian + alasan di `docs/DECISIONS.md`):
   - **Suara** = Gemini Live API native audio (speech-to-speech) sebagai jalur utama;
     cadangan bebas kuota = TTS/STT bawaan browser, dan Groq Whisper untuk dikte.

@@ -69,7 +69,7 @@
         @endif
 
         <div class="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-            {{-- Kolom Kiri: Konteks Pasien, Triase Chatbot, & Riwayat Rekam Medis --}}
+            {{-- Kolom Kiri: Konteks Pasien, Ringkasan Keluhan Awal, & Riwayat Rekam Medis --}}
             <aside class="space-y-5">
                 @php
                     $jalur = match ((string) $visit->sumber) {
@@ -122,7 +122,7 @@
                 @if ($visit->triageResult)
                     <section class="rounded-[14px] border border-indigo-200/80 bg-indigo-50/40 p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-[15px] font-semibold tracking-tight text-ink">Ringkasan Triase Chatbot</h2>
+                            <h2 class="text-[15px] font-semibold tracking-tight text-ink">Ringkasan Keluhan dari Chatbot</h2>
                             <span class="rounded-[6px] bg-indigo-soft px-2.5 py-0.5 text-[11px] font-semibold capitalize text-indigo-ink">
                                 Urgensi: {{ $visit->triageResult->tingkat_urgensi }}
                             </span>
@@ -136,7 +136,7 @@
                             </p>
                         @endif
                         <p class="mt-3 rounded-lg border border-dashed border-indigo-200 bg-white/80 px-3 py-2 text-[11px] text-muted">
-                            Catatan triase chatbot AI bukan pengganti dokter; keputusan medis tetap di tangan dokter.
+                            Catatan chatbot AI hanya informasi/FAQ, bukan pengganti dokter; keputusan medis tetap di tangan dokter.
                         </p>
                     </section>
                 @endif

@@ -53,8 +53,9 @@ bawaan skeleton — referensi tooling, **bukan** aturan proyek).
 
 ## Aturan keamanan dan batasan
 
-- **Chatbot bukan pengganti dokter.** Selalu tampilkan disclaimer pada triase dan
-  saran; keputusan medis tetap di tangan dokter.
+- **Chatbot hanya untuk informasi/FAQ klinik dan membuat janji temu.** Agent/AI
+  **dilarang keras** membantu memilihkan poli berdasarkan keluhan/gejala. Chatbot
+  bukan pengganti dokter; tampilkan disclaimer dan keputusan medis tetap di tangan dokter.
 - Rekam medis adalah data sensitif: kontrol akses per role, dan catat aksesnya di
   `activity_logs`.
 - Login Google **hanya** untuk role `pasien`. Jangan membuka pendaftaran staf lewat

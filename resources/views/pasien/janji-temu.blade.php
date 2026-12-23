@@ -20,7 +20,7 @@
             <div class="flex flex-col items-stretch gap-3 rounded-[14px] border border-primary-soft bg-primary-soft px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div class="min-w-0">
                     <p class="text-[15px] font-semibold text-ink">Buat janji temu dengan chatbot</p>
-                    <p class="mt-0.5 text-[13px] leading-[1.5] text-muted">Ceritakan keluhanmu, chatbot memilihkan poli dan jam, lalu membuat janji di sistem yang sama.</p>
+                    <p class="mt-0.5 text-[13px] leading-[1.5] text-muted">Tanyakan informasi/FAQ klinik atau buat janji temu lewat chatbot. Chatbot tidak memilihkan poli berdasarkan keluhan.</p>
                 </div>
                 <a href="{{ route('pasien.chat') }}" class="btn-primary w-full shrink-0 justify-center sm:w-auto">Buka chatbot</a>
             </div>

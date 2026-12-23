@@ -357,7 +357,7 @@ Yang **tidak** dianimasikan tanpa alasan kuat: angka statistik berjalan, paralla
 - Login Google hanya untuk role pasien; staf memakai email + password.
 - Form/konfirmasi = modal (dialog desktop / bottom sheet mobile), bukan halaman baru;
   detail profil = dropdown di bawah tombol profil, bukan modal tengah.
-- Triase/saran chatbot wajib menampilkan disclaimer "bukan pengganti dokter".
+- Chatbot hanya informasi/FAQ dan janji temu; tidak memilihkan poli berdasarkan keluhan; disclaimer "bukan pengganti dokter" wajib tampil.
 - Jangan mengarang data statistik di kartu; angka mengikuti data aplikasi.
 - Jangan memakai hex lepas di view — tambahkan token di `@theme` bila belum ada.
 - Navigasi & tombol jangan menunjuk halaman yang belum ada route-nya.
@@ -452,7 +452,7 @@ Catatan perilaku:
 ### Pembaruan desain pasien (Des 2026)
 
 - Sidebar pasien: menu "Antrean saya" diganti "Kunjungan" (route `pasien.antrean`); grup Kunjungan terpisah dihapus dari sidebar — isinya (Antrean / Riwayat kunjungan / Resep saya / Tagihan saya) tetap ada sebagai tab di dalam halaman Kunjungan (`pasien/_nav-kunjungan.blade.php`). Urutan Layanan: Profil, Kartu QR, Janji temu, Kunjungan, Tanya chatbot; Data diri: Profil (bawaan layout).
-- Dashboard pasien: judul "Halo, {nama}" + subjudul "tanggal · status verifikasi · No. RM"; 3 kartu ringkasan (Status data diri, Janji berikutnya, Kunjungan terakhir); bagian "Layanan" 5 kartu (Buat Janji Temu, Janji Saya, Kartu QR, Data Diri, Tanya Asisten AI); banner AI biru muda "Ada keluhan? Tanya Asisten AI dulu" + tombol "Tanya chatbot"; banner peringatan janji dekat tetap tampil bila ada.
+- Dashboard pasien: judul "Halo, {nama}" + subjudul "tanggal · status verifikasi · No. RM"; 3 kartu ringkasan (Status data diri, Janji berikutnya, Kunjungan terakhir); bagian "Layanan" 5 kartu (Buat Janji Temu, Janji Saya, Kartu QR, Data Diri, Tanya chatbot); banner AI biru muda "Butuh info klinik atau mau buat janji temu?" + tombol "Tanya chatbot"; banner peringatan janji dekat tetap tampil bila ada.
 - Profil: kartu baris data diri (avatar, nama + badge "Dipakai", `hubungan · RM`, pill status Terverifikasi/Belum terverifikasi, tombol Kartu QR/Pakai + Ubah), subjudul "{n} dari 5 data diri di akun ini...".
 - Kartu QR: dua kolom — kiri kartu QR (Nama, Nomor rekam medis, badge Data Diri Terverifikasi/belum, QR, Token QR, tombol "Cetak kartu QR"); kanan kartu "Kartu ini memakai data diri {nama}" + tombol ganti/kelola data diri, kartu "Tentang kode QR ini" (3 poin), dan banner status hijau/kuning.
 - Janji temu: dua kolom — kiri banner chatbot "Buat janji temu dengan chatbot" + kartu "Pilih dokter dan jam sendiri" (Data diri, Dokter, Tanggal, Lihat jam kosong, jam kosong, Keluhan awal placeholder "Mis. demam 3 hari, batuk berdahak", Simpan janji); kanan "Syarat janji temu online" + "Data diri terverifikasi".
@@ -460,7 +460,7 @@ Catatan perilaku:
 - Tanya chatbot: dua kolom — kiri kartu chat (header "Tanya chatbot" + pill "Asisten AI" + "Mulai ulang", gelembung pesan, input placeholder "Tulis pertanyaanmu...", tombol Kirim, catatan riwayat chatbot); kanan kartu "Janji temu aktif" (dokter · poli, tanggal · jam, pill Booking/Check-in) + kotak kuning disclaimer.
 ### Mobile pasien & panel profil (Des 2026)
 
-- Dashboard: kartu ringkasan status data diri memakai pill hijau/kuning; Layanan di mobile 2 kolom (5 kartu, kartu "Tanya Asisten AI" membentang penuh), ikon hanya tampil di desktop; tombol "Tanya chatbot" full-width di mobile.
+- Dashboard: kartu ringkasan status data diri memakai pill hijau/kuning; Layanan di mobile 2 kolom (5 kartu, kartu "Tanya chatbot" membentang penuh), ikon hanya tampil di desktop; tombol "Tanya chatbot" full-width di mobile.
 - Profil: tombol "+ Tambah data diri" full-width di mobile; tombol aksi kartu (Kartu QR/Pakai + Ubah) sejajar 50:50 penuh di mobile.
 - Kartu QR mobile: kotak QR rata kiri (tengah di desktop), token dalam kotak abu-abu, tombol Cetak/Ganti data diri full-width.
 - Janji temu mobile: banner chatbot vertikal + tombol "Buka chatbot" full-width; "Lihat jam kosong" tombol sekunder full-width; jam kosong grid 3 kolom; "Simpan janji" full-width.

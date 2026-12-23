@@ -10,7 +10,7 @@
             ['label' => 'Janji Saya', 'sub' => 'Cek & batalkan janji', 'href' => route('pasien.janji.saya'), 'ikon' => 'daftar'],
             ['label' => 'Kartu QR', 'sub' => 'QR untuk check-in', 'href' => route('pasien.qr'), 'ikon' => 'kartu'],
             ['label' => 'Data Diri', 'sub' => 'Profil anggota keluarga', 'href' => route('pasien.profil'), 'ikon' => 'user'],
-            ['label' => 'Tanya Asisten AI', 'sub' => 'Keluhan & pilih poli', 'href' => route('pasien.chat'), 'ikon' => 'chat'],
+            ['label' => 'Tanya chatbot', 'sub' => 'Info/FAQ & buat janji', 'href' => route('pasien.chat'), 'ikon' => 'chat'],
         ];
         $janjiBerikut = $pasien ? ($ringkasan['janji']->first() ?? null) : null;
         $terakhir = $pasien ? $ringkasan['terakhir'] : null;
@@ -122,8 +122,8 @@
         <a href="{{ route('pasien.chat') }}"
            class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-primary-soft bg-primary-soft px-6 py-5 no-underline">
             <span class="min-w-0">
-                <span class="block text-[16px] leading-[1.35] font-semibold text-ink">Ada keluhan? Tanya Asisten AI dulu</span>
-                <span class="mt-1 block text-[13px] leading-[1.5] text-muted">Ceritakan keluhanmu, chatbot pilihkan poli dan jam yang kosong.</span>
+                <span class="block text-[16px] leading-[1.35] font-semibold text-ink">Butuh info klinik atau mau buat janji temu?</span>
+                <span class="mt-1 block text-[13px] leading-[1.5] text-muted">Tanyakan informasi/FAQ atau buat janji temu lewat chatbot. Chatbot tidak memilihkan poli berdasarkan keluhan.</span>
             </span>
             <span class="btn-primary w-full shrink-0 justify-center sm:w-auto">Tanya chatbot</span>
         </a>

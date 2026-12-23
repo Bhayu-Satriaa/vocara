@@ -20,7 +20,7 @@ dan tanpa kuota. Tahap 2 (jawaban oleh model) dan Tahap 3 (suara/triase) ditulis
 - Tool "buat janji temu" — dipisah ke dokumen sendiri: **`docs/SPEC-BOOKING-CHATBOT.md`**
   (booking lewat chatbot, memakai `BookingService` sebagai satu-satunya pintu booking).
 - Suara: pembacaan jawaban (TTS) dan bicara ke chatbot (STT) — Tahap 3.
-- Triase otomatis + ringkasan untuk dokter (mengisi `triage_results`) — Tahap 3.
+- ~~Triase otomatis + ringkasan untuk dokter (mengisi `triage_results`)~~ — **dibatalkan**: chatbot dilarang keras membantu memilihkan poli berdasarkan keluhan; hanya informasi/FAQ dan janji temu.
 
 ## 2. Data yang dipakai (tanpa migrasi baru)
 
