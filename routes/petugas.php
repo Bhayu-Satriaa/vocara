@@ -3,6 +3,7 @@
 use App\Http\Controllers\Petugas\AntreanController;
 use App\Http\Controllers\Petugas\LayarAntreanController;
 use App\Http\Controllers\Petugas\PasienController;
+use App\Http\Controllers\Petugas\PembatalanJanjiController;
 use App\Http\Controllers\Petugas\PembayaranController;
 use App\Http\Controllers\Petugas\PemindaianQrController;
 use App\Http\Controllers\Petugas\VerifikasiController;
@@ -38,6 +39,11 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('dashboard')->name('pe
         ->name('antrean.suara');
     Route::post('/antrean/{visit}/batal', [AntreanController::class, 'batal'])->name('antrean.batal');
     Route::post('/antrean/{visit}/konfirmasi', [AntreanController::class, 'konfirmasiBooking'])->name('antrean.konfirmasi');
+
+    // Pengajuan pembatalan janji pasien: setujui (visit batal) atau tolak (tetap booking).
+    Route::get('/pembatalan-janji', [PembatalanJanjiController::class, 'index'])->name('pembatalan.index');
+    Route::post('/pembatalan-janji/{pembatalan}/setujui', [PembatalanJanjiController::class, 'setujui'])->name('pembatalan.setujui');
+    Route::post('/pembatalan-janji/{pembatalan}/tolak', [PembatalanJanjiController::class, 'tolak'])->name('pembatalan.tolak');
 });
 
 // Pembayaran kunjungan: khusus petugas (admin hanya melihat laporan pembayaran).

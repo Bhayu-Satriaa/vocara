@@ -197,4 +197,112 @@ class BookingServiceTest extends TestCase
 
         $this->booking->buat($pasien->refresh(), $dokter, $this->seninDepan(), '08:00');
     }
+
+    public function test_data_diri_dengan_janji_aktif_tidak_bisa_membuat_janji_baru(): void
+    {
+        $dokter = $this->dokter();
+        $pasien = $this->pasien();
+        $tanggal = $this->seninDepan();
+
+        $this->booking->buat($pasien, $dokter, $tanggal, '08:00');
+
+        try {
+            $this->booking->buat($pasien, $dokter, $tanggal, '08:30');
+            $this->fail('janji kedua seharusnya ditolak selama janji pertama masih aktif');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('janji', $e->errors());
+        }
+
+        $this->assertSame(1, Visit::query()->where('patient_id', $pasien->id)->count());
+    }
+
+    public function test_janji_baru_bisa_dibuat_setelah_janji_sebelumnya_selesai_atau_batal(): void
+    {
+        $dokter = $this->dokter();
+        $pasien = $this->pasien();
+        $tanggal = $this->seninDepan();
+
+        $pertama = $this->booking->buat($pasien, $dokter, $tanggal, '08:00');
+        $pertama->update(['status' => 'selesai']);
+
+        $kedua = $this->booking->buat($pasien, $dokter, $tanggal, '08:30');
+        $kedua->update(['status' => 'batal']);
+
+        $ketiga = $this->booking->buat($pasien, $dokter, $tanggal, '09:00');
+
+        $this->assertSame('booking', $ketiga->status);
+        $this->assertSame(3, Visit::query()->where('patient_id', $pasien->id)->count());
+    }
+
+    public function test_semua_status_aktif_memblokir_janji_baru(): void
+    {
+        $dokter = $this->dokter();
+        $tanggal = $this->seninDepan();
+
+        foreach (BookingService::STATUS_AKTIF as $i => $status) {
+            $pasien = $this->pasien("status{$i}@klinik.test");
+
+            Visit::query()->create([
+                'patient_id' => $pasien->id,
+                'doctor_id' => $dokter->id,
+                'poli_id' => $dokter->poli_id,
+                'tgl_kunjungan' => $tanggal,
+                'jam' => sprintf('06:%02d', $i),
+                'status' => $status,
+                'sumber' => 'online',
+            ]);
+
+            try {
+                $this->booking->buat($pasien, $dokter, $tanggal, '08:00');
+                $this->fail("status {$status} seharusnya memblokir janji baru");
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('janji', $e->errors());
+            }
+        }
+    }
+
+    public function test_janji_aktif_yang_tanggalnya_sudah_lewat_tetap_memblokir(): void
+    {
+        $dokter = $this->dokter();
+        $pasien = $this->pasien();
+
+        Visit::query()->create([
+            'patient_id' => $pasien->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $dokter->poli_id,
+            'tgl_kunjungan' => Carbon::yesterday()->toDateString(),
+            'jam' => '08:00',
+            'status' => 'booking',
+            'sumber' => 'online',
+        ]);
+
+        try {
+            $this->booking->buat($pasien, $dokter, $this->seninDepan(), '08:00');
+            $this->fail('janji aktif yang sudah lewat tanggal tetap memblokir sampai diselesaikan');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('janji', $e->errors());
+        }
+    }
+
+    public function test_batas_janji_aktif_hanya_berlaku_untuk_data_diri_yang_bersangkutan(): void
+    {
+        $dokter = $this->dokter();
+        $pasienA = $this->pasien();
+        $pasienB = Patient::query()->create([
+            'user_id' => $pasienA->user_id,
+            'nama_lengkap' => 'Sari Santoso',
+            'hubungan_keluarga' => 'anak',
+            'no_wa' => '081299998888',
+            'tgl_lahir' => '2018-01-01',
+            'jenis_kelamin' => 'P',
+            'verification_status' => 'terverifikasi',
+        ]);
+        $tanggal = $this->seninDepan();
+
+        $this->booking->buat($pasienA, $dokter, $tanggal, '08:00');
+        $kedua = $this->booking->buat($pasienB, $dokter, $tanggal, '08:30');
+
+        $this->assertSame($pasienB->id, $kedua->patient_id);
+        $this->assertSame(2, Visit::query()->whereIn('patient_id', [$pasienA->id, $pasienB->id])->count());
+    }
 }
