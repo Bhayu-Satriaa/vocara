@@ -20,13 +20,13 @@ Keterangan status:
 
 | Fitur | Rincian pemakaian | Status | Pemilik |
 |---|---|---|---|
-| Chatbot AI | Pasien: FAQ klinik, bantu booking, triase awal + saran poli. Admin: kelola basis pengetahuan + lihat riwayat percakapan. Dokter: melihat ringkasan triase sebelum pasien masuk | 🔜 Direncanakan | Jian |
+| Chatbot AI | Pasien: FAQ klinik + bantu buat janji temu (tidak memilihkan poli berdasarkan keluhan). Admin: kelola basis pengetahuan + lihat riwayat percakapan. Dokter: melihat ringkasan triase sebelum pasien masuk | 🔜 Direncanakan | Jian |
 | AI Speech — TTS | Panggilan nomor antrean oleh petugas; pembacaan jawaban chatbot untuk pasien | 🔜 Direncanakan | Jian |
 | AI Speech — STT | Dikte catatan SOAP oleh dokter; pasien berbicara ke chatbot | 🔜 Direncanakan | Jian |
 | QR code pasien | Registrasi & check-in, buka rekam medis (dokter), serah obat (apoteker) | ✅ Sudah jadi (kartu QR + scan petugas/dokter/apoteker + verifikasi KTP) | Jian (modul petugas), Royan (scan dokter & apoteker) |
 
 Aturan mengikat: **chatbot bukan pengganti dokter** — disclaimer wajib tampil pada
-triase dan saran, keputusan medis tetap di tangan dokter.
+informasi/FAQ dan membuat janji temu; dilarang keras membantu memilih poli berdasarkan keluhan; keputusan medis tetap di tangan dokter.
 
 ## 2. Fitur inti per role
 
@@ -41,7 +41,7 @@ triase dan saran, keputusan medis tetap di tangan dokter.
 | Booking jadwal dokter (pilih jam dari slot dokter) | ✅ Sudah jadi — `/janji-temu` + `/janji-saya` |
 | Booking untuk anggota keluarga lain | ✅ Sudah jadi (pilih data diri di form janji temu) |
 | Lihat antrean, riwayat kunjungan, resep, tagihan | 🔜 Direncanakan |
-| Chatbot (FAQ, bantu booking, triase awal) + bicara ke chatbot | 🔜 Direncanakan (Jian) |
+| Chatbot (FAQ, bantu buat janji temu) + bicara ke chatbot | 🔜 Direncanakan (Jian) |
 
 ### Petugas pendaftaran
 
@@ -68,7 +68,7 @@ mengelola **laporan pembayaran** (hanya baca).
 | Input pemeriksaan format SOAP + tanda vital | ✅ Sudah jadi — `/dokter/kunjungan/{id}/periksa` |
 | Diagnosis memakai ICD-10 | ✅ Sudah jadi — pilih dari daftar atau ketik manual (kode + nama) |
 | Resep elektronik (teks bebas: nama obat, dosis, aturan pakai) | ✅ Sudah jadi — lanjut ke antrean apoteker |
-| Dikte catatan SOAP (STT) + ringkasan triase chatbot | 🔜 Direncanakan (Jian) |
+| Dikte catatan SOAP (STT) + ringkasan keluhan dari chatbot | 🔜 Direncanakan (Jian) |
 
 ### Apoteker
 

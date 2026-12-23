@@ -42,8 +42,9 @@ Tabel bawaan Laravel (`sessions`, `password_reset_tokens`, `jobs`, `cache`,
   (lihat `docs/DECISIONS.md`).
 - Setiap scan QR tercatat di `qr_scan_logs`; aktivitas lain (termasuk akses rekam medis)
   di `activity_logs`.
-- Percakapan chatbot: `chat_conversations` → `chat_messages`; hasil triase di
-  `triage_results`; log suara di `speech_logs`.
+- Percakapan chatbot: `chat_conversations` → `chat_messages`; `triage_results`
+  tidak dipakai (chatbot dilarang membantu memilihkan poli berdasarkan keluhan);
+  log suara di `speech_logs`.
 
 Arah relasi di atas mengikuti penamaan tabel; nama kolom foreign key yang tepat
 **verifikasi di `klinik_schema.sql`** — jangan mengarang nama kolom.

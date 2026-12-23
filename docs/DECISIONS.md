@@ -24,7 +24,7 @@ tim membatalkannya secara eksplisit di sini.
 | Surat sakit | **Dikesampingkan** | Bukan bagian scope saat ini; jangan ditambahkan kecuali diminta ulang |
 | Harga layanan & obat | Disalin ke `visit_services.harga` dan `prescription_items.harga` saat transaksi | Menjaga riwayat transaksi tetap benar walau tarif master berubah |
 | Input hasil dikte | Ditandai `medical_records.diinput_via_suara` | Jejak asal data untuk audit |
-| Peran chatbot | **Bukan pengganti dokter** | Disclaimer wajib pada triase dan saran; keputusan medis tetap di tangan dokter |
+| Peran chatbot | **Hanya informasi/FAQ klinik dan membuat janji temu; bukan pengganti dokter** | **Dilarang keras** membantu memilihkan poli berdasarkan keluhan/gejala. Disclaimer wajib; keputusan medis tetap di tangan dokter |
 | Akses rekam medis | Kontrol akses per role + pencatatan di `activity_logs` | Rekam medis data sensitif |
 | Konvensi teknis | Migrasi, Eloquent, policy/middleware per role, Blade + Tailwind | Mengikuti konvensi Laravel |
 | Dashboard staf | Back office memakai **Filament v5** di `/admin` (keputusan Jian: "biar cepat, nanti kita redesign") | Menghemat waktu; resource Filament dibatasi per role (`canAccess`), akses panel hanya untuk staf aktif (`canAccessPanel`). Halaman admin Blade lama sudah dihapus. Tampilan masih tema bawaan, redesign menyusul |

@@ -8,8 +8,8 @@
             <div>
                 <h1 class="text-xl font-semibold text-ink">Tanya chatbot</h1>
                 <p class="mt-1 text-sm text-muted">
-                    Tanya soal pendaftaran, kartu QR, jadwal, atau layanan klinik — sekaligus
-                    bisa minta dibuatkan janji temu.
+                    Tanyakan informasi/FAQ klinik (pendaftaran, kartu QR, jadwal, layanan) atau
+                    buat janji temu. Chatbot tidak memilihkan poli berdasarkan keluhan.
                 </p>
             </div>
 
