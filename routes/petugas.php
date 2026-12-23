@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Petugas\AntreanController;
 use App\Http\Controllers\Petugas\PasienController;
+use App\Http\Controllers\Petugas\PembayaranController;
 use App\Http\Controllers\Petugas\PemindaianQrController;
 use App\Http\Controllers\Petugas\VerifikasiController;
 use Illuminate\Support\Facades\Route;
@@ -29,4 +30,12 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('dashboard')->name('pe
     Route::post('/antrean/{visit}/panggil', [AntreanController::class, 'panggil'])->name('antrean.panggil');
     Route::post('/antrean/{visit}/batal', [AntreanController::class, 'batal'])->name('antrean.batal');
     Route::post('/antrean/{visit}/konfirmasi', [AntreanController::class, 'konfirmasiBooking'])->name('antrean.konfirmasi');
+});
+
+// Pembayaran kunjungan: khusus petugas (admin hanya melihat laporan pembayaran).
+Route::middleware(['auth', 'role:petugas'])->prefix('dashboard')->name('petugas.')->group(function () {
+    Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
+    Route::get('/pembayaran/{visit}', [PembayaranController::class, 'show'])->name('pembayaran.show');
+    Route::post('/pembayaran/{visit}/bayar', [PembayaranController::class, 'bayar'])->name('pembayaran.bayar');
+    Route::get('/pembayaran/{visit}/kwitansi', [PembayaranController::class, 'kwitansi'])->name('pembayaran.kwitansi');
 });

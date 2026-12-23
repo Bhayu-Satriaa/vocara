@@ -121,6 +121,25 @@ class LaporanAdminTest extends TestCase
         $this->assertStringContainsString('"Poli Umum",1,0,1', $csv);
     }
 
+    public function test_cetak_laporan_menampilkan_rekap_siap_print(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+        $poli = $this->poli('Poli Umum');
+        $dokter = $this->dokter($poli, 'dr. Umum');
+        $this->kunjungan($dokter, today()->toDateString(), 'menunggu');
+
+        $this->actingAs($admin)->get(route('admin.laporan.cetak', [
+            'dari' => today()->toDateString(),
+            'sampai' => today()->toDateString(),
+        ]))->assertOk()
+            ->assertSee('Laporan rekap kunjungan per poli')
+            ->assertSee('Poli Umum');
+
+        $this->actingAs(User::factory()->role('petugas')->create())
+            ->get(route('admin.laporan.cetak'))
+            ->assertForbidden();
+    }
+
     public function test_halaman_laporan_tertutup_untuk_selain_admin(): void
     {
         $petugas = User::factory()->role('petugas')->create();
