@@ -116,6 +116,7 @@
             $menu[] = ['label' => 'Data pasien', 'href' => route('admin.pasien.index'), 'ikon' => 'user', 'aktif' => request()->routeIs('admin.pasien*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Scan QR pasien', 'href' => route('petugas.scan'), 'ikon' => 'scan', 'aktif' => request()->routeIs('petugas.scan*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Antrean', 'href' => route('petugas.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('petugas.antrean*', 'petugas.verifikasi*'), 'grup' => 'Pendaftaran'];
+            $menu[] = ['label' => 'Pembatalan janji', 'href' => route('petugas.pembatalan.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('petugas.pembatalan*'), 'grup' => 'Pendaftaran', 'badge' => \App\Models\PembatalanJanji::query()->where('status', 'menunggu')->count()];
             $menu[] = ['label' => 'Data master', 'href' => route('admin.data-master.index', 'poli'), 'ikon' => 'laporan', 'aktif' => request()->routeIs('admin.data-master*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Jadwal dokter', 'href' => route('admin.jadwal-dokter.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('admin.jadwal-dokter*'), 'grup' => 'Kelola'];
             $menu[] = ['label' => 'Akun staf', 'href' => route('admin.akun-staf.index'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('admin.akun-staf*'), 'grup' => 'Kelola'];
@@ -129,6 +130,7 @@
             $menu[] = ['label' => 'Pasien walk-in', 'href' => route('petugas.pasien.create'), 'ikon' => 'user-plus', 'aktif' => request()->routeIs('petugas.pasien*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Antrean', 'href' => route('petugas.antrean.index'), 'ikon' => 'antrean', 'aktif' => request()->routeIs('petugas.antrean*', 'petugas.verifikasi*'), 'grup' => 'Pendaftaran', 'badge' => $nMenunggu];
             $menu[] = ['label' => 'Konfirmasi booking', 'href' => route('petugas.booking.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('petugas.booking*'), 'grup' => 'Pendaftaran'];
+            $menu[] = ['label' => 'Pembatalan janji', 'href' => route('petugas.pembatalan.index'), 'ikon' => 'kalender', 'aktif' => request()->routeIs('petugas.pembatalan*'), 'grup' => 'Pendaftaran', 'badge' => \App\Models\PembatalanJanji::query()->where('status', 'menunggu')->count()];
             $menu[] = ['label' => 'Pembayaran', 'href' => route('petugas.pembayaran.index'), 'ikon' => 'kartu', 'aktif' => request()->routeIs('petugas.pembayaran*'), 'grup' => 'Pendaftaran'];
             $menu[] = ['label' => 'Panggil antrean', 'href' => route('petugas.panggil.index'), 'ikon' => 'panggil', 'aktif' => request()->routeIs('petugas.panggil*'), 'grup' => 'AI'];
         } elseif ($user->punyaRole('dokter')) {
@@ -152,7 +154,7 @@
     {{-- Mobile: sidebar digeser keluar layar; backdrop menutup sisa layar saat drawer terbuka. --}}
     <div id="backdrop-sidebar" class="sidebar-backdrop" aria-hidden="true"></div>
 
-    <aside id="sidebar-nav" class="sidebar fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col overflow-hidden px-4 pt-6 pb-6 max-lg:w-[280px] max-lg:overflow-y-auto"
+    <aside id="sidebar-nav" class="sidebar fixed inset-y-0 left-0 z-40 flex w-[240px] flex-col overflow-hidden px-4 pt-6 pb-4 max-lg:w-[280px]"
            aria-label="Navigasi utama">
         <div class="brand flex items-center gap-2.5">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-white/15 text-white">
@@ -163,19 +165,19 @@
                 <span class="block text-[11.5px] leading-[1.4] whitespace-nowrap text-white/70">Sistem Klinik Kesehatan</span>
             </span>
             <button id="tutup-sidebar" type="button" aria-label="Tutup menu"
-                    class="ml-auto hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10 max-lg:flex">
+                    class="ml-auto hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10 max-lg:flex">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
             </button>
         </div>
 
         <div class="mt-[33px] h-px w-full shrink-0 bg-white/15"></div>
 
-        <nav class="mt-2.5 flex min-h-0 flex-1 flex-col gap-2.5 max-lg:overflow-y-auto">
+        <nav class="nav-sidebar mt-2.5 flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain pr-1 pb-2">
             @foreach ($menuPerGrup as $grup => $items)
                 @if (! $loop->first)
                     <div class="pemisah-grup h-px w-full shrink-0 bg-white/15"></div>
                 @endif
-                <div class="flex flex-col gap-0.5">
+                <div class="flex shrink-0 flex-col gap-0.5">
                     <p class="nav-section px-3 pt-2 pb-1 text-[12px] leading-[1.4] font-medium text-white/70">{{ $grup }}</p>
                     @foreach ($items as $item)
                         <a href="{{ $item['href'] }}" data-label="{{ $item['label'] }}"
@@ -229,9 +231,9 @@
 
     <div class="main min-h-screen bg-surface lg:ml-[240px]">
         {{-- Topbar mobile 64px: tombol menu + chip profil --}}
-        <header class="flex h-16 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
+        <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
             <button id="buka-sidebar" type="button" aria-controls="sidebar-nav" aria-expanded="false" aria-label="Buka menu"
-                    class="flex h-9 w-9 items-center justify-center rounded-lg text-ink hover:bg-slate-50">
+                    class="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:bg-slate-50">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
 
@@ -245,7 +247,7 @@
             </div>
         </header>
 
-        <div class="px-4 pt-7 pb-14 lg:px-9 lg:pt-7 lg:pb-8">
+        <div class="px-4 pt-7 pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:px-9 lg:pt-7 lg:pb-8">
             {{-- Topbar desktop 56px: ciutkan sidebar + pencarian + notifikasi + profil --}}
             <div class="hidden lg:block">
                 <div class="flex h-14 items-center justify-between gap-4">

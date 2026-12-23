@@ -186,7 +186,7 @@ html {
     }
 }
 
-/* ---------- Sidebar biru 240px (desktop) / drawer 280px (mobile) ----------
+/* Sidebar biru 240px (desktop) / drawer 280px (mobile) ----------
    State mengecil disimpan di <html data-collapsed> oleh skrip inline di
    layouts/app.blade.php sebelum paint. Drawer mobile memakai <html data-drawer>. */
 .sidebar {
@@ -194,6 +194,13 @@ html {
     color: #fff;
     transition: width .22s ease, padding .22s ease;
 }
+/* Menu sidebar selalu bisa discroll bila jumlah item melebihi tinggi layar,
+   tetapi scrollbar-nya disembunyikan agar tampilan sidebar tetap bersih. */
+.nav-sidebar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.nav-sidebar::-webkit-scrollbar { display: none; }
 [data-collapsed] .sidebar { width: 76px; padding-inline: 12px; }
 .main { transition: margin-left .22s ease; }
 @media (min-width: 1024px) {
@@ -285,7 +292,7 @@ a, button, input, select, textarea {
    tombol hamburger. Backdrop menutup sisa layar (scrim 55%). */
 .sidebar-backdrop { display: none; }
 @media (max-width: 1023px) {
-    .sidebar { width: 280px; transform: translateX(-100%); transition: transform .22s ease; }
+    .sidebar { width: min(280px, 85vw); transform: translateX(-100%); transition: transform .22s ease; }
     [data-drawer] .sidebar { transform: none; box-shadow: 0 12px 40px rgba(15, 23, 42, .28); }
     [data-drawer] .sidebar-backdrop {
         display: block; position: fixed; inset: 0; z-index: 30; background: rgba(15, 23, 42, .55);
