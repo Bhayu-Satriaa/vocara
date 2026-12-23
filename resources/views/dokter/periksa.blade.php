@@ -90,6 +90,10 @@
                     <h2 class="text-[15px] font-semibold tracking-tight text-ink">Informasi kunjungan</h2>
                     <dl class="mt-3 space-y-2.5 text-xs">
                         <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Tanggal</dt>
+                            <dd class="text-[12.5px] font-medium text-ink">{{ $visit->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') }} · {{ $visit->jam ? substr($visit->jam, 0, 5) : '-' }} WITA</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
                             <dt class="text-muted">No. antrean</dt>
                             <dd class="font-mono text-[13px] font-bold text-ink">#{{ $visit->no_antrian ?? '-' }}</dd>
                         </div>

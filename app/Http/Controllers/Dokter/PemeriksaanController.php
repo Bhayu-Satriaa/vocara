@@ -54,6 +54,7 @@ class PemeriksaanController extends Controller
             ->where('patient_id', $visit->patient_id)
             ->where('id', '!=', $visit->id)
             ->whereHas('medicalRecord')
+            ->whereDate('tgl_kunjungan', '<', today())
             ->orderByDesc('tgl_kunjungan')
             ->orderByDesc('id')
             ->limit(10)
@@ -218,6 +219,7 @@ class PemeriksaanController extends Controller
         $daftar = Visit::with(['patient', 'medicalRecord.diagnoses.disease', 'prescription'])
             ->where('doctor_id', $dokter->id)
             ->whereHas('medicalRecord')
+            ->whereDate('tgl_kunjungan', '<', today())
             ->when($q !== '', function ($query) use ($q) {
                 $query->whereHas('patient', function ($pasien) use ($q) {
                     $pasien->where('nama_lengkap', 'like', "%{$q}%")
