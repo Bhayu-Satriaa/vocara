@@ -194,6 +194,35 @@ class KunjunganPasienTest extends TestCase
             ->assertSee('Menunggu tagihan dari kasir');
     }
 
+    public function test_data_polling_antrean_mengikuti_status_terkini_profil_aktif(): void
+    {
+        $dokter = $this->dokter();
+        [$user, $aktif] = $this->pasien();
+        [, $keluarga] = $this->pasien('Anak Budi', 'keluarga@klinik.test');
+        $keluarga->update(['user_id' => $user->id]);
+        $keluarga->jadikanUtama();
+
+        $visit = $this->kunjungan($keluarga, $dokter, ['no_antrian' => 7, 'status' => 'menunggu']);
+        $this->kunjungan($aktif, $dokter, ['jam' => '08:30', 'no_antrian' => 8, 'status' => 'menunggu']);
+        $this->kunjungan($keluarga, $dokter, ['tgl_kunjungan' => today()->subDay()->toDateString(), 'status' => 'selesai']);
+
+        $this->actingAs($user)
+            ->getJson(route('pasien.antrean.data'))
+            ->assertOk()
+            ->assertJsonCount(1, 'kunjungan')
+            ->assertJsonPath('kunjungan.0.id', $visit->id)
+            ->assertJsonPath('kunjungan.0.status', 'menunggu')
+            ->assertJsonPath('kunjungan.0.no_antrian', 7);
+
+        // Petugas memanggil → status berubah, polling berikutnya melihat status baru.
+        $visit->update(['status' => 'diperiksa']);
+
+        $this->actingAs($user)
+            ->getJson(route('pasien.antrean.data'))
+            ->assertOk()
+            ->assertJsonPath('kunjungan.0.status', 'diperiksa');
+    }
+
     public function test_halaman_kunjungan_butuh_profil_lengkap(): void
     {
         $baru = User::factory()->pasien()->create(['email' => 'baru@klinik.test']);

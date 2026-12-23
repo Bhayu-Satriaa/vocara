@@ -58,6 +58,20 @@ return [
         'batas_per_hari' => (int) env('CHAT_BATAS_PER_HARI', 60),
     ],
 
+    /*
+    | TTS native untuk panggilan antrean: endpoint /v1/audio/speech 9Router
+    | (model Gemini TTS, suara Kore/Puck). Kalau gateway mati, halaman memakai
+    | Web Speech API browser sebagai cadangan.
+    */
+    'tts' => [
+        'base_url' => env('TTS_BASE_URL', env('LLM_BASE_URL', 'http://127.0.0.1:20128/v1')),
+        'key' => env('TTS_API_KEY', env('LLM_API_KEY', '9router-lokal')),
+        'model' => env('TTS_MODEL', 'gemini/gemini-2.5-flash-preview-tts'),
+        'voice' => env('TTS_VOICE', 'Kore'),
+        'voice_laki' => env('TTS_VOICE_PRIA', 'Puck'),
+        'timeout' => (int) env('TTS_TIMEOUT', 25),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

@@ -55,6 +55,10 @@ Route::middleware(['auth', 'role:pasien'])->group(function () {
     Route::get('/antrean-saya', [KunjunganController::class, 'antrean'])
         ->middleware('profil')
         ->name('pasien.antrean');
+    // Data ringkas untuk polling status antrean di halaman /antrean-saya.
+    Route::get('/antrean-saya/data', [KunjunganController::class, 'antreanData'])
+        ->middleware('profil')
+        ->name('pasien.antrean.data');
     Route::get('/riwayat-kunjungan', [KunjunganController::class, 'riwayat'])
         ->middleware('profil')
         ->name('pasien.riwayat');

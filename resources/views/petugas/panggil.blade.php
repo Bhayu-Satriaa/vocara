@@ -18,7 +18,7 @@
                     <p class="mt-1 text-[14px] font-semibold text-ink">{{ $sedang->patient?->nama_lengkap ?? 'Pasien' }} · {{ $sedang->poli?->nama ?? 'Poli' }}</p>
                     <p class="mt-1 text-[13px] text-muted">Panggilan diputar otomatis lewat pengeras suara.</p>
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <button type="button" class="btn-secondary btn-sm" data-ulang
+                        <button type="button" class="btn-secondary btn-sm" data-ulang="{{ $sedang->id }}"
                                 data-teks="Nomor antrean {{ $sedang->no_antrian ?? '-' }}, atas nama {{ $sedang->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $sedang->poli?->nama ?? 'ruang pemeriksaan' }}.">
                             Ulangi panggilan
                         </button>
@@ -86,7 +86,7 @@
                         <span class="block text-[12px] leading-[1.45] text-muted">TTS membacakan nomor antrean dan poli tujuan.</span>
                     </span>
                 </label>
-                <p class="text-[12px] leading-[1.45] text-faint">Suara memakai Web Speech API browser; daftar suara mengikuti perangkat.</p>
+                <p class="text-[12px] leading-[1.45] text-faint">Suara native: Gemini TTS (Kore / Puck) lewat gateway 9Router. Kalau server suara tidak tersedia, otomatis kembali ke Web Speech API browser.</p>
             </div>
         </section>
     </div>
@@ -116,25 +116,55 @@
                     return cocok || kandidat[0] || null;
                 };
 
-                const suarakan = (teks) => {
-                    if (!('speechSynthesis' in window)) return alert('Browser belum mendukung panggilan suara otomatis.');
+                const suarakanBrowser = (teks) => new Promise((resolve) => {
+                    if (!('speechSynthesis' in window)) return resolve();
                     window.speechSynthesis.cancel();
                     const u = new SpeechSynthesisUtterance(teks);
                     u.lang = bahasa.value;
                     const suara = pilihSuara();
                     if (suara) u.voice = suara;
                     u.rate = 0.95;
+                    u.onend = resolve;
+                    u.onerror = resolve;
                     window.speechSynthesis.speak(u);
+                });
+
+                // TTS native (Gemini TTS lewat 9Router). Gagal → cadangan Web Speech browser.
+                const suarakan = async (visitId, teks) => {
+                    if (visitId) {
+                        try {
+                            const jawab = await fetch(`/dashboard/antrean/${visitId}/suara?jenis=${encodeURIComponent(jenis.value)}`, {
+                                headers: { 'Accept': 'audio/mpeg' },
+                            });
+                            if (!jawab.ok) throw new Error('tts native gagal');
+                            const url = URL.createObjectURL(await jawab.blob());
+                            const audio = new Audio(url);
+                            await new Promise((resolve, reject) => {
+                                audio.onended = resolve;
+                                audio.onerror = reject;
+                                audio.play().catch(reject);
+                            }).finally(() => URL.revokeObjectURL(url));
+                            return;
+                        } catch (e) {}
+                    }
+                    await suarakanBrowser(teks);
                 };
 
-                document.querySelectorAll('[data-ulang]').forEach((btn) => btn.addEventListener('click', () => suarakan(btn.dataset.teks || '')));
+                document.querySelectorAll('[data-ulang]').forEach((btn) => btn.addEventListener('click', () => suarakan(btn.dataset.ulang, btn.dataset.teks || '')));
                 document.querySelectorAll('[data-panggil]').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        if (otomatis.checked) suarakan(btn.dataset.teks || '');
-                        fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
+                    btn.addEventListener('click', async () => {
+                        const teks = btn.dataset.teks || '';
+                        btn.disabled = true;
+                        const catat = fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
                             method: 'POST',
                             headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
-                        }).then(() => setTimeout(() => window.location.reload(), 600)).catch(() => {});
+                        }).catch(() => {});
+                        if (otomatis.checked) {
+                            btn.textContent = 'Menyiapkan suara…';
+                            await suarakan(btn.dataset.panggil, teks);
+                        }
+                        await catat;
+                        window.location.reload();
                     });
                 });
             })();

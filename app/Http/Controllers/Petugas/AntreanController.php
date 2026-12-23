@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Poli;
 use App\Models\Visit;
+use App\Services\PenyuaraAntrean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -295,13 +297,7 @@ class AntreanController extends Controller
     {
         $pasien = $visit->patient;
         $poli = $visit->poli;
-
-        $pesanSuara = sprintf(
-            'Nomor antrean %s, atas nama %s, silakan menuju %s.',
-            $visit->no_antrian ?? '-',
-            $pasien->nama_lengkap,
-            $poli ? $poli->nama : 'ruang pemeriksaan'
-        );
+        $pesanSuara = $this->pesanPanggilan($visit);
 
         ActivityLog::catat(
             'panggil_antrean',
@@ -314,12 +310,44 @@ class AntreanController extends Controller
                 'success' => true,
                 'message' => "Antrean #{$visit->no_antrian} dipanggil.",
                 'teks_suara' => $pesanSuara,
+                'suara_url' => route('petugas.antrean.suara', $visit),
             ]);
         }
 
         return back()
             ->with('sukses', "Memanggil antrean #{$visit->no_antrian} ({$pasien->nama_lengkap}).")
-            ->with('panggilan_suara', $pesanSuara);
+            ->with('panggilan_suara', $pesanSuara)
+            ->with('panggilan_visit', $visit->id);
+    }
+
+    /**
+     * Audio TTS native untuk panggilan antrean (Gemini TTS lewat 9Router).
+     * Gagal → 503 supaya halaman jatuh ke Web Speech API browser.
+     */
+    public function suara(Request $request, Visit $visit, PenyuaraAntrean $penyuara): Response|JsonResponse
+    {
+        $jenis = $request->query('jenis') === 'laki' ? 'laki' : 'perempuan';
+        $hasil = $penyuara->buat($this->pesanPanggilan($visit), $jenis);
+
+        if ($hasil === null) {
+            return response()->json(['pesan' => 'TTS native tidak tersedia.'], 503);
+        }
+
+        return response($hasil['audio'], 200, [
+            'Content-Type' => $hasil['tipe'],
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
+    /** Kalimat panggilan yang dibacakan untuk satu kunjungan. */
+    private function pesanPanggilan(Visit $visit): string
+    {
+        return sprintf(
+            'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+            $visit->no_antrian ?? '-',
+            $visit->patient?->nama_lengkap ?? 'pasien',
+            $visit->poli?->nama ?? 'ruang pemeriksaan'
+        );
     }
 
     /**

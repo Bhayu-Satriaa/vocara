@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Prescription;
 use App\Models\Visit;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -30,6 +31,32 @@ class KunjunganController extends Controller
             : collect();
 
         return view('pasien.antrean', ['pasien' => $pasien, 'kunjungan' => $kunjungan]);
+    }
+
+    /**
+     * Data ringkas antrean aktif hari ini untuk polling halaman /antrean-saya.
+     * Dipakai JS supaya status & nomor antrean pasien ikut berubah tanpa refresh manual.
+     */
+    public function antreanData(Request $request): JsonResponse
+    {
+        $pasien = $request->user()->profilAktif();
+
+        $kunjungan = $pasien
+            ? Visit::query()
+                ->where('patient_id', $pasien->id)
+                ->whereDate('tgl_kunjungan', today())
+                ->whereIn('status', ['booking', 'menunggu', 'diperiksa', 'farmasi', 'pembayaran'])
+                ->orderBy('jam')
+                ->get(['id', 'status', 'no_antrian'])
+            : collect();
+
+        return response()->json([
+            'kunjungan' => $kunjungan->map(fn (Visit $v) => [
+                'id' => $v->id,
+                'status' => $v->status,
+                'no_antrian' => $v->no_antrian,
+            ])->values(),
+        ]);
     }
 
     public function riwayat(Request $request): View
