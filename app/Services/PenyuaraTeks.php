@@ -29,7 +29,12 @@ class PenyuaraTeks
             : (string) config('services.tts.voice');
 
         $kunci = 'tts.teks.'.md5($teks.'|'.$suara.'|'.config('services.tts.model').'|'.config('services.tts.base_url'));
-        $tersimpan = Cache::get($kunci);
+        // Cache tidak boleh menggagalkan TTS: kalau store cache bermasalah, tetap sintesis.
+        try {
+            $tersimpan = Cache::get($kunci);
+        } catch (\Throwable $e) {
+            $tersimpan = null;
+        }
 
         if (is_array($tersimpan)) {
             return [
@@ -65,7 +70,11 @@ class PenyuaraTeks
         $tipe = (string) (strtok((string) ($respon->header('Content-Type') ?: 'audio/wav'), ';') ?: 'audio/wav');
         $audio = $respon->body();
 
-        Cache::put($kunci, ['audio' => base64_encode($audio), 'tipe' => $tipe], now()->addMinutes(self::TTL_MENIT));
+        try {
+            Cache::put($kunci, ['audio' => base64_encode($audio), 'tipe' => $tipe], now()->addMinutes(self::TTL_MENIT));
+        } catch (\Throwable $e) {
+            // abaikan: cache hanya penghemat panggilan model
+        }
 
         return ['audio' => $audio, 'tipe' => $tipe];
     }

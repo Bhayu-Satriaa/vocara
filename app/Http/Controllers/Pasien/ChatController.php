@@ -232,7 +232,7 @@ class ChatController extends Controller
     public function suaraTts(Request $request, PenyuaraTeks $penyuara): Response|JsonResponse
     {
         $data = $request->validate([
-            'teks' => ['required', 'string', 'max:1000'],
+            'teks' => ['required', 'string', 'max:2000'],
         ]);
 
         $hasil = $penyuara->buat($data['teks'], 'perempuan');

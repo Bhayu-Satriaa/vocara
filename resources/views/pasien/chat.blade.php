@@ -155,9 +155,10 @@
             // === TTS: bacakan jawaban bot ===
             // Coba TTS native (Gemini TTS lewat 9Router); kalau gagal pakai Web Speech browser.
             const audioCache = new Map();
+            const janjiTts = new Map();
 
-            const suarakanBrowser = (teks) => {
-                if (!suaraDidukung || !teks) return;
+            const suarakanBrowser = (teks) => new Promise((resolve) => {
+                if (!suaraDidukung || !teks) return resolve();
 
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(teks);
@@ -169,36 +170,65 @@
                 if (idVoice) u.voice = idVoice;
 
                 const mulai = Date.now();
-                u.onend = () => catatSuara('tts', teks, Math.round((Date.now() - mulai) / 1000));
+                const selesai = () => {
+                    catatSuara('tts', teks, Math.round((Date.now() - mulai) / 1000));
+                    resolve();
+                };
+                u.onend = selesai;
+                u.onerror = selesai;
                 window.speechSynthesis.speak(u);
+            });
+
+            const ambilAudioTts = (teks) => {
+                if (audioCache.has(teks)) return Promise.resolve(audioCache.get(teks));
+                if (!janjiTts.has(teks)) {
+                    const janji = fetch(form.dataset.tts, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'audio/mpeg',
+                            'X-CSRF-TOKEN': token(),
+                        },
+                        body: JSON.stringify({ teks }),
+                    })
+                        .then((jawab) => {
+                            if (!jawab.ok) throw new Error('tts native gagal');
+                            return jawab.blob();
+                        })
+                        .then((blob) => {
+                            const url = URL.createObjectURL(blob);
+                            audioCache.set(teks, url);
+                            if (audioCache.size > 20) {
+                                const [lama, alamat] = audioCache.entries().next().value;
+                                URL.revokeObjectURL(alamat);
+                                audioCache.delete(lama);
+                            }
+                            return url;
+                        })
+                        .catch((e) => {
+                            janjiTts.delete(teks);
+                            throw e;
+                        });
+                    janjiTts.set(teks, janji);
+                }
+                return janjiTts.get(teks);
             };
 
             const suarakan = async (teks) => {
                 if (!teks) return;
 
                 try {
-                    let url = audioCache.get(teks);
-                    if (!url) {
-                        const jawab = await fetch(form.dataset.tts, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'audio/mpeg',
-                                'X-CSRF-TOKEN': token(),
-                            },
-                            body: JSON.stringify({ teks }),
-                        });
-                        if (!jawab.ok) throw new Error('tts native gagal');
-                        url = URL.createObjectURL(await jawab.blob());
-                        audioCache.set(teks, url);
-                        if (audioCache.size > 20) {
-                            const [lama, alamat] = audioCache.entries().next().value;
-                            URL.revokeObjectURL(alamat);
-                            audioCache.delete(lama);
-                        }
+                    // Kalau audio sudah di-prefetch (hover/fokus), mainkan langsung tanpa await
+                    // supaya tidak kena blokir autoplay browser.
+                    let alamat = audioCache.get(teks);
+                    let audio;
+                    if (alamat) {
+                        audio = new Audio(alamat);
+                    } else {
+                        alamat = await ambilAudioTts(teks);
+                        audio = new Audio(alamat);
                     }
 
-                    const audio = new Audio(url);
                     const mulai = Date.now();
                     await new Promise((resolve, reject) => {
                         audio.onended = () => {
@@ -211,14 +241,42 @@
                     return;
                 } catch (e) {}
 
-                suarakanBrowser(teks);
+                await suarakanBrowser(teks);
             };
 
+            // Prefetch saat kursor menyentuh / fokus tombol 🔊.
+            const prefetchTts = (tombol) => {
+                const teks = tombol?.dataset?.teks || tombol?.previousElementSibling?.textContent || '';
+                if (teks) ambilAudioTts(teks).catch(() => {});
+            };
+            ['pointerover', 'focusin'].forEach((acara) => {
+                kotak.addEventListener(acara, (e) => {
+                    const tombol = e.target.closest?.('.btn-baca');
+                    if (tombol) prefetchTts(tombol);
+                });
+            });
+
             // Satu listener untuk semua tombol 🔊 (yang dirender server maupun yang baru).
-            kotak.addEventListener('click', (e) => {
+            kotak.addEventListener('click', async (e) => {
                 const tombol = e.target.closest('.btn-baca');
-                if (!tombol) return;
-                suarakan(tombol.dataset.teks || tombol.previousElementSibling?.textContent || '');
+                if (!tombol || tombol.dataset.sibuk === '1') return;
+
+                const teks = tombol.dataset.teks || tombol.previousElementSibling?.textContent || '';
+                if (!teks) return;
+
+                tombol.dataset.sibuk = '1';
+                const label = tombol.textContent;
+                tombol.textContent = '⏳';
+
+                try {
+                    await suarakan(teks);
+                    if (!suaraDidukung && !audioCache.has(teks)) {
+                        tampilGalatSuara('Suara tidak tersedia di browser ini dan server TTS tidak bisa dihubungi.');
+                    }
+                } finally {
+                    tombol.textContent = label;
+                    delete tombol.dataset.sibuk;
+                }
             });
 
             const pasangTombolBaca = (isi) => {
@@ -475,6 +533,54 @@
             let potonganSuara = [];
             let aliranMic = null;
             let sedangRekam = false;
+            let pemantauSuara = null;
+
+            const hentikanPemantau = () => {
+                if (pemantauSuara) {
+                    clearInterval(pemantauSuara);
+                    pemantauSuara = null;
+                }
+            };
+
+            // Berhenti otomatis saat pemakai selesai bicara (diam ~1,5 dtk) atau maks 20 dtk,
+            // supaya satu klik 🎤 → bicara → langsung terkirim seperti SpeechRecognition.
+            const pasangPemantauDiam = (stream) => {
+                hentikanPemantau();
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const sumber = ctx.createMediaStreamSource(stream);
+                    const analis = ctx.createAnalyser();
+                    analis.fftSize = 1024;
+                    sumber.connect(analis);
+                    const data = new Uint8Array(analis.fftSize);
+                    const mulai = Date.now();
+                    let diamSejak = Date.now();
+
+                    pemantauSuara = setInterval(() => {
+                        if (!sedangRekam) {
+                            hentikanPemantau();
+                            ctx.close?.();
+                            return;
+                        }
+                        analis.getByteTimeDomainData(data);
+                        let jumlah = 0;
+                        for (let i = 0; i < data.length; i++) {
+                            const v = (data[i] - 128) / 128;
+                            jumlah += v * v;
+                        }
+                        const rms = Math.sqrt(jumlah / data.length);
+                        const sekarang = Date.now();
+                        if (rms > 0.02) diamSejak = sekarang;
+                        const diamLama = sekarang - diamSejak;
+
+                        if ((sekarang - mulai > 1500 && diamLama > 1500) || sekarang - mulai > 20000) {
+                            hentikanPemantau();
+                            ctx.close?.();
+                            perekam?.stop();
+                        }
+                    }, 150);
+                } catch (e) {}
+            };
 
             const tampilGalatSuara = (pesan) => {
                 if (!papanGalat) return;
@@ -544,6 +650,7 @@
                     };
 
                     perekam.onstop = async () => {
+                        hentikanPemantau();
                         aliranMic?.getTracks().forEach((t) => t.stop());
                         aliranMic = null;
                         sedangRekam = false;
@@ -589,7 +696,9 @@
                     sedangRekam = true;
                     aturTombolMic(true, 'Berhenti merekam');
                     papanGalat?.classList.add('hidden');
+                    pasangPemantauDiam(aliranMic);
                 } catch (e) {
+                    hentikanPemantau();
                     // Izin mikrofon ditolak / MediaRecorder gagal → coba Web Speech browser.
                     mulaiDengarBrowser();
                 }
