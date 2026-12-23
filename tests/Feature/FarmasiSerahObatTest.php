@@ -428,10 +428,12 @@ class FarmasiSerahObatTest extends TestCase
 
         $apoteker = User::factory()->role('apoteker')->create();
 
-        // Tanpa filter dokter: kedua resep tampil.
+        // Tanpa filter dokter: kedua resep tampil + dropdown filter dokter ada di view.
         $this->actingAs($apoteker)
             ->get(route('apoteker.resep.index'))
             ->assertOk()
+            ->assertSee('name="dokter"', false)
+            ->assertSee('Semua dokter')
             ->assertSee('dr. Ayu')
             ->assertSee('dr. Beni');
 
