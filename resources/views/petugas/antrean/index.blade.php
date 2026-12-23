@@ -21,9 +21,18 @@
         $tabBiasa = 'border border-line bg-surface text-muted hover:text-ink';
     @endphp
 
-    <div class="mb-5">
-        <h1 class="page-title">Antrean</h1>
-        <p class="page-sub">Cari data pasien terdaftar sekaligus pantau antrean hari ini.</p>
+    <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="page-title">Antrean</h1>
+            <p class="page-sub">Cari data pasien terdaftar sekaligus pantau antrean hari ini.</p>
+        </div>
+        <a href="{{ route('petugas.layar.index') }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            Layar Ruang Tunggu
+        </a>
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">

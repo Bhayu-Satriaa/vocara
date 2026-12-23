@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Petugas\AntreanController;
+use App\Http\Controllers\Petugas\LayarAntreanController;
 use App\Http\Controllers\Petugas\PasienController;
 use App\Http\Controllers\Petugas\PembayaranController;
 use App\Http\Controllers\Petugas\PemindaianQrController;
@@ -26,6 +27,8 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('dashboard')->name('pe
     Route::post('/scan/{pasien}/checkin', [PemindaianQrController::class, 'checkin'])->name('scan.checkin');
 
     // Manajemen Antrean & Konfirmasi Booking (Tugas 4)
+    Route::get('/layar-ruang-tunggu', [LayarAntreanController::class, 'index'])->name('layar.index');
+    Route::get('/layar-ruang-tunggu/data', [LayarAntreanController::class, 'data'])->name('layar.data');
     Route::get('/konfirmasi-booking', [AntreanController::class, 'booking'])->name('booking.index');
     Route::get('/panggil-antrean', [AntreanController::class, 'panggilForm'])->name('panggil.index');
     Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean.index');
