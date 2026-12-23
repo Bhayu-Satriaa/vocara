@@ -82,6 +82,12 @@
                     <option value="{{ $poli->id }}" @selected((int) $filterPoli === $poli->id)>{{ $poli->nama }}</option>
                 @endforeach
             </select>
+            <select name="dokter" aria-label="Filter dokter" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+                <option value="">Semua dokter</option>
+                @foreach ($daftarDokter as $dok)
+                    <option value="{{ $dok->id }}" @selected((int) $filterDokter === $dok->id)>{{ $dok->user->name }} — {{ $dok->poli?->nama ?? 'Poli' }}</option>
+                @endforeach
+            </select>
             <select name="tanggal" aria-label="Filter tanggal" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                 <option value="hari_ini" @selected($filterTanggal === 'hari_ini')>Hari ini</option>
                 <option value="" @selected($filterTanggal === '')>7 hari terakhir</option>

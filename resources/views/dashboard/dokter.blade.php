@@ -7,7 +7,7 @@
         <div>
             <h1 class="page-title">Dashboard dokter</h1>
             <p class="page-sub">
-                Selamat datang, {{ $user->name }}@if ($dokterData && $dokterData['doctor']->poli) · {{ $dokterData['doctor']->poli->nama }}@endif @if ($dokterData && $dokterData['doctor']->spesialisasi) · {{ $dokterData['doctor']->spesialisasi }}@endif
+                Selamat datang, {{ $user->name }}
             </p>
         </div>
         <a href="{{ route('dokter.antrean.index') }}" class="btn-primary w-full justify-center sm:w-auto">
