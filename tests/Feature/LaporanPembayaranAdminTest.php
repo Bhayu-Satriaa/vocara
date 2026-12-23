@@ -79,6 +79,27 @@ class LaporanPembayaranAdminTest extends TestCase
             ->assertOk()->assertSee('Siti Aminah')->assertDontSee('Budi Santoso');
     }
 
+    public function test_ekspor_pdf_dan_excel_mengikuti_filter(): void
+    {
+        $admin = User::factory()->role('admin')->create();
+        $this->pembayaran('Budi Santoso', 'lunas', 'KW-001', 35000);
+        $this->pembayaran('Siti Aminah', 'belum_bayar', 'KW-002', 25000);
+
+        $filter = ['status' => 'lunas', 'cari' => 'Budi'];
+
+        $pdf = $this->actingAs($admin)->get(route('admin.laporan-pembayaran.pdf', $filter));
+        $pdf->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+
+        $excel = $this->actingAs($admin)->get(route('admin.laporan-pembayaran.excel', $filter));
+        $excel->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringStartsWith('PK', $excel->streamedContent());
+
+        $petugas = User::factory()->role('petugas')->create();
+        $this->actingAs($petugas)->get(route('admin.laporan-pembayaran.pdf'))->assertForbidden();
+        $this->actingAs($petugas)->get(route('admin.laporan-pembayaran.excel'))->assertForbidden();
+    }
+
     public function test_selain_admin_tidak_boleh_membuka(): void
     {
         $this->actingAs(User::factory()->role('petugas')->create())

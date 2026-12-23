@@ -149,3 +149,14 @@ dan consent pasien untuk penggunaan data oleh AI.
   bebas, stok ditunda).
 - **Ekspor laporan** — Selain CSV, laporan punya tampilan cetak ramah-print
   (`/dashboard/laporan/cetak`) tanpa menambah library PDF/Excel.
+
+
+## Ekspor laporan PDF & Excel
+
+- Paket baru (disetujui pemilik tugas): `barryvdh/laravel-dompdf` ^3.1 untuk PDF dari
+  Blade dan `phpoffice/phpspreadsheet` ^5.13 untuk `.xlsx` langsung. Di-commit terpisah
+  dari kode di `composer.json` / `composer.lock`.
+- Laporan kunjungan per poli dan laporan pembayaran admin masing-masing punya route
+  ekspor PDF dan Excel yang mengikuti filter aktif (`dari`/`sampai`, `status`/`cari`).
+  View PDF memakai HTML + CSS sederhana (tanpa Tailwind/Vite) karena DomPDF tidak
+  menjalankan aset modern. Ekspor CSV dan halaman cetak tetap dipertahankan.

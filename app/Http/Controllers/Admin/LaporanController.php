@@ -5,9 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Visit;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Font;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Laporan rekap kunjungan + penelusuran log aktivitas, satu halaman untuk admin. */
@@ -49,7 +55,65 @@ class LaporanController extends Controller
         ]);
     }
 
-    /** Tampilan laporan siap cetak (print browser); tidak menambah library PDF. */
+    /** Ekspor PDF rekap kunjungan per poli. */
+    public function pdf(Request $request): Response
+    {
+        [$dari, $sampai] = $this->rentang($request);
+        $rekap = $this->rekapKunjungan($dari, $sampai);
+
+        return Pdf::loadView('admin.laporan-pdf', [
+            'dari' => $dari->toDateString(),
+            'sampai' => $sampai->toDateString(),
+            'rekap' => $rekap,
+            'total' => array_sum(array_column($rekap, 'total')),
+        ])->setPaper('a4', 'portrait')
+            ->download("laporan-kunjungan-{$dari->toDateString()}_{$sampai->toDateString()}.pdf");
+    }
+
+    /** Ekspor Excel (.xlsx) rekap kunjungan per poli. */
+    public function excel(Request $request): StreamedResponse
+    {
+        [$dari, $sampai] = $this->rentang($request);
+        $rekap = $this->rekapKunjungan($dari, $sampai);
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Rekap Kunjungan');
+        $sheet->setCellValue('A1', 'Laporan Rekap Kunjungan per Poli');
+        $sheet->mergeCells('A1:D1');
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
+        $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->setCellValue('A2', 'Periode');
+        $sheet->setCellValue('B2', "{$dari->toDateString()} s/d {$sampai->toDateString()}");
+
+        $sheet->fromArray(['Poli', 'Total kunjungan', 'Lunas', 'Belum bayar'], null, 'A4');
+        $sheet->getStyle('A4:D4')->getFont()->setBold(true);
+
+        $baris = 5;
+        foreach ($rekap as $item) {
+            $sheet->fromArray([$item['poli'], $item['total'], $item['lunas'], $item['belum']], null, "A{$baris}");
+            $baris++;
+        }
+        $sheet->fromArray([
+            'Total',
+            array_sum(array_column($rekap, 'total')),
+            array_sum(array_column($rekap, 'lunas')),
+            array_sum(array_column($rekap, 'belum')),
+        ], null, "A{$baris}");
+        $sheet->getStyle("A{$baris}:D{$baris}")->getFont()->setBold(true);
+
+        foreach (range('A', 'D') as $kolom) {
+            $sheet->getColumnDimension($kolom)->setAutoSize(true);
+        }
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, "laporan-kunjungan-{$dari->toDateString()}_{$sampai->toDateString()}.xlsx", [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /** Tampilan laporan siap cetak (print browser). */
     public function cetak(Request $request): View
     {
         [$dari, $sampai] = $this->rentang($request);
