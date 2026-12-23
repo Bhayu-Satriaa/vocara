@@ -28,7 +28,7 @@
 
     <div class="mb-5">
         <h1 class="page-title">Daftar resep</h1>
-        <p class="page-sub">Resep masuk dari dokter. Ubah status: menunggu, disiapkan, selesai.</p>
+        <p class="page-sub">Resep masuk dari dokter.</p>
     </div>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -74,21 +74,21 @@
             <label class="relative block w-full sm:min-w-0 sm:flex-1 sm:max-w-[280px]">
                 <span class="sr-only">Cari resep</span>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="search" name="q" value="{{ $searchQuery }}" placeholder="Cari nama pasien atau No. resep..." class="h-10 w-full rounded-[8px] border border-line bg-surface pr-3 pl-9 text-[13px] text-ink placeholder:text-muted focus:border-primary focus:outline-none">
+                <input type="search" name="q" value="{{ $searchQuery }}" placeholder="Cari nama pasien atau No. resep..." oninput="clearTimeout(window.__qT); const el = this; window.__qT = setTimeout(() => el.form.submit(), 500)" class="h-10 w-full rounded-[8px] border border-line bg-surface pr-3 pl-9 text-[13px] text-ink placeholder:text-muted focus:border-primary focus:outline-none">
             </label>
-            <select name="poli" aria-label="Filter poli" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+            <select name="poli" aria-label="Filter poli" onchange="this.form.submit()" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                 <option value="">Semua poli</option>
                 @foreach ($daftarPoli as $poli)
                     <option value="{{ $poli->id }}" @selected((int) $filterPoli === $poli->id)>{{ $poli->nama }}</option>
                 @endforeach
             </select>
-            <select name="dokter" aria-label="Filter dokter" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+            <select name="dokter" aria-label="Filter dokter" onchange="this.form.submit()" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                 <option value="">Semua dokter</option>
                 @foreach ($daftarDokter as $dok)
                     <option value="{{ $dok->id }}" @selected((int) $filterDokter === $dok->id)>{{ $dok->user->name }} — {{ $dok->poli?->nama ?? 'Poli' }}</option>
                 @endforeach
             </select>
-            <select name="tanggal" aria-label="Filter tanggal" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+            <select name="tanggal" aria-label="Filter tanggal" onchange="this.form.submit()" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
                 <option value="hari_ini" @selected($filterTanggal === 'hari_ini')>Hari ini</option>
                 <option value="" @selected($filterTanggal === '')>7 hari terakhir</option>
             </select>

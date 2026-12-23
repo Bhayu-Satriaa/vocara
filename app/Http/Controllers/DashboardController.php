@@ -275,8 +275,8 @@ class DashboardController extends Controller
             ->with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'items'])
             ->whereIn('status', Prescription::STATUS_AKTIF)
             ->dalamJendela()
-            ->orderByRaw("case status when 'menunggu' then 0 else 1 end")
-            ->orderBy('created_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->limit(5)
             ->get();
 
