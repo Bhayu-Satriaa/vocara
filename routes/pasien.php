@@ -36,8 +36,20 @@ Route::middleware(['auth', 'role:pasien'])->group(function () {
         ->middleware('profil')
         ->name('pasien.chat');
     Route::post('/chat/kirim', [ChatController::class, 'kirim'])
-        ->middleware('profil')
+        ->middleware(['profil', 'throttle:chatbot'])
         ->name('pasien.chat.kirim');
+    // Jalur streaming (SSE) yang dipakai halaman chat lewat fetch.
+    Route::post('/chat/alir', [ChatController::class, 'alir'])
+        ->middleware(['profil', 'throttle:chatbot'])
+        ->name('pasien.chat.alir');
+    // Catat pemakaian STT/TTS chatbot (tabel speech_logs).
+    Route::post('/chat/suara', [ChatController::class, 'catatSuara'])
+        ->middleware(['profil', 'throttle:120,1'])
+        ->name('pasien.chat.suara');
+    // Tutup percakapan sesi ini dan mulai layar kosong (riwayat tetap tersimpan).
+    Route::post('/chat/baru', [ChatController::class, 'baru'])
+        ->middleware('profil')
+        ->name('pasien.chat.baru');
 
     // Kunjungan pasien: hanya data diri yang sedang aktif dipakai akun ini.
     Route::get('/antrean-saya', [KunjunganController::class, 'antrean'])
