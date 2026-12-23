@@ -18,7 +18,8 @@
                     <p class="mt-1 text-[14px] font-semibold text-ink">{{ $sedang->patient?->nama_lengkap ?? 'Pasien' }} · {{ $sedang->poli?->nama ?? 'Poli' }}</p>
                     <p class="mt-1 text-[13px] text-muted">Panggilan diputar otomatis lewat pengeras suara.</p>
                     <div class="mt-3 flex flex-wrap gap-2">
-                        <button type="button" class="btn-secondary btn-sm" data-ulang
+                        <button type="button" class="btn-secondary btn-sm" data-ulang="{{ $sedang->id }}"
+                                data-suara-url="{{ route('petugas.antrean.suara', $sedang) }}"
                                 data-teks="Nomor antrean {{ $sedang->no_antrian ?? '-' }}, atas nama {{ $sedang->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $sedang->poli?->nama ?? 'ruang pemeriksaan' }}.">
                             Ulangi panggilan
                         </button>
@@ -26,6 +27,7 @@
                             @php $berikut = $siap->first(); @endphp
                             <button type="button" class="btn-primary btn-sm"
                                     data-panggil="{{ $berikut->id }}"
+                                    data-suara-url="{{ route('petugas.antrean.suara', $berikut) }}"
                                     data-teks="Nomor antrean {{ $berikut->no_antrian ?? '-' }}, atas nama {{ $berikut->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $berikut->poli?->nama ?? 'ruang pemeriksaan' }}.">
                                 Panggil berikutnya
                             </button>
@@ -51,6 +53,7 @@
                         </div>
                         <button type="button" class="btn-primary btn-sm"
                                 data-panggil="{{ $v->id }}"
+                                data-suara-url="{{ route('petugas.antrean.suara', $v) }}"
                                 data-teks="Nomor antrean {{ $v->no_antrian ?? '-' }}, atas nama {{ $v->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $v->poli?->nama ?? 'ruang pemeriksaan' }}.">
                             Panggil
                         </button>
@@ -86,7 +89,7 @@
                         <span class="block text-[12px] leading-[1.45] text-muted">TTS membacakan nomor antrean dan poli tujuan.</span>
                     </span>
                 </label>
-                <p class="text-[12px] leading-[1.45] text-faint">Suara memakai Web Speech API browser; daftar suara mengikuti perangkat.</p>
+                <p class="text-[12px] leading-[1.45] text-faint">Suara native: Gemini TTS (Kore / Puck) lewat gateway 9Router. Kalau server suara tidak tersedia, otomatis kembali ke Web Speech API browser.</p>
             </div>
         </section>
     </div>
@@ -116,25 +119,108 @@
                     return cocok || kandidat[0] || null;
                 };
 
-                const suarakan = (teks) => {
-                    if (!('speechSynthesis' in window)) return alert('Browser belum mendukung panggilan suara otomatis.');
+                const suarakanBrowser = (teks) => new Promise((resolve) => {
+                    if (!('speechSynthesis' in window)) return resolve();
                     window.speechSynthesis.cancel();
                     const u = new SpeechSynthesisUtterance(teks);
                     u.lang = bahasa.value;
                     const suara = pilihSuara();
                     if (suara) u.voice = suara;
                     u.rate = 0.95;
+                    u.onend = resolve;
+                    u.onerror = resolve;
                     window.speechSynthesis.speak(u);
+                });
+
+                // TTS native (Gemini TTS lewat 9Router). Gagal → cadangan Web Speech browser.
+                // Audio di-prefetch saat hover/fokus + tombol pertama saat load supaya play()
+                // bisa dipanggil langsung di dalam gestur klik (tidak diblokir autoplay policy).
+                const janjiAudio = new Map();
+                const urlSiap = new Map();
+
+                const urlSuara = (btn) => {
+                    const dasar = btn?.dataset?.suaraUrl;
+                    return dasar ? `${dasar}?jenis=${encodeURIComponent(jenis.value)}` : '';
                 };
 
-                document.querySelectorAll('[data-ulang]').forEach((btn) => btn.addEventListener('click', () => suarakan(btn.dataset.teks || '')));
+                const ambilAudio = (url) => {
+                    if (!url) return Promise.reject(new Error('url kosong'));
+                    if (!janjiAudio.has(url)) {
+                        const janji = fetch(url, { headers: { 'Accept': 'audio/mpeg' } })
+                            .then((jawab) => {
+                                if (!jawab.ok) throw new Error('tts native gagal');
+                                return jawab.blob();
+                            })
+                            .then((blob) => {
+                                const alamat = URL.createObjectURL(blob);
+                                urlSiap.set(url, alamat);
+                                return alamat;
+                            })
+                            .catch((e) => {
+                                janjiAudio.delete(url);
+                                throw e;
+                            });
+                        janjiAudio.set(url, janji);
+                    }
+                    return janjiAudio.get(url);
+                };
+
+                const prefetch = (btn) => {
+                    const url = urlSuara(btn);
+                    if (url) ambilAudio(url).catch(() => {});
+                };
+
+                const suarakan = async (url, teks) => {
+                    if (url) {
+                        try {
+                            let alamat = urlSiap.get(url);
+                            let audio;
+                            if (alamat) {
+                                audio = new Audio(alamat); // play sinkron di dalam gestur klik
+                            } else {
+                                alamat = await ambilAudio(url);
+                                audio = new Audio(alamat);
+                            }
+                            await new Promise((resolve, reject) => {
+                                audio.onended = resolve;
+                                audio.onerror = reject;
+                                audio.play().catch(reject);
+                            });
+                            return;
+                        } catch (e) {}
+                    }
+                    await suarakanBrowser(teks);
+                };
+
+                const semuaTombol = Array.from(document.querySelectorAll('[data-ulang], [data-panggil]'));
+                semuaTombol.slice(0, 2).forEach(prefetch);
+                semuaTombol.forEach((btn) => {
+                    btn.addEventListener('pointerenter', () => prefetch(btn));
+                    btn.addEventListener('focus', () => prefetch(btn));
+                });
+
+                [bahasa, jenis].forEach((el) => el.addEventListener('change', () => {
+                    janjiAudio.clear();
+                    urlSiap.clear();
+                    semuaTombol.slice(0, 2).forEach(prefetch);
+                }));
+
+                document.querySelectorAll('[data-ulang]').forEach((btn) => btn.addEventListener('click', () => suarakan(urlSuara(btn), btn.dataset.teks || '')));
                 document.querySelectorAll('[data-panggil]').forEach((btn) => {
-                    btn.addEventListener('click', () => {
-                        if (otomatis.checked) suarakan(btn.dataset.teks || '');
-                        fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
+                    btn.addEventListener('click', async () => {
+                        const teks = btn.dataset.teks || '';
+                        const url = urlSuara(btn);
+                        btn.disabled = true;
+                        const catat = fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
                             method: 'POST',
                             headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
-                        }).then(() => setTimeout(() => window.location.reload(), 600)).catch(() => {});
+                        }).catch(() => {});
+                        if (otomatis.checked) {
+                            btn.textContent = 'Menyiapkan suara…';
+                            await suarakan(url, teks);
+                        }
+                        await catat;
+                        window.location.reload();
                     });
                 });
             })();

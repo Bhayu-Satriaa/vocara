@@ -129,7 +129,7 @@
                         </div>
                         @if ($vM->status === 'menunggu')
                             <div class="mt-3 flex items-center gap-2">
-                                <button type="button" class="btn-primary btn-sm flex-1 justify-center" data-panggil="{{ $vM->id }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
+                                <button type="button" class="btn-primary btn-sm flex-1 justify-center" data-panggil="{{ $vM->id }}" data-suara-url="{{ route('petugas.antrean.suara', $vM) }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
                                 <button type="button" class="btn-secondary btn-sm flex-1 justify-center text-danger"
                                         data-buka-batal="{{ $vM->id }}"
                                         data-nama="{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}"
@@ -194,7 +194,7 @@
                                     <div class="flex items-center justify-start gap-2">
                                         @if ($v->status === 'menunggu')
                                             <button type="button" class="btn-primary btn-sm"
-                                                    data-panggil="{{ $v->id }}" data-teks="{{ $teksPanggil }}">Panggil</button>
+                                                    data-panggil="{{ $v->id }}" data-suara-url="{{ route('petugas.antrean.suara', $v) }}" data-teks="{{ $teksPanggil }}">Panggil</button>
                                             <button type="button" class="btn-secondary btn-sm text-danger"
                                                     data-buka-batal="{{ $v->id }}"
                                                     data-nama="{{ $v->patient?->nama_lengkap ?? 'Pasien' }}"
@@ -391,22 +391,82 @@
     @push('scripts')
         <script>
             (() => {
-                const suarakan = (teks) => {
-                    if (!('speechSynthesis' in window)) return;
+                const suarakanBrowser = (teks) => new Promise((resolve) => {
+                    if (!('speechSynthesis' in window)) return resolve();
                     window.speechSynthesis.cancel();
                     const u = new SpeechSynthesisUtterance(teks);
                     u.lang = 'id-ID';
                     u.rate = 0.95;
+                    u.onend = resolve;
+                    u.onerror = resolve;
                     window.speechSynthesis.speak(u);
+                });
+
+                // TTS native (Gemini TTS lewat 9Router). Gagal → cadangan Web Speech browser.
+                // Audio di-prefetch saat hover/fokus supaya play() sinkron di dalam gestur klik.
+                const janjiAudio = new Map();
+                const urlSiap = new Map();
+
+                const ambilAudio = (url) => {
+                    if (!url) return Promise.reject(new Error('url kosong'));
+                    if (!janjiAudio.has(url)) {
+                        const janji = fetch(url, { headers: { 'Accept': 'audio/mpeg' } })
+                            .then((jawab) => {
+                                if (!jawab.ok) throw new Error('tts native gagal');
+                                return jawab.blob();
+                            })
+                            .then((blob) => {
+                                const alamat = URL.createObjectURL(blob);
+                                urlSiap.set(url, alamat);
+                                return alamat;
+                            })
+                            .catch((e) => {
+                                janjiAudio.delete(url);
+                                throw e;
+                            });
+                        janjiAudio.set(url, janji);
+                    }
+                    return janjiAudio.get(url);
+                };
+
+                const prefetch = (btn) => {
+                    const url = btn?.dataset?.suaraUrl;
+                    if (url) ambilAudio(url).catch(() => {});
+                };
+
+                const suarakan = async (url, teks) => {
+                    if (url) {
+                        try {
+                            let alamat = urlSiap.get(url);
+                            let audio;
+                            if (alamat) {
+                                audio = new Audio(alamat); // play sinkron di dalam gestur klik
+                            } else {
+                                alamat = await ambilAudio(url);
+                                audio = new Audio(alamat);
+                            }
+                            await new Promise((resolve, reject) => {
+                                audio.onended = resolve;
+                                audio.onerror = reject;
+                                audio.play().catch(reject);
+                            });
+                            return;
+                        } catch (e) {}
+                    }
+                    await suarakanBrowser(teks);
                 };
 
                 document.querySelectorAll('[data-panggil]').forEach((btn) => {
+                    btn.addEventListener('pointerenter', () => prefetch(btn));
+                    btn.addEventListener('focus', () => prefetch(btn));
                     btn.addEventListener('click', () => {
-                        suarakan(btn.dataset.teks || '');
-                        fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
+                        const id = btn.dataset.panggil;
+                        const teks = btn.dataset.teks || '';
+                        prefetch(btn);
+                        fetch(`/dashboard/antrean/${id}/panggil`, {
                             method: 'POST',
                             headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
-                        }).catch(() => {});
+                        }).then((r) => r.json()).then((d) => suarakan(d.suara_url || btn.dataset.suaraUrl, d.teks_suara || teks)).catch(() => suarakan(btn.dataset.suaraUrl, teks));
                     });
                 });
 
@@ -421,7 +481,7 @@
                 });
 
                 @if (session('panggilan_suara'))
-                    suarakan(@json(session('panggilan_suara')));
+                    suarakan(@json(session('panggilan_suara_url')), @json(session('panggilan_suara')));
                 @endif
             })();
         </script>
