@@ -19,6 +19,7 @@
                     <p class="mt-1 text-[13px] text-muted">Panggilan diputar otomatis lewat pengeras suara.</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <button type="button" class="btn-secondary btn-sm" data-ulang="{{ $sedang->id }}"
+                                data-suara-url="{{ route('petugas.antrean.suara', $sedang) }}"
                                 data-teks="Nomor antrean {{ $sedang->no_antrian ?? '-' }}, atas nama {{ $sedang->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $sedang->poli?->nama ?? 'ruang pemeriksaan' }}.">
                             Ulangi panggilan
                         </button>
@@ -26,6 +27,7 @@
                             @php $berikut = $siap->first(); @endphp
                             <button type="button" class="btn-primary btn-sm"
                                     data-panggil="{{ $berikut->id }}"
+                                    data-suara-url="{{ route('petugas.antrean.suara', $berikut) }}"
                                     data-teks="Nomor antrean {{ $berikut->no_antrian ?? '-' }}, atas nama {{ $berikut->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $berikut->poli?->nama ?? 'ruang pemeriksaan' }}.">
                                 Panggil berikutnya
                             </button>
@@ -51,6 +53,7 @@
                         </div>
                         <button type="button" class="btn-primary btn-sm"
                                 data-panggil="{{ $v->id }}"
+                                data-suara-url="{{ route('petugas.antrean.suara', $v) }}"
                                 data-teks="Nomor antrean {{ $v->no_antrian ?? '-' }}, atas nama {{ $v->patient?->nama_lengkap ?? 'pasien' }}, silakan menuju {{ $v->poli?->nama ?? 'ruang pemeriksaan' }}.">
                             Panggil
                         </button>
@@ -130,30 +133,83 @@
                 });
 
                 // TTS native (Gemini TTS lewat 9Router). Gagal → cadangan Web Speech browser.
-                const suarakan = async (visitId, teks) => {
-                    if (visitId) {
-                        try {
-                            const jawab = await fetch(`/dashboard/antrean/${visitId}/suara?jenis=${encodeURIComponent(jenis.value)}`, {
-                                headers: { 'Accept': 'audio/mpeg' },
+                // Audio di-prefetch saat hover/fokus + tombol pertama saat load supaya play()
+                // bisa dipanggil langsung di dalam gestur klik (tidak diblokir autoplay policy).
+                const janjiAudio = new Map();
+                const urlSiap = new Map();
+
+                const urlSuara = (btn) => {
+                    const dasar = btn?.dataset?.suaraUrl;
+                    return dasar ? `${dasar}?jenis=${encodeURIComponent(jenis.value)}` : '';
+                };
+
+                const ambilAudio = (url) => {
+                    if (!url) return Promise.reject(new Error('url kosong'));
+                    if (!janjiAudio.has(url)) {
+                        const janji = fetch(url, { headers: { 'Accept': 'audio/mpeg' } })
+                            .then((jawab) => {
+                                if (!jawab.ok) throw new Error('tts native gagal');
+                                return jawab.blob();
+                            })
+                            .then((blob) => {
+                                const alamat = URL.createObjectURL(blob);
+                                urlSiap.set(url, alamat);
+                                return alamat;
+                            })
+                            .catch((e) => {
+                                janjiAudio.delete(url);
+                                throw e;
                             });
-                            if (!jawab.ok) throw new Error('tts native gagal');
-                            const url = URL.createObjectURL(await jawab.blob());
-                            const audio = new Audio(url);
+                        janjiAudio.set(url, janji);
+                    }
+                    return janjiAudio.get(url);
+                };
+
+                const prefetch = (btn) => {
+                    const url = urlSuara(btn);
+                    if (url) ambilAudio(url).catch(() => {});
+                };
+
+                const suarakan = async (url, teks) => {
+                    if (url) {
+                        try {
+                            let alamat = urlSiap.get(url);
+                            let audio;
+                            if (alamat) {
+                                audio = new Audio(alamat); // play sinkron di dalam gestur klik
+                            } else {
+                                alamat = await ambilAudio(url);
+                                audio = new Audio(alamat);
+                            }
                             await new Promise((resolve, reject) => {
                                 audio.onended = resolve;
                                 audio.onerror = reject;
                                 audio.play().catch(reject);
-                            }).finally(() => URL.revokeObjectURL(url));
+                            });
                             return;
                         } catch (e) {}
                     }
                     await suarakanBrowser(teks);
                 };
 
-                document.querySelectorAll('[data-ulang]').forEach((btn) => btn.addEventListener('click', () => suarakan(btn.dataset.ulang, btn.dataset.teks || '')));
+                const semuaTombol = Array.from(document.querySelectorAll('[data-ulang], [data-panggil]'));
+                semuaTombol.slice(0, 2).forEach(prefetch);
+                semuaTombol.forEach((btn) => {
+                    btn.addEventListener('pointerenter', () => prefetch(btn));
+                    btn.addEventListener('focus', () => prefetch(btn));
+                });
+
+                [bahasa, jenis].forEach((el) => el.addEventListener('change', () => {
+                    janjiAudio.clear();
+                    urlSiap.clear();
+                    semuaTombol.slice(0, 2).forEach(prefetch);
+                }));
+
+                document.querySelectorAll('[data-ulang]').forEach((btn) => btn.addEventListener('click', () => suarakan(urlSuara(btn), btn.dataset.teks || '')));
                 document.querySelectorAll('[data-panggil]').forEach((btn) => {
                     btn.addEventListener('click', async () => {
                         const teks = btn.dataset.teks || '';
+                        const url = urlSuara(btn);
                         btn.disabled = true;
                         const catat = fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
                             method: 'POST',
@@ -161,7 +217,7 @@
                         }).catch(() => {});
                         if (otomatis.checked) {
                             btn.textContent = 'Menyiapkan suara…';
-                            await suarakan(btn.dataset.panggil, teks);
+                            await suarakan(url, teks);
                         }
                         await catat;
                         window.location.reload();

@@ -30,7 +30,9 @@ Route::middleware(['auth', 'role:petugas,admin'])->prefix('dashboard')->name('pe
     Route::get('/panggil-antrean', [AntreanController::class, 'panggilForm'])->name('panggil.index');
     Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean.index');
     Route::post('/antrean/{visit}/panggil', [AntreanController::class, 'panggil'])->name('antrean.panggil');
-    Route::get('/antrean/{visit}/suara', [AntreanController::class, 'suara'])->name('antrean.suara');
+    Route::get('/antrean/{visit}/suara', [AntreanController::class, 'suara'])
+        ->middleware('throttle:60,1')
+        ->name('antrean.suara');
     Route::post('/antrean/{visit}/batal', [AntreanController::class, 'batal'])->name('antrean.batal');
     Route::post('/antrean/{visit}/konfirmasi', [AntreanController::class, 'konfirmasiBooking'])->name('antrean.konfirmasi');
 });

@@ -25,7 +25,7 @@ class PenyuaraAntrean
             ? (string) config('services.tts.voice_laki')
             : (string) config('services.tts.voice');
 
-        $kunci = 'tts.antrean.'.md5($teks.'|'.$suara);
+        $kunci = 'tts.antrean.'.md5($teks.'|'.$suara.'|'.config('services.tts.model').'|'.config('services.tts.base_url'));
         $tersimpan = Cache::get($kunci);
 
         if (is_array($tersimpan)) {

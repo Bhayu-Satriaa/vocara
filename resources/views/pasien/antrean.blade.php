@@ -79,7 +79,7 @@
             // petugas memanggil (menunggu → diperiksa) atau nomor antrean terbit.
             (() => {
                 const kartu = Array.from(document.querySelectorAll('[data-kunjungan]'));
-                if (kartu.length === 0 || !window.fetch) return;
+                if (!window.fetch) return;
 
                 const label = {
                     booking: ['Booking', 'pill-primary'],

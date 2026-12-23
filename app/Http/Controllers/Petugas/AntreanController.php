@@ -317,6 +317,7 @@ class AntreanController extends Controller
         return back()
             ->with('sukses', "Memanggil antrean #{$visit->no_antrian} ({$pasien->nama_lengkap}).")
             ->with('panggilan_suara', $pesanSuara)
+            ->with('panggilan_suara_url', route('petugas.antrean.suara', $visit))
             ->with('panggilan_visit', $visit->id);
     }
 
