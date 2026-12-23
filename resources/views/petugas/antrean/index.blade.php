@@ -1,485 +1,429 @@
 @extends('layouts.app')
 
-@section('judul', 'Kelola Antrean Pasien')
-@section('crumb', 'Antrean hari ini')
+@section('judul', 'Antrean')
 
 @section('isi')
-    <div class="space-y-6">
-        {{-- Header Halaman --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">
-                    Kelola Antrean Pasien
-                </h1>
-                <p class="text-sm text-muted">
-                    Pantau alur pelayanan klinik hari ini, panggil pasien dengan suara (TTS), dan konfirmasi booking online.
+    @php
+        $kpi = [
+            ['label' => 'Total antrean', 'nilai' => $stats['total'], 'unit' => 'pasien', 'note' => 'Kunjungan hari ini', 'ikon' => 'users'],
+            ['label' => 'Menunggu', 'nilai' => $stats['menunggu'], 'unit' => 'pasien', 'note' => 'Belum masuk ruang', 'ikon' => 'clock'],
+            ['label' => 'Diperiksa', 'nilai' => $stats['diperiksa'], 'unit' => 'pasien', 'note' => 'Di ruang dokter', 'ikon' => 'dokter'],
+            ['label' => 'Selesai', 'nilai' => $stats['selesai'], 'unit' => 'pasien', 'note' => 'Pelayanan selesai', 'ikon' => 'check'],
+            ['label' => 'Booking online', 'nilai' => $stats['booking_pending'], 'unit' => 'menunggu', 'note' => 'Perlu konfirmasi', 'ikon' => 'kalender'],
+        ];
+
+        $tautanTab = fn (string $nilai) => route('petugas.antrean.index', array_filter(array_merge(
+            request()->except(['tab', 'halaman', 'page']),
+            ['tab' => $nilai]
+        ), fn ($v) => $v !== null && $v !== ''));
+
+        $tabAktif = 'bg-primary-soft text-primary';
+        $tabBiasa = 'border border-line bg-surface text-muted hover:text-ink';
+    @endphp
+
+    <div class="mb-5">
+        <h1 class="page-title">Antrean</h1>
+        <p class="page-sub">Cari data pasien terdaftar sekaligus pantau antrean hari ini.</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        @foreach ($kpi as $k)
+            <div class="kpi max-lg:min-h-[128px] max-lg:p-3.5 {{ $loop->last ? 'max-lg:col-span-2' : '' }}">
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-label max-lg:text-[12.5px]">{{ $k['label'] }}</p>
+                    <span class="kpi-icon max-lg:h-8 max-lg:w-8">
+                        @switch($k['ikon'])
+                            @case('clock')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                @break
+                            @case('dokter')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6a3 3 0 0 1-6 0V8"/></svg>
+                                @break
+                            @case('check')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+                                @break
+                            @case('kalender')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                @break
+                            @default
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        @endswitch
+                    </span>
+                </div>
+                <p class="flex items-baseline gap-1.5">
+                    <span class="kpi-value max-lg:text-[26px] max-lg:tracking-[-1.5px]">{{ $k['nilai'] }}</span>
+                    <span class="kpi-unit max-lg:text-[12px]">{{ $k['unit'] }}</span>
                 </p>
+                <p class="kpi-note max-lg:text-[11px]">{{ $k['note'] }}</p>
             </div>
-            <div class="flex items-center gap-2.5">
-                <a href="{{ route('petugas.scan') }}"
-                   class="inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-3.5 text-xs font-semibold text-white transition-all hover:bg-primary-hover shadow-xs no-underline">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></svg>
-                    Scan QR Check-in
-                </a>
-            </div>
+        @endforeach
+    </div>
+
+    <div class="card-lg mt-5 p-5 lg:p-6">
+        {{-- Tab: Antrean hari ini / Booking online / Data pasien --}}
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ $tautanTab('antrean') }}" class="{{ $tab === 'antrean' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Antrean hari ini</a>
+            <a href="{{ $tautanTab('booking') }}" class="{{ $tab === 'booking' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Booking online ({{ $stats['booking_pending'] }})</a>
+            <a href="{{ $tautanTab('cari') }}" class="{{ $tab === 'cari' ? $tabAktif : $tabBiasa }} rounded-lg px-3.5 py-2 text-[12.5px] font-semibold no-underline">Data pasien ({{ $totalPasien }})</a>
         </div>
 
-        {{-- Kartu Ringkasan Statistik --}}
-        <div class="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
-            <div class="rounded-2xl border border-line bg-surface p-4 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-muted">Total Antrean</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-2xl font-bold tracking-tight text-ink">{{ $stats['total'] }}</p>
-                <span class="text-[11px] text-faint">Kunjungan hari ini</span>
+        <form method="GET" action="{{ route('petugas.antrean.index') }}" class="mt-4 flex flex-wrap items-center gap-2.5">
+            <input type="hidden" name="tab" value="{{ $tab }}">
+            <label class="relative block w-full sm:min-w-0 sm:flex-1 sm:max-w-[280px]">
+                <span class="sr-only">Cari</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-faint" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" name="q" value="{{ $searchQuery }}" placeholder="Cari nama, No. RM, atau No. WA..." class="h-10 w-full rounded-[8px] border border-line bg-surface pr-3 pl-9 text-[13px] text-ink placeholder:text-muted focus:border-primary focus:outline-none">
+            </label>
+            @if ($tab !== 'cari')
+                <select name="poli_id" aria-label="Filter poli" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+                    <option value="">Semua poli</option>
+                    @foreach ($polis as $poli)
+                        <option value="{{ $poli->id }}" @selected((string) $filterPoliId === (string) $poli->id)>{{ $poli->nama }}</option>
+                    @endforeach
+                </select>
+            @endif
+            @if ($tab === 'antrean')
+                <select name="status" aria-label="Filter status" class="h-10 min-w-0 flex-1 rounded-[8px] border border-line bg-surface px-2.5 text-[12.5px] text-ink focus:border-primary focus:outline-none sm:flex-none sm:px-3 sm:text-[13px]">
+                    <option value="semua" @selected($filterStatus === 'semua')>Semua status</option>
+                    @foreach (['menunggu' => 'Menunggu', 'diperiksa' => 'Diperiksa', 'selesai' => 'Selesai', 'batal' => 'Batal'] as $nilai => $label)
+                        <option value="{{ $nilai }}" @selected($filterStatus === $nilai)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            @endif
+            <button type="submit" class="btn-secondary h-10 flex-1 justify-center px-3 sm:flex-none">Filter</button>
+        </form>
+
+        @if ($tab === 'antrean')
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($antreans as $vM)
+                    @php
+                        [$pillM, $labelM] = match ($vM->status) {
+                            'menunggu' => ['pill-amber', 'Menunggu'],
+                            'diperiksa' => ['pill-primary', 'Diperiksa'],
+                            'farmasi' => ['pill-indigo', 'Farmasi'],
+                            'pembayaran' => ['pill-indigo', 'Pembayaran'],
+                            'selesai' => ['pill-green', 'Selesai'],
+                            'batal' => ['pill-danger', 'Batal'],
+                            default => ['pill-neutral', ucfirst($vM->status)],
+                        };
+                        $teksPanggilM = sprintf(
+                            'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+                            $vM->no_antrian ?? '-',
+                            $vM->patient?->nama_lengkap ?? 'pasien',
+                            $vM->poli?->nama ?? 'ruang pemeriksaan'
+                        );
+                    @endphp
+                    @php
+                        $inisialM = collect(explode(' ', (string) ($vM->patient?->nama_lengkap ?? 'P')))->filter()->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->implode('');
+                    @endphp
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start gap-3">
+                            <span class="avatar">{{ $inisialM }}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                <p class="truncate text-[12px] text-muted">{{ $vM->no_antrian !== null ? '#'.$vM->no_antrian : '—' }} · {{ $vM->patient?->no_wa ?? '—' }}</p>
+                                <p class="mt-0.5 truncate text-[12px] text-muted">{{ $vM->poli?->nama ?? '—' }} · {{ $vM->doctor?->user?->name ?? '—' }}</p>
+                            </div>
+                            <span class="{{ $pillM }} shrink-0">{{ $labelM }}</span>
+                        </div>
+                        @if ($vM->status === 'menunggu')
+                            <div class="mt-3 flex items-center gap-2">
+                                <button type="button" class="btn-primary btn-sm flex-1 justify-center" data-panggil="{{ $vM->id }}" data-teks="{{ $teksPanggilM }}">Panggil</button>
+                                <button type="button" class="btn-secondary btn-sm flex-1 justify-center text-danger"
+                                        data-buka-batal="{{ $vM->id }}"
+                                        data-nama="{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}"
+                                        data-nomor="{{ $vM->no_antrian ?? '-' }}">Batal</button>
+                            </div>
+                        @elseif ($vM->patient)
+                            <div class="mt-1 flex justify-end">
+                                <a href="{{ route('petugas.scan.hasil', $vM->patient) }}" aria-label="Lihat detail {{ $vM->patient->nama_lengkap }}"
+                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted no-underline hover:bg-slate-50 hover:text-ink">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada antrean yang cocok dengan filter.</p>
+                @endforelse
             </div>
-
-            <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-amber-900">Menunggu</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">{{ $stats['menunggu'] }}</p>
-                <span class="text-[11px] text-amber-700">Belum masuk ruang</span>
-            </div>
-
-            <div class="rounded-2xl border border-blue-200/80 bg-blue-50/50 p-4 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-blue-900">Diperiksa</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-2xl font-bold tracking-tight text-blue-950">{{ $stats['diperiksa'] }}</p>
-                <span class="text-[11px] text-blue-700">Di ruang dokter</span>
-            </div>
-
-            <div class="rounded-2xl border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-emerald-900">Selesai</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">{{ $stats['selesai'] }}</p>
-                <span class="text-[11px] text-emerald-700">Pelayanan selesai</span>
-            </div>
-
-            <div class="rounded-2xl border border-purple-200/80 bg-purple-50/50 p-4 shadow-xs col-span-2 sm:col-span-1">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-medium text-purple-900">Booking Pending</span>
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-100 text-purple-700">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-2xl font-bold tracking-tight text-purple-950">{{ $stats['booking_pending'] }}</p>
-                <span class="text-[11px] text-purple-700">Perlu konfirmasi</span>
-            </div>
-        </div>
-
-        {{-- Navigasi Tab Antrean vs Booking Online --}}
-        <div class="flex border-b border-line">
-            <button type="button" id="tab-antrean-btn"
-                    class="tab-btn flex items-center gap-2 border-b-2 border-primary pb-3 px-3 text-sm font-semibold text-primary transition-colors">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                Antrean Hari Ini
-                <span class="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary font-bold">
-                    {{ $antreans->total() }}
-                </span>
-            </button>
-            <button type="button" id="tab-booking-btn"
-                    class="tab-btn flex items-center gap-2 border-b-2 border-transparent pb-3 px-3 text-sm font-medium text-muted transition-colors hover:text-ink">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                Booking Online
-                @if ($bookingList->isNotEmpty())
-                    <span class="rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-800 font-bold">
-                        {{ $bookingList->count() }}
-                    </span>
-                @endif
-            </button>
-        </div>
-
-        {{-- 1. SECTION ANTREAN HARI INI --}}
-        <div id="section-antrean" class="space-y-4">
-            {{-- Filter Bar --}}
-            <form method="GET" action="{{ route('petugas.antrean.index') }}"
-                  class="flex flex-wrap items-center gap-2.5 rounded-2xl border border-line bg-surface p-3.5 shadow-xs">
-                <div class="relative min-w-[200px] flex-1">
-                    <input type="text" name="q" value="{{ $searchQuery }}"
-                           placeholder="Cari nama pasien, no RM, nomor..."
-                           class="h-9 w-full rounded-xl border border-line bg-canvas pl-9 pr-3 text-xs text-ink placeholder:text-faint focus:border-primary focus:outline-none">
-                    <svg class="absolute left-3 top-2.5 text-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </div>
-
-                <div class="w-full sm:w-auto">
-                    <select name="poli_id" onchange="this.form.submit()"
-                            class="h-9 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-primary focus:outline-none">
-                        <option value="">Semua Poli</option>
-                        @foreach ($polis as $poli)
-                            <option value="{{ $poli->id }}" @selected($filterPoliId == $poli->id)>{{ $poli->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="w-full sm:w-auto">
-                    <select name="status" onchange="this.form.submit()"
-                            class="h-9 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-primary focus:outline-none">
-                        <option value="aktif" @selected($filterStatus === 'aktif')>Status Aktif (Menunggu/Diperiksa)</option>
-                        <option value="semua" @selected($filterStatus === 'semua')>Semua Status</option>
-                        <option value="menunggu" @selected($filterStatus === 'menunggu')>Menunggu</option>
-                        <option value="diperiksa" @selected($filterStatus === 'diperiksa')>Diperiksa</option>
-                        <option value="farmasi" @selected($filterStatus === 'farmasi')>Farmasi</option>
-                        <option value="pembayaran" @selected($filterStatus === 'pembayaran')>Pembayaran</option>
-                        <option value="selesai" @selected($filterStatus === 'selesai')>Selesai</option>
-                        <option value="batal" @selected($filterStatus === 'batal')>Batal</option>
-                    </select>
-                </div>
-
-                <div class="w-full sm:w-auto">
-                    <input type="date" name="tanggal" value="{{ $filterTanggal }}" onchange="this.form.submit()"
-                           class="h-9 w-full rounded-xl border border-line bg-canvas px-3 text-xs text-ink focus:border-primary focus:outline-none">
-                </div>
-
-                <button type="submit"
-                        class="h-9 rounded-xl bg-slate-100 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition-colors">
-                    Filter
-                </button>
-
-                @if ($searchQuery || $filterPoliId || $filterStatus !== 'aktif' || $filterTanggal !== today()->toDateString())
-                    <a href="{{ route('petugas.antrean.index') }}"
-                       class="text-xs text-muted hover:text-red-600 no-underline px-1">
-                        Reset
-                    </a>
-                @endif
-            </form>
-
-            {{-- Tabel Antrean --}}
-            <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="border-b border-line bg-canvas text-muted">
-                            <tr>
-                                <th class="py-3 px-4 font-semibold w-16 text-center">No.</th>
-                                <th class="py-3 px-4 font-semibold">Pasien</th>
-                                <th class="py-3 px-4 font-semibold">Tujuan Layanan</th>
-                                <th class="py-3 px-4 font-semibold text-center">Check-in</th>
-                                <th class="py-3 px-4 font-semibold text-center">Status</th>
-                                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line-soft">
-                            @forelse ($antreans as $item)
-                                <tr class="hover:bg-slate-50/70 transition-colors">
-                                    {{-- Nomor Antrean --}}
-                                    <td class="py-3.5 px-4 text-center">
-                                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft font-mono text-sm font-bold text-primary">
-                                            #{{ $item->no_antrian ?? '-' }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Data Pasien --}}
-                                    <td class="py-3.5 px-4">
-                                        <p class="font-semibold text-ink text-[13px]">{{ $item->patient->nama_lengkap }}</p>
-                                        <p class="text-faint font-mono mt-0.5">RM: {{ $item->patient->no_rm }} &bull; {{ $item->patient->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</p>
-                                        @if ($item->keluhan_awal)
-                                            <p class="text-muted mt-1 italic text-[11px] line-clamp-1">"{{ $item->keluhan_awal }}"</p>
+            <div class="mt-4 hidden overflow-x-auto md:block">
+                <table class="w-full min-w-[900px] text-left">
+                    <thead>
+                        <tr class="table-head">
+                            <th class="rounded-l-lg px-4 py-3 font-semibold">No. antrean</th>
+                            <th class="px-4 py-3 font-semibold">Pasien</th>
+                            <th class="px-4 py-3 font-semibold">Poli</th>
+                            <th class="px-4 py-3 font-semibold">Dokter</th>
+                            <th class="px-4 py-3 font-semibold">Status</th>
+                            <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line-soft">
+                        @forelse ($antreans as $v)
+                            @php
+                                [$pill, $label] = match ($v->status) {
+                                    'menunggu' => ['pill-amber', 'Menunggu'],
+                                    'diperiksa' => ['pill-primary', 'Diperiksa'],
+                                    'farmasi' => ['pill-indigo', 'Farmasi'],
+                                    'pembayaran' => ['pill-indigo', 'Pembayaran'],
+                                    'selesai' => ['pill-green', 'Selesai'],
+                                    'batal' => ['pill-danger', 'Batal'],
+                                    default => ['pill-neutral', ucfirst($v->status)],
+                                };
+                                $teksPanggil = sprintf(
+                                    'Nomor antrean %s, atas nama %s, silakan menuju %s.',
+                                    $v->no_antrian ?? '-',
+                                    $v->patient?->nama_lengkap ?? 'pasien',
+                                    $v->poli?->nama ?? 'ruang pemeriksaan'
+                                );
+                            @endphp
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 text-[13px] font-bold whitespace-nowrap text-ink">
+                                    {{ $v->no_antrian !== null ? '#'.$v->no_antrian : '—' }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <p class="cell-strong">{{ $v->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                    <p class="cell-muted">{{ $v->patient?->no_wa ?? '—' }}</p>
+                                </td>
+                                <td class="px-4 py-3 text-[13px] text-ink">{{ $v->poli?->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-[13px] text-ink">{{ $v->doctor?->user?->name ?? '—' }}</td>
+                                <td class="px-4 py-3"><span class="{{ $pill }}">{{ $label }}</span></td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center justify-start gap-2">
+                                        @if ($v->status === 'menunggu')
+                                            <button type="button" class="btn-primary btn-sm"
+                                                    data-panggil="{{ $v->id }}" data-teks="{{ $teksPanggil }}">Panggil</button>
+                                            <button type="button" class="btn-secondary btn-sm text-danger"
+                                                    data-buka-batal="{{ $v->id }}"
+                                                    data-nama="{{ $v->patient?->nama_lengkap ?? 'Pasien' }}"
+                                                    data-nomor="{{ $v->no_antrian ?? '-' }}">Batal</button>
+                                        @elseif ($v->patient)
+                                            <a href="{{ route('petugas.scan.hasil', $v->patient) }}" aria-label="Detail {{ $v->patient->nama_lengkap }}"
+                                               class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                                            </a>
                                         @endif
-                                    </td>
-
-                                    {{-- Poli & Dokter --}}
-                                    <td class="py-3.5 px-4">
-                                        <p class="font-medium text-ink">{{ $item->poli->nama ?? 'Poli Umum' }}</p>
-                                        <p class="text-muted text-[11.5px]">{{ $item->doctor?->user?->name ?? 'Dokter Bertugas' }}</p>
-                                    </td>
-
-                                    {{-- Jam Check-in --}}
-                                    <td class="py-3.5 px-4 text-center">
-                                        <span class="font-mono text-slate-700 font-medium">
-                                            {{ $item->checkin_at ? $item->checkin_at->format('H:i') : ($item->jam ? substr($item->jam, 0, 5) : '-') }}
-                                        </span>
-                                        <span class="block text-[10px] text-faint">
-                                            {{ $item->sumber === 'walk_in' ? 'Walk-in' : 'Online' }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Status Badge --}}
-                                    <td class="py-3.5 px-4 text-center">
-                                        @php
-                                            $statusClasses = [
-                                                'booking' => 'bg-purple-50 text-purple-700 border-purple-200',
-                                                'menunggu' => 'bg-amber-50 text-amber-700 border-amber-200',
-                                                'diperiksa' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                                'farmasi' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                                'pembayaran' => 'bg-cyan-50 text-cyan-700 border-cyan-200',
-                                                'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                                'batal' => 'bg-red-50 text-red-700 border-red-200',
-                                            ];
-                                            $badgeClass = $statusClasses[$item->status] ?? 'bg-slate-100 text-slate-700 border-slate-200';
-                                        @endphp
-                                        <span class="inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-semibold capitalize {{ $badgeClass }}">
-                                            {{ $item->status }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Tombol Aksi --}}
-                                    <td class="py-3.5 px-4 text-right">
-                                        <div class="inline-flex items-center gap-1.5">
-                                            {{-- Tombol Panggil Suara --}}
-                                            @if (!in_array($item->status, ['selesai', 'batal']))
-                                                <button type="button"
-                                                        data-visit-id="{{ $item->id }}"
-                                                        data-nomor="{{ $item->no_antrian }}"
-                                                        data-nama="{{ $item->patient->nama_lengkap }}"
-                                                        data-poli="{{ $item->poli?->nama ?? 'ruang periksa' }}"
-                                                        class="btn-panggil inline-flex h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 text-[11.5px] font-semibold text-white shadow-xs hover:bg-emerald-700 transition-colors">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-                                                    Panggil
-                                                </button>
-
-                                                {{-- Tombol Batal --}}
-                                                <button type="button"
-                                                        onclick="bukaModalBatal('{{ $item->id }}', '{{ $item->no_antrian }}', '{{ $item->patient->nama_lengkap }}')"
-                                                        title="Batalkan Antrean (Pasien Tidak Hadir / Batal)"
-                                                        class="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2 text-[11px] font-medium text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition-colors">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                                    Batal
-                                                </button>
-                                            @else
-                                                <span class="text-[11px] text-faint italic">Tidak ada aksi</span>
-                                            @endif
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="py-12 text-center text-muted">
-                                        <svg class="mx-auto mb-2 text-faint" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
-                                        <p class="font-medium text-sm text-ink">Tidak ada antrean yang sesuai filter</p>
-                                        <p class="text-xs text-faint mt-0.5">Pasien yang telah check-in hari ini akan otomatis muncul di sini.</p>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- Pagination --}}
-                @if ($antreans->hasPages())
-                    <div class="border-t border-line px-4 py-3 bg-canvas">
-                        {{ $antreans->links() }}
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        {{-- 2. SECTION BOOKING ONLINE MENUNGGU KONFIRMASI --}}
-        <div id="section-booking" class="hidden space-y-4">
-            <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
-                <div class="p-4 border-b border-line bg-canvas flex items-center justify-between">
-                    <div>
-                        <h2 class="text-sm font-bold text-ink">Janji Temu Online Pasien</h2>
-                        <p class="text-xs text-muted">Daftar booking melalui portal pasien atau chatbot yang belum check-in.</p>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="border-b border-line bg-canvas text-muted">
-                            <tr>
-                                <th class="py-3 px-4 font-semibold">Tgl / Jam Booking</th>
-                                <th class="py-3 px-4 font-semibold">Pasien</th>
-                                <th class="py-3 px-4 font-semibold">Poli & Dokter</th>
-                                <th class="py-3 px-4 font-semibold">Keluhan</th>
-                                <th class="py-3 px-4 font-semibold text-right">Aksi Konfirmasi</th>
+                                    </div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-line-soft">
-                            @forelse ($bookingList as $book)
-                                <tr class="hover:bg-slate-50/70 transition-colors">
-                                    <td class="py-3.5 px-4">
-                                        <span class="font-semibold text-ink text-[12.5px] block">
-                                            {{ $book->tgl_kunjungan->translatedFormat('d M Y') }}
-                                        </span>
-                                        <span class="font-mono text-muted text-[11px]">
-                                            Jam: {{ substr($book->jam, 0, 5) }} WITA
-                                        </span>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <p class="font-semibold text-ink text-[13px]">{{ $book->patient->nama_lengkap }}</p>
-                                        <p class="text-faint font-mono text-[11px]">RM: {{ $book->patient->no_rm }} &bull; WA: {{ $book->patient->no_wa ?? '-' }}</p>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <p class="font-medium text-ink">{{ $book->poli->nama ?? 'Poli Umum' }}</p>
-                                        <p class="text-muted text-[11.5px]">{{ $book->doctor?->user?->name ?? 'Dokter Bertugas' }}</p>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-muted max-w-xs">
-                                        <span class="italic line-clamp-2">{{ $book->keluhan_awal ?? 'Tidak ada catatan keluhan.' }}</span>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <div class="inline-flex items-center gap-2">
-                                            {{-- Konfirmasi Verifikasi Kedatangan (Check-in) --}}
-                                            <form method="POST" action="{{ route('petugas.antrean.konfirmasi', $book) }}">
-                                                @csrf
-                                                <button type="submit"
-                                                        class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover shadow-xs transition-colors">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                                    Verifikasi Hadir & Check-in
-                                                </button>
-                                            </form>
-
-                                            {{-- Tolak Booking --}}
-                                            <button type="button"
-                                                    onclick="bukaModalBatal('{{ $book->id }}', 'Booking {{ $book->patient->nama_lengkap }}', '{{ $book->patient->nama_lengkap }}')"
-                                                    class="inline-flex h-8 items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition-colors">
-                                                Tolak
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="py-12 text-center text-muted">
-                                        <svg class="mx-auto mb-2 text-faint" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-                                        <p class="font-medium text-sm text-ink">Tidak ada booking online yang menunggu konfirmasi</p>
-                                        <p class="text-xs text-faint mt-0.5">Semua booking telah diproses atau belum ada pasien yang memesan jadwal.</p>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-10 text-center text-[13px] text-muted">Tidak ada antrean yang cocok dengan filter.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-        </div>
+            <div class="mt-4">
+                @include('admin._pagination', ['paginator' => $antreans])
+            </div>
+        @elseif ($tab === 'booking')
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($bookingList as $bM)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $bM->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                <p class="text-[12px] text-muted">{{ $bM->patient?->no_wa ?? '—' }}</p>
+                                <p class="mt-0.5 text-[12px] text-muted">{{ $bM->poli?->nama ?? '—' }} · {{ $bM->doctor?->user?->name ?? '—' }}</p>
+                            </div>
+                            <span class="pill-indigo shrink-0">{{ $bM->tgl_kunjungan?->format('d/m') }} · {{ substr((string) $bM->jam, 0, 5) }}</span>
+                        </div>
+                        <div class="mt-3 flex flex-wrap justify-end gap-2">
+                            <form method="POST" action="{{ route('petugas.antrean.konfirmasi', $bM) }}">
+                                @csrf
+                                <button type="submit" class="btn-primary btn-sm">Konfirmasi</button>
+                            </form>
+                            <button type="button" class="btn-secondary btn-sm text-danger"
+                                    data-buka-batal="{{ $bM->id }}"
+                                    data-judul="Tolak booking?"
+                                    data-nama="{{ $bM->patient?->nama_lengkap ?? 'Pasien' }}"
+                                    data-nomor="booking">Tolak</button>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada booking online yang menunggu konfirmasi.</p>
+                @endforelse
+            </div>
+            <div class="mt-4 hidden overflow-x-auto md:block">
+                <table class="w-full min-w-[820px] text-left">
+                    <thead>
+                        <tr class="table-head">
+                            <th class="rounded-l-lg px-4 py-3 font-semibold">Jadwal</th>
+                            <th class="px-4 py-3 font-semibold">Pasien</th>
+                            <th class="px-4 py-3 font-semibold">Poli</th>
+                            <th class="px-4 py-3 font-semibold">Dokter</th>
+                            <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line-soft">
+                        @forelse ($bookingList as $b)
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 text-[13px] font-semibold text-ink whitespace-nowrap">
+                                    {{ $b->tgl_kunjungan?->format('d/m/Y') }} · {{ substr((string) $b->jam, 0, 5) }}
+                                </td>
+                                <td class="px-4 py-3">
+                                    <p class="cell-strong">{{ $b->patient?->nama_lengkap ?? 'Pasien' }}</p>
+                                    <p class="cell-muted">{{ $b->patient?->no_wa ?? '—' }}</p>
+                                </td>
+                                <td class="px-4 py-3 text-[13px] text-ink">{{ $b->poli?->nama ?? '—' }}</td>
+                                <td class="px-4 py-3 text-[13px] text-ink">{{ $b->doctor?->user?->name ?? '—' }}</td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center justify-start gap-2">
+                                        <form method="POST" action="{{ route('petugas.antrean.konfirmasi', $b) }}">
+                                            @csrf
+                                            <button type="submit" class="btn-primary btn-sm">Konfirmasi</button>
+                                        </form>
+                                        <button type="button" class="btn-secondary btn-sm text-danger"
+                                                data-buka-batal="{{ $b->id }}"
+                                                data-judul="Tolak booking?"
+                                                data-nama="{{ $b->patient?->nama_lengkap ?? 'Pasien' }}"
+                                                data-nomor="booking">Tolak</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-4 py-10 text-center text-[13px] text-muted">Tidak ada booking online yang menunggu konfirmasi.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4">
+                @include('admin._pagination', ['paginator' => $bookingList])
+            </div>
+        @else
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="mt-4 space-y-2.5 md:hidden">
+                @forelse ($pasienList as $pM)
+                    <div class="rounded-[12px] border border-line p-3.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-[14px] font-semibold text-ink">{{ $pM->nama_lengkap }}</p>
+                                <p class="text-[12px] text-muted">{{ $pM->no_wa }} · {{ $pM->tgl_lahir?->format('d/m/Y') ?? '-' }}</p>
+                                <p class="mt-0.5 font-mono text-[11.5px] text-muted">{{ $pM->no_rm ?? 'Belum ada RM' }}</p>
+                            </div>
+                            <span class="{{ $pM->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }} shrink-0">{{ $pM->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}</span>
+                        </div>
+                        <div class="mt-3 flex justify-end">
+                            <a href="{{ route('petugas.scan.hasil', $pM) }}" class="btn-secondary btn-sm">Buka</a>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada pasien yang cocok.</p>
+                @endforelse
+            </div>
+            <div class="mt-4 hidden overflow-x-auto md:block">
+                <table class="w-full min-w-[760px] text-left">
+                    <thead>
+                        <tr class="table-head">
+                            <th class="rounded-l-lg px-4 py-3 font-semibold">No. RM</th>
+                            <th class="px-4 py-3 font-semibold">Pasien</th>
+                            <th class="px-4 py-3 font-semibold">No. WhatsApp</th>
+                            <th class="px-4 py-3 font-semibold">Tgl lahir</th>
+                            <th class="px-4 py-3 font-semibold">Status</th>
+                            <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-line-soft">
+                        @forelse ($pasienList as $p)
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-3 font-mono text-[12.5px] font-semibold text-ink">{{ $p->no_rm ?? 'Belum ada RM' }}</td>
+                                <td class="px-4 py-3 cell-strong">{{ $p->nama_lengkap }}</td>
+                                <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->no_wa }}</td>
+                                <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->tgl_lahir?->format('d/m/Y') ?? '-' }}</td>
+                                <td class="px-4 py-3">
+                                    <span class="{{ $p->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }}">{{ $p->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <a href="{{ route('petugas.scan.hasil', $p) }}" class="btn-secondary btn-sm">Buka</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-10 text-center text-[13px] text-muted">Tidak ada pasien yang cocok.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4">
+                @include('admin._pagination', ['paginator' => $pasienList])
+            </div>
+        @endif
     </div>
 
-    {{-- MODAL PEMBATALAN ANTREAN --}}
-    <div id="modal-batal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-        <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-xl">
-            <h3 class="text-base font-bold text-ink" id="modal-batal-title">Batalkan Antrean</h3>
-            <p class="mt-1 text-xs text-muted" id="modal-batal-subtitle">Tindakan ini akan membatalkan kunjungan pasien ini dari antrean klinik.</p>
-
-            <form id="form-batal-antrean" method="POST" action="" class="mt-4">
+    {{-- Modal batalkan antrean / tolak booking --}}
+    <dialog id="modal-batal" class="modal-app modal-center">
+        <div class="sheet-panel">
+            <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+            <div class="mb-4 flex items-start gap-3">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0z"/></svg>
+                </span>
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink" id="judul-batal">Batalkan antrean?</h2>
+                    <p class="text-[13px] leading-[1.45] text-muted">Kunjungan pasien akan ditandai batal dan keluar dari antrean aktif.</p>
+                </div>
+                <button type="button" data-tutup-modal="modal-batal" aria-label="Tutup"
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+            </div>
+            <form method="POST" action="" id="form-batal" class="space-y-4">
                 @csrf
-                <label for="alasan-batal" class="block text-xs font-semibold text-ink mb-1">
-                    Alasan Pembatalan <span class="text-red-500">*</span>
-                </label>
-                <textarea id="alasan-batal" name="alasan" required rows="3"
-                          placeholder="Cth: Pasien tidak hadir setelah dipanggil berulang kali / Membatalkan secara mandiri"
-                          class="w-full rounded-xl border border-line bg-canvas p-2.5 text-xs text-ink focus:border-primary focus:outline-none placeholder:text-faint"></textarea>
-
-                <div class="mt-5 flex justify-end gap-2.5">
-                    <button type="button" onclick="tutupModalBatal()"
-                            class="h-9 rounded-xl border border-line px-4 text-xs font-semibold text-muted hover:bg-slate-50 transition-colors">
-                        Kembali
-                    </button>
-                    <button type="submit"
-                            class="h-9 rounded-xl bg-red-600 px-4 text-xs font-semibold text-white hover:bg-red-700 shadow-xs transition-colors">
-                        Ya, Batalkan
-                    </button>
+                <div>
+                    <label for="alasan-batal" class="label">Alasan pembatalan <span class="required-star text-danger" hidden>*</span></label>
+                    <textarea id="alasan-batal" name="alasan" rows="2" required class="input" placeholder="Cth: Pasien tidak hadir setelah dipanggil berulang kali"></textarea>
+                </div>
+                <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                    <button type="button" data-tutup-modal="modal-batal" class="btn-secondary btn-lg sm:w-auto">Batal</button>
+                    <button type="submit" class="btn-danger btn-lg sm:w-auto">Ya, batalkan</button>
                 </div>
             </form>
         </div>
-    </div>
+    </dialog>
+
+    @push('scripts')
+        <script>
+            (() => {
+                const suarakan = (teks) => {
+                    if (!('speechSynthesis' in window)) return;
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(teks);
+                    u.lang = 'id-ID';
+                    u.rate = 0.95;
+                    window.speechSynthesis.speak(u);
+                };
+
+                document.querySelectorAll('[data-panggil]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        suarakan(btn.dataset.teks || '');
+                        fetch(`/dashboard/antrean/${btn.dataset.panggil}/panggil`, {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' },
+                        }).catch(() => {});
+                    });
+                });
+
+                const formBatal = document.getElementById('form-batal');
+                document.querySelectorAll('[data-buka-batal]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        formBatal.action = `/dashboard/antrean/${btn.dataset.bukaBatal}/batal`;
+                        document.getElementById('judul-batal').textContent = btn.dataset.judul
+                            || `Batalkan antrean #${btn.dataset.nomor} (${btn.dataset.nama})?`;
+                        window.bukaModal('modal-batal');
+                    });
+                });
+
+                @if (session('panggilan_suara'))
+                    suarakan(@json(session('panggilan_suara')));
+                @endif
+            })();
+        </script>
+    @endpush
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    // Tab switching
-    const tabAntreanBtn = document.getElementById('tab-antrean-btn');
-    const tabBookingBtn = document.getElementById('tab-booking-btn');
-    const sectionAntrean = document.getElementById('section-antrean');
-    const sectionBooking = document.getElementById('section-booking');
-
-    tabAntreanBtn.addEventListener('click', function () {
-        tabAntreanBtn.className = 'tab-btn flex items-center gap-2 border-b-2 border-primary pb-3 px-3 text-sm font-semibold text-primary transition-colors';
-        tabBookingBtn.className = 'tab-btn flex items-center gap-2 border-b-2 border-transparent pb-3 px-3 text-sm font-medium text-muted transition-colors hover:text-ink';
-        sectionAntrean.classList.remove('hidden');
-        sectionBooking.classList.add('hidden');
-    });
-
-    tabBookingBtn.addEventListener('click', function () {
-        tabBookingBtn.className = 'tab-btn flex items-center gap-2 border-b-2 border-primary pb-3 px-3 text-sm font-semibold text-primary transition-colors';
-        tabAntreanBtn.className = 'tab-btn flex items-center gap-2 border-b-2 border-transparent pb-3 px-3 text-sm font-medium text-muted transition-colors hover:text-ink';
-        sectionBooking.classList.remove('hidden');
-        sectionAntrean.classList.add('hidden');
-    });
-
-    // Panggilan Suara (Text-to-Speech)
-    function suarakanTeks(teks) {
-        if (!('speechSynthesis' in window)) {
-            alert('Browser Anda belum mendukung fitur panggilan suara otomatis (Web Speech API).');
-            return;
-        }
-
-        window.speechSynthesis.cancel(); // Hentikan suara sebelumnya jika ada
-        const utterance = new SpeechSynthesisUtterance(teks);
-        utterance.lang = 'id-ID';
-        utterance.rate = 0.95; // Sedikit lebih santai agar artikulasi jelas di ruang tunggu
-        utterance.pitch = 1.0;
-
-        // Coba cari suara Bahasa Indonesia
-        const voices = window.speechSynthesis.getVoices();
-        const idVoice = voices.find(v => v.lang === 'id-ID' || v.lang.startsWith('id'));
-        if (idVoice) {
-            utterance.voice = idVoice;
-        }
-
-        window.speechSynthesis.speak(utterance);
-    }
-
-    // Event listener untuk tombol Panggil
-    document.querySelectorAll('.btn-panggil').forEach(button => {
-        button.addEventListener('click', function () {
-            const visitId = this.dataset.visitId;
-            const nomor = this.dataset.nomor || '';
-            const nama = this.dataset.nama || '';
-            const poli = this.dataset.poli || 'ruang periksa';
-
-            const pesan = `Nomor antrean ${nomor}, atas nama ${nama}, silakan menuju ${poli}.`;
-
-            // Bunyikan langsung
-            suarakanTeks(pesan);
-
-            // Kirim log panggilan ke server via AJAX
-            fetch(`/dashboard/antrean/${visitId}/panggil`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}'
-                }
-            }).catch(err => console.warn('Gagal mencatat log panggilan antrean:', err));
-        });
-    });
-
-    // Cek flash message panggilan suara dari redirect backend jika ada
-    @if (session('panggilan_suara'))
-        suarakanTeks(@json(session('panggilan_suara')));
-    @endif
-});
-
-// Modal Batal
-const modalBatal = document.getElementById('modal-batal');
-const formBatal = document.getElementById('form-batal-antrean');
-const modalBatalTitle = document.getElementById('modal-batal-title');
-
-function bukaModalBatal(visitId, nomor, nama) {
-    formBatal.action = `/dashboard/antrean/${visitId}/batal`;
-    modalBatalTitle.textContent = `Batalkan Antrean #${nomor} (${nama})`;
-    modalBatal.classList.remove('hidden');
-    document.getElementById('alasan-batal').focus();
-}
-
-function tutupModalBatal() {
-    modalBatal.classList.add('hidden');
-    document.getElementById('alasan-batal').value = '';
-}
-</script>
-@endpush
-

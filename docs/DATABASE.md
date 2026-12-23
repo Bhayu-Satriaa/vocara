@@ -114,3 +114,4 @@ ALTER TABLE patients MODIFY nik CHAR(16) NOT NULL;   -- opsional, setelah semua 
 
 ERD bisa dibuat dengan menempelkan isi `klinik_schema.sql` ke ChartDB (chartdb.io),
 dbdiagram.io, atau MySQL Workbench (Reverse Engineer).
+

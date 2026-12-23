@@ -20,83 +20,271 @@ class AntreanController extends Controller
      */
     public function index(Request $request): View
     {
+        if ($request->user()->punyaRole('admin')) {
+            return $this->indexAdmin($request);
+        }
+
         $tanggal = $request->input('tanggal', today()->toDateString());
         $poliId = $request->input('poli_id');
-        $status = $request->input('status', 'aktif');
+        $status = $request->input('status', 'semua');
         $q = trim($request->input('q', ''));
+        $tab = (string) $request->input('tab', 'antrean');
+        if (! in_array($tab, ['antrean', 'booking', 'cari'], true)) {
+            $tab = 'antrean';
+        }
 
-        // Query antrean
-        $antreanQuery = Visit::with(['patient', 'poli', 'doctor.user'])
-            ->whereDate('tgl_kunjungan', $tanggal);
-
+        $hariIni = today()->toDateString();
+        $baseHariIni = Visit::query()->whereDate('tgl_kunjungan', $hariIni);
         if ($poliId) {
-            $antreanQuery->where('poli_id', $poliId);
-        }
-
-        if ($status === 'aktif') {
-            $antreanQuery->whereIn('status', ['menunggu', 'diperiksa', 'farmasi', 'pembayaran']);
-        } elseif ($status !== 'semua' && in_array($status, Visit::STATUS)) {
-            $antreanQuery->where('status', $status);
-        }
-
-        if ($q !== '') {
-            $antreanQuery->where(function ($query) use ($q) {
-                if (is_numeric($q)) {
-                    $query->where('no_antrian', (int) $q);
-                }
-                $query->orWhereHas('patient', function ($pQuery) use ($q) {
-                    $pQuery->where('nama_lengkap', 'like', "%{$q}%")
-                        ->orWhere('no_rm', 'like', "%{$q}%");
-                });
-            });
-        }
-
-        // Urutkan status aktif terlebih dahulu, baru nomor antrean
-        $antreans = $antreanQuery
-            ->orderByRaw("FIELD(status, 'diperiksa', 'menunggu', 'farmasi', 'pembayaran', 'selesai', 'batal', 'booking')")
-            ->orderBy('no_antrian', 'asc')
-            ->paginate(20)
-            ->withQueryString();
-
-        // Statistik ringkas hari ini
-        $baseStatQuery = Visit::whereDate('tgl_kunjungan', $tanggal);
-        if ($poliId) {
-            $baseStatQuery->where('poli_id', $poliId);
+            $baseHariIni->where('poli_id', $poliId);
         }
 
         $stats = [
-            'total' => (clone $baseStatQuery)->where('status', '!=', 'booking')->count(),
-            'menunggu' => (clone $baseStatQuery)->where('status', 'menunggu')->count(),
-            'diperiksa' => (clone $baseStatQuery)->where('status', 'diperiksa')->count(),
-            'selesai' => (clone $baseStatQuery)->where('status', 'selesai')->count(),
-            'batal' => (clone $baseStatQuery)->where('status', 'batal')->count(),
-            'booking_pending' => Visit::where('status', 'booking')->whereDate('tgl_kunjungan', '>=', today())->count(),
+            'total' => (clone $baseHariIni)->whereNotIn('status', ['booking'])->count(),
+            'menunggu' => (clone $baseHariIni)->where('status', 'menunggu')->count(),
+            'diperiksa' => (clone $baseHariIni)->where('status', 'diperiksa')->count(),
+            'selesai' => (clone $baseHariIni)->where('status', 'selesai')->count(),
+            'batal' => (clone $baseHariIni)->where('status', 'batal')->count(),
+            'booking_pending' => Visit::query()
+                ->where('status', 'booking')
+                ->whereDate('tgl_kunjungan', '>=', today())
+                ->when($poliId, fn ($query) => $query->where('poli_id', $poliId))
+                ->count(),
         ];
 
-        // Daftar booking online yang menunggu konfirmasi (status booking)
-        $bookingQuery = Visit::with(['patient', 'poli', 'doctor.user'])
-            ->where('status', 'booking')
-            ->whereDate('tgl_kunjungan', '>=', today())
-            ->orderBy('tgl_kunjungan', 'asc')
-            ->orderBy('jam', 'asc');
+        $antreans = null;
+        $bookingList = null;
+        $pasienList = null;
 
-        if ($poliId) {
-            $bookingQuery->where('poli_id', $poliId);
+        if ($tab === 'booking') {
+            $bookingQuery = Visit::with(['patient', 'poli', 'doctor.user'])
+                ->where('status', 'booking')
+                ->whereDate('tgl_kunjungan', '>=', today());
+
+            if ($poliId) {
+                $bookingQuery->where('poli_id', $poliId);
+            }
+            if ($q !== '') {
+                $bookingQuery->whereHas('patient', function ($p) use ($q) {
+                    $p->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('no_rm', 'like', "%{$q}%")
+                        ->orWhere('no_wa', 'like', "%{$q}%");
+                });
+            }
+
+            $bookingList = $bookingQuery
+                ->orderBy('tgl_kunjungan')
+                ->orderBy('jam')
+                ->paginate(6, ['*'], 'halaman')
+                ->withQueryString();
+        } elseif ($tab === 'cari') {
+            $pasienList = \App\Models\Patient::query()
+                ->when($q !== '', function ($query) use ($q) {
+                    $query->where(function ($sub) use ($q) {
+                        $sub->where('nama_lengkap', 'like', "%{$q}%")
+                            ->orWhere('no_rm', 'like', "%{$q}%")
+                            ->orWhere('no_wa', 'like', "%{$q}%");
+                    });
+                })
+                ->orderBy('nama_lengkap')
+                ->paginate(6, ['*'], 'halaman')
+                ->withQueryString();
+        } else {
+            $antreanQuery = Visit::with(['patient', 'poli', 'doctor.user'])
+                ->whereDate('tgl_kunjungan', $hariIni)
+                ->where('status', '!=', 'booking');
+
+            if ($poliId) {
+                $antreanQuery->where('poli_id', $poliId);
+            }
+            if ($status !== 'semua' && in_array($status, Visit::STATUS, true)) {
+                $antreanQuery->where('status', $status);
+            }
+            if ($q !== '') {
+                $antreanQuery->where(function ($query) use ($q) {
+                    if (is_numeric($q)) {
+                        $query->where('no_antrian', (int) $q);
+                    }
+                    $query->orWhereHas('patient', function ($pQuery) use ($q) {
+                        $pQuery->where('nama_lengkap', 'like', "%{$q}%")
+                            ->orWhere('no_rm', 'like', "%{$q}%")
+                            ->orWhere('no_wa', 'like', "%{$q}%");
+                    });
+                });
+            }
+
+            $antreans = $antreanQuery
+                ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 WHEN 'farmasi' THEN 3 WHEN 'pembayaran' THEN 4 WHEN 'selesai' THEN 5 WHEN 'batal' THEN 6 ELSE 7 END")
+                ->orderBy('no_antrian', 'asc')
+                ->paginate(6)
+                ->withQueryString();
         }
-
-        $bookingList = $bookingQuery->limit(20)->get();
 
         $polis = Poli::where('is_active', true)->orderBy('nama')->get();
 
         return view('petugas.antrean.index', [
+            'tab' => $tab,
             'antreans' => $antreans,
-            'stats' => $stats,
             'bookingList' => $bookingList,
+            'pasienList' => $pasienList,
+            'totalPasien' => \App\Models\Patient::query()->count(),
+            'stats' => $stats,
             'polis' => $polis,
             'filterTanggal' => $tanggal,
             'filterPoliId' => $poliId,
             'filterStatus' => $status,
             'searchQuery' => $q,
+        ]);
+    }
+
+    /**
+     * Halaman Antrean untuk admin (desain Figma 04 · Antrean): 5 kartu statistik,
+     * tab Semua / Perlu verifikasi / Booking online, filter, dan modal verifikasi/tolak.
+     */
+    private function indexAdmin(Request $request): View
+    {
+        $tab = (string) $request->input('tab', 'semua');
+        if (! in_array($tab, ['semua', 'perlu_verifikasi', 'booking'], true)) {
+            $tab = 'semua';
+        }
+
+        $poliId = $request->input('poli_id');
+        $status = (string) $request->input('status', 'semua');
+        if ($status !== 'semua' && ! in_array($status, Visit::STATUS, true)) {
+            $status = 'semua';
+        }
+        $q = trim((string) $request->input('q', ''));
+        $hariIni = today()->toDateString();
+
+        $base = Visit::query()->whereDate('tgl_kunjungan', $hariIni);
+        $kunjungan = (clone $base)->whereNotIn('status', ['booking', 'batal']);
+        $perluVerifikasi = (clone $kunjungan)->whereHas('patient', fn ($p) => $p->where('verification_status', 'belum'));
+
+        $stats = [
+            'total' => (clone $kunjungan)->count(),
+            'perlu_verifikasi' => (clone $perluVerifikasi)->count(),
+            'menunggu' => (clone $kunjungan)->where('status', 'menunggu')
+                ->whereHas('patient', fn ($p) => $p->where('verification_status', 'terverifikasi'))->count(),
+            'diperiksa' => (clone $kunjungan)->where('status', 'diperiksa')->count(),
+            'selesai' => (clone $kunjungan)->where('status', 'selesai')->count(),
+            'booking' => (clone $base)->where('status', 'booking')->count(),
+        ];
+
+        $query = Visit::with(['patient', 'poli', 'doctor.user'])->whereDate('tgl_kunjungan', $hariIni);
+
+        if ($tab === 'booking') {
+            $query->where('status', 'booking');
+        } elseif ($tab === 'perlu_verifikasi') {
+            $query->whereNotIn('status', ['booking', 'batal'])
+                ->whereHas('patient', fn ($p) => $p->where('verification_status', 'belum'));
+        } else {
+            $query->where('status', '!=', 'batal');
+        }
+
+        if ($poliId) {
+            $query->where('poli_id', $poliId);
+        }
+
+        if ($status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                if (is_numeric($q)) {
+                    $sub->where('no_antrian', (int) $q);
+                }
+                $sub->orWhereHas('patient', function ($p) use ($q) {
+                    $p->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('no_wa', 'like', "%{$q}%")
+                        ->orWhere('no_rm', 'like', "%{$q}%");
+                });
+            });
+        }
+
+        $antreans = $query
+            ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 WHEN 'farmasi' THEN 3 WHEN 'pembayaran' THEN 4 WHEN 'selesai' THEN 5 WHEN 'booking' THEN 6 ELSE 7 END")
+            ->orderBy('no_antrian')
+            ->paginate(6)
+            ->withQueryString();
+
+        return view('admin.antrean', [
+            'tab' => $tab,
+            'stats' => $stats,
+            'antreans' => $antreans,
+            'polis' => Poli::where('is_active', true)->orderBy('nama')->get(),
+            'filterPoliId' => $poliId,
+            'filterStatus' => $status,
+            'searchQuery' => $q,
+        ]);
+    }
+
+    /** Konfirmasi booking online: kalender mingguan + daftar booking yang menunggu konfirmasi. */
+    public function booking(Request $request): View
+    {
+        $mingguInput = (string) $request->input('minggu', '');
+        $senin = today()->startOfWeek(Carbon::MONDAY);
+
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $mingguInput, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            $senin = Carbon::createFromDate((int) $m[1], (int) $m[2], (int) $m[3])->startOfWeek(Carbon::MONDAY);
+        }
+
+        $sampai = $senin->copy()->addDays(6);
+
+        $polis = Poli::query()->where('is_active', true)->orderBy('nama')->get();
+        $poliId = (int) $request->input('poli_id');
+        if (! $polis->contains('id', $poliId)) {
+            $poliId = null;
+        }
+
+        $booking = Visit::query()
+            ->with(['patient', 'poli', 'doctor.user'])
+            ->where('status', 'booking')
+            ->whereDate('tgl_kunjungan', '>=', $senin->toDateString())
+            ->whereDate('tgl_kunjungan', '<=', $sampai->toDateString())
+            ->when($poliId, fn ($query) => $query->where('poli_id', $poliId))
+            ->orderBy('tgl_kunjungan')
+            ->orderBy('jam')
+            ->get();
+
+        $hari = collect(range(0, 6))->map(fn ($i) => $senin->copy()->addDays($i));
+
+        return view('petugas.booking', [
+            'senin' => $senin,
+            'hari' => $hari,
+            'booking' => $booking,
+            'polis' => $polis,
+            'poliId' => $poliId,
+            'tampilan' => $request->input('tampilan') === 'daftar' ? 'daftar' : 'kalender',
+        ]);
+    }
+
+    /** Halaman panggil antrean dengan suara (TTS): sedang dipanggil + antrean siap dipanggil. */
+    public function panggilForm(): View
+    {
+        $log = ActivityLog::query()
+            ->where('aksi', 'panggil_antrean')
+            ->whereDate('created_at', today())
+            ->latest('id')
+            ->first();
+
+        $sedang = $log && $log->subjek_id
+            ? Visit::with(['patient', 'poli', 'doctor.user'])->find($log->subjek_id)
+            : null;
+
+        $siap = Visit::query()
+            ->with(['patient', 'poli', 'doctor.user'])
+            ->whereDate('tgl_kunjungan', today())
+            ->where('status', 'menunggu')
+            ->orderBy('poli_id')
+            ->orderBy('no_antrian')
+            ->limit(12)
+            ->get();
+
+        return view('petugas.panggil', [
+            'sedang' => $sedang,
+            'siap' => $siap,
         ]);
     }
 
@@ -140,10 +328,10 @@ class AntreanController extends Controller
     public function batal(Request $request, Visit $visit): RedirectResponse
     {
         $validated = $request->validate([
-            'alasan' => ['required', 'string', 'max:255'],
-        ], [
-            'alasan.required' => 'Alasan pembatalan antrean wajib diisi.',
+            'alasan' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $alasan = trim((string) ($validated['alasan'] ?? '')) ?: 'tidak disebutkan';
 
         if ($visit->status === 'batal') {
             return back()->with('peringatan', 'Antrean ini sudah dibatalkan sebelumnya.');
@@ -154,7 +342,7 @@ class AntreanController extends Controller
 
         ActivityLog::catat(
             'batal_antrean',
-            "Petugas membatalkan kunjungan #{$visit->no_antrian} ({$visit->patient->nama_lengkap}) status awal: {$statusLama}. Alasan: {$validated['alasan']}",
+            "Petugas membatalkan kunjungan #{$visit->no_antrian} ({$visit->patient->nama_lengkap}) status awal: {$statusLama}. Alasan: {$alasan}",
             $visit
         );
 

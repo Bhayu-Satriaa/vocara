@@ -60,7 +60,7 @@ class AntreanController extends Controller
             END")
             ->orderBy('no_antrian')
             ->orderBy('jam')
-            ->paginate(20)
+            ->paginate(5)
             ->withQueryString();
 
         $baseStat = Visit::query()

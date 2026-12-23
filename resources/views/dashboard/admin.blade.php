@@ -1,63 +1,36 @@
 @extends('layouts.app')
 
 @section('judul', 'Dashboard Admin')
-@section('crumb', '')
-@section('main-class', 'max-w-none px-6 xl:px-8 pt-9 pb-14 max-[1080px]:px-4 max-[1080px]:pt-7')
 
 @section('isi')
     @php
         // Satu gradien untuk semua kartu: angka yang membedakan, bukan warna.
         $meta = [
-            'Akun staf aktif' => [
-                'ikon' => 'users',
-                'satuan' => 'akun',
-                'ket' => 'Akun staf yang bisa masuk ke sistem',
-            ],
-            'Dokter' => [
-                'ikon' => 'dokter',
-                'satuan' => 'orang',
-                'ket' => 'Dokter terdaftar di klinik',
-            ],
-            'Poli' => [
-                'ikon' => 'poli',
-                'satuan' => 'poli',
-                'ket' => 'Poli layanan aktif',
-            ],
-            'Pasien terdaftar' => [
-                'ikon' => 'users',
-                'satuan' => 'orang',
-                'ket' => 'Total data diri pasien',
-            ],
-            'Kunjungan hari ini' => [
-                'ikon' => 'kalender',
-                'satuan' => 'kunjungan',
-                'ket' => 'Kunjungan terjadwal hari ini',
-            ],
+            'Akun staf aktif' => ['ikon' => 'users', 'satuan' => 'akun', 'ket' => 'Akun staf yang bisa masuk ke sistem'],
+            'Dokter' => ['ikon' => 'dokter', 'satuan' => 'orang', 'ket' => 'Dokter terdaftar di klinik'],
+            'Poli' => ['ikon' => 'poli', 'satuan' => 'poli', 'ket' => 'Poli layanan aktif'],
+            'Pasien terdaftar' => ['ikon' => 'users', 'satuan' => 'orang', 'ket' => 'Total data diri pasien'],
+            'Kunjungan hari ini' => ['ikon' => 'kalender', 'satuan' => 'kunjungan', 'ket' => 'Kunjungan terjadwal hari ini'],
         ];
     @endphp
 
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <h1 class="text-[24px] leading-tight font-bold tracking-tight text-ink">Dashboard admin</h1>
-            <p class="mt-1 text-sm text-muted">Ringkasan data klinik saat ini.</p>
+            <h1 class="page-title">Dashboard admin</h1>
+            <p class="page-sub">Ringkasan data klinik saat ini.</p>
         </div>
-        <p class="text-[13px] font-medium text-faint">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
+        <div class="flex flex-wrap items-center gap-3 sm:pt-1.5">
+            <p class="text-[13px] leading-[1.4] font-medium text-faint">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
+        </div>
     </div>
 
-    {{-- Satu grid rata: 5 kartu sekolom, tidak ada kartu yang ditarik melebar. --}}
-    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
         @foreach ($statistik as $label => $nilai)
-            @php
-                $item = $meta[$label] ?? [
-                    'ikon' => 'users',
-                    'ket' => 'Data klinik',
-                ];
-            @endphp
-            <div class="rounded-[14px] p-5 text-white shadow-[0_8px_20px_-10px_rgba(29,78,216,.55)]"
-                 style="background-image: linear-gradient(135deg, #1d4ed8, #3b82f6)">
-                <div class="flex items-start justify-between gap-3">
-                    <p class="text-[15.5px] font-semibold capitalize text-white/95">{{ $label }}</p>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20">
+            @php $item = $meta[$label] ?? ['ikon' => 'users', 'satuan' => 'total', 'ket' => 'Data klinik']; @endphp
+            <div class="kpi max-lg:min-h-[128px] max-lg:p-3.5 {{ $loop->last ? 'max-lg:col-span-2' : '' }}">
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-label max-lg:text-[12.5px]">{{ $label }}</p>
+                    <span class="kpi-icon max-lg:h-8 max-lg:w-8">
                         @switch($item['ikon'])
                             @case('dokter')
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6a3 3 0 0 1-6 0V8"/></svg>
@@ -73,26 +46,25 @@
                         @endswitch
                     </span>
                 </div>
-
-                <p class="mt-7 flex items-baseline gap-2">
-                    <span class="text-[64px] leading-[.85] font-bold tracking-[-.03em]">{{ $nilai }}</span>
-                    <span class="text-[14px] font-medium text-white/80">{{ $item['satuan'] ?? 'total' }}</span>
+                <p class="flex items-baseline gap-1.5">
+                    <span class="kpi-value max-lg:text-[26px] max-lg:tracking-[-1.5px]">{{ $nilai }}</span>
+                    <span class="kpi-unit max-lg:text-[12px]">{{ $item['satuan'] }}</span>
                 </p>
-                <p class="mt-3 text-[12.5px] leading-snug text-white/85">{{ $item['ket'] }}</p>
+                <p class="kpi-note max-lg:text-[11px]">{{ $item['ket'] }}</p>
             </div>
         @endforeach
     </div>
 
-    <div class="mb-6 rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.04)]">
+    <div class="card-lg mt-5 p-5 lg:p-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <h2 class="text-[17px] font-semibold tracking-tight text-ink">Analitik kunjungan</h2>
+                <h2 class="section-title">Analitik kunjungan</h2>
                 <p class="mt-0.5 text-[13px] text-muted">Rekap bulan {{ $analitik['bulanLabel'] }}, berdasar tanggal kunjungan.</p>
             </div>
             <form method="GET" action="{{ route('dashboard') }}">
                 <label for="bulan" class="sr-only">Pilih bulan</label>
                 <select id="bulan" name="bulan" onchange="this.form.submit()"
-                        class="h-[34px] rounded-[8px] border border-line bg-white px-3 text-[13px] font-medium text-ink focus:border-primary focus:outline-none">
+                        class="h-[34px] rounded-[8px] border border-line bg-surface px-3 text-[13px] font-medium text-ink focus:border-primary focus:outline-none">
                     @foreach ($analitik['opsiBulan'] as $opsi)
                         <option value="{{ $opsi['nilai'] }}" @selected($opsi['nilai'] === $analitik['bulanNilai'])>{{ $opsi['label'] }}</option>
                     @endforeach
@@ -103,11 +75,11 @@
         <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="rounded-[10px] bg-slate-50 px-4 py-3">
                 <dt class="text-[12.5px] text-muted">Total kunjungan</dt>
-                <dd class="mt-0.5 text-[22px] font-bold tracking-tight text-ink">{{ $analitik['rekap']['total'] }}</dd>
+                <dd class="mt-0.5 text-[22px] font-bold tracking-[-0.8px] text-ink">{{ $analitik['rekap']['total'] }}</dd>
             </div>
             <div class="rounded-[10px] bg-slate-50 px-4 py-3">
                 <dt class="text-[12.5px] text-muted">Rata-rata per hari</dt>
-                <dd class="mt-0.5 text-[22px] font-bold tracking-tight text-ink">{{ $analitik['rekap']['rata'] }}</dd>
+                <dd class="mt-0.5 text-[22px] font-bold tracking-[-0.8px] text-ink">{{ $analitik['rekap']['rata'] }}</dd>
             </div>
             <div class="rounded-[10px] bg-slate-50 px-4 py-3">
                 <dt class="text-[12.5px] text-muted">Hari tersibuk</dt>
@@ -145,14 +117,14 @@
 
             new Chart(document.getElementById('grafik-kunjungan'), {
                 type: 'line',
-                data: { labels: hari, datasets: [{ label: 'Kunjungan', data: kunjungan, borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,.12)', fill: true, tension: .35, pointRadius: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { ticks: { maxTicksLimit: 8 } } } },
+                data: { labels: hari, datasets: [{ label: 'Kunjungan', data: kunjungan, borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,.12)', fill: true, tension: .35, pointRadius: 0, borderWidth: 2 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, color: '#666666' }, grid: { color: '#e6e6e6' } }, x: { ticks: { maxTicksLimit: 8, color: '#666666' }, grid: { display: false } } } },
             });
 
             new Chart(document.getElementById('grafik-poli'), {
                 type: 'bar',
                 data: { labels: poli.length ? poli : ['Belum ada data'], datasets: [{ data: poli.length ? kunjunganPoli : [0], backgroundColor: '#1d4ed8', borderRadius: 6 }] },
-                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0, color: '#666666' }, grid: { color: '#e6e6e6' } }, y: { ticks: { color: '#666666' }, grid: { display: false } } } },
             });
         </script>
     @endpush

@@ -22,6 +22,9 @@ Route::middleware(['auth', 'role:apoteker'])->prefix('apoteker')->name('apoteker
     Route::get('/scan', [PemindaianQrController::class, 'form'])->name('scan');
     Route::post('/scan', [PemindaianQrController::class, 'cari'])->name('scan.cari');
 
+    // Cetak etiket: pilih resep lalu cetak etiket obatnya.
+    Route::get('/etiket', [ResepController::class, 'etiketIndex'])->name('etiket.index');
+
     // Detail, ubah status, dan etiket satu resep.
     Route::get('/resep/{prescription}', [ResepController::class, 'show'])->name('resep.show');
     Route::post('/resep/{prescription}/siapkan', [ResepController::class, 'siapkan'])->name('resep.siapkan');

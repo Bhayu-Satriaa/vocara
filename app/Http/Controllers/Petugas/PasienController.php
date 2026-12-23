@@ -94,6 +94,10 @@ class PasienController extends Controller
         return view('petugas.pasien.show', [
             'pasien' => $pasien->load('verifier'),
             'waLink' => $waLink,
+            'sudahCheckin' => $pasien->visits()
+                ->whereDate('tgl_kunjungan', today())
+                ->where('status', '!=', 'batal')
+                ->exists(),
         ]);
     }
 

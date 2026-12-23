@@ -39,7 +39,7 @@ class JadwalDokterTest extends TestCase
             ->get(route('admin.jadwal-dokter.show', $dokter))
             ->assertOk()
             ->assertSee('Senin')
-            ->assertSee('Tambah hari praktik');
+            ->assertSee('Tambah jadwal');
     }
 
     public function test_admin_tambah_ubah_hapus_jadwal(): void
@@ -52,7 +52,7 @@ class JadwalDokterTest extends TestCase
                 'hari' => 'Selasa', 'jam_mulai' => '08:00', 'jam_selesai' => '12:00',
                 'durasi_slot' => 30, 'kuota' => 8, 'is_active' => true,
             ])
-            ->assertRedirect(route('admin.jadwal-dokter.show', $dokter));
+            ->assertRedirect(route('admin.jadwal-dokter.index'));
 
         $jadwal = DoctorSchedule::where('doctor_id', $dokter->id)->where('hari', 'Selasa')->first();
         $this->assertNotNull($jadwal);
@@ -62,14 +62,14 @@ class JadwalDokterTest extends TestCase
                 'hari' => 'Selasa', 'jam_mulai' => '13:00', 'jam_selesai' => '16:00',
                 'durasi_slot' => 20, 'kuota' => 10, 'is_active' => false,
             ])
-            ->assertRedirect(route('admin.jadwal-dokter.show', $dokter));
+            ->assertRedirect(route('admin.jadwal-dokter.index'));
 
         $this->assertSame('13:00', substr($jadwal->refresh()->jam_mulai, 0, 5));
         $this->assertFalse($jadwal->is_active);
 
         $this->actingAs($admin)
             ->delete(route('admin.jadwal-dokter.destroy', [$dokter, $jadwal]))
-            ->assertRedirect(route('admin.jadwal-dokter.show', $dokter));
+            ->assertRedirect(route('admin.jadwal-dokter.index'));
 
         $this->assertDatabaseMissing('doctor_schedules', ['id' => $jadwal->id]);
     }

@@ -42,57 +42,23 @@
 
     <div class="space-y-6">
         {{-- Header Kunjungan --}}
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <a href="{{ route('dokter.antrean.index', ['tanggal' => $visit->tgl_kunjungan?->toDateString()]) }}"
-                   class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
-                    &larr; Kembali
-                </a>
-                <div class="mt-2 flex flex-wrap items-center gap-3">
-                    <span class="inline-flex h-10 items-center justify-center rounded-xl bg-primary-soft px-3 font-mono text-sm font-bold text-primary">
-                        #{{ $visit->no_antrian ?? '-' }}
-                    </span>
-                    <div>
-                        <h1 class="text-[26px] leading-tight font-bold tracking-tight text-ink max-[820px]:text-2xl">
-                            {{ $pasien->nama_lengkap }}
-                        </h1>
-                        <p class="mt-0.5 font-mono text-xs text-muted">
-                            {{ $pasien->no_rm }}
-                            &bull; {{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}
-                            @if ($pasien->tgl_lahir)
-                                &bull; {{ $pasien->tgl_lahir->format('d/m/Y') }} ({{ $pasien->tgl_lahir->age }} thn)
-                            @endif
-                            &bull; Gol. Darah: {{ $pasien->golongan_darah ?: '-' }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize {{ $badgeClass }}">
-                    Status: {{ $visit->status }}
-                </span>
-                <span class="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs text-muted">
-                    {{ $visit->poli?->nama ?? 'Poli' }} &middot; {{ $visit->tgl_kunjungan?->format('d/m/Y') }} {{ substr((string) $visit->jam, 0, 5) }}
-                </span>
+                <h1 class="page-title">Pemeriksaan Pasien</h1>
+                <p class="page-sub">
+                    #{{ $visit->no_antrian ?? '-' }} · {{ $pasien->nama_lengkap }} · {{ $pasien->no_rm ?? 'RM belum terbit' }} · {{ $pasien->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}@if ($pasien->tgl_lahir) · {{ $pasien->tgl_lahir->age }} thn @endif · {{ $visit->poli?->nama ?? 'Poli' }}
+                </p>
             </div>
         </div>
 
-        {{-- Peringatan Alergi --}}
-        @if ($pasien->alergi)
-            <div class="rounded-[14px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
-                <span class="font-semibold">Perhatian Alergi Pasien:</span> {{ $pasien->alergi }}
-            </div>
-        @endif
-
         @if ($hanyaBaca)
-            <div class="rounded-[14px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+            <div class="rounded-[14px] border border-line bg-slate-50 px-4 py-3 text-[13px] text-muted">
                 Pemeriksaan kunjungan ini telah selesai (<span class="font-semibold capitalize">{{ $visit->status }}</span>). Data di bawah ditampilkan dalam mode baca saja.
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="rounded-[14px] border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <div class="hidden">
                 <p class="font-semibold">Periksa kembali data pemeriksaan:</p>
                 <ul class="mt-1.5 list-disc space-y-0.5 pl-5 text-xs">
                     @foreach ($errors->all() as $error)
@@ -105,31 +71,59 @@
         <div class="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
             {{-- Kolom Kiri: Konteks Pasien, Triase Chatbot, & Riwayat Rekam Medis --}}
             <aside class="space-y-5">
-                <section class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-                    <h2 class="text-[15px] font-semibold tracking-tight text-ink">Informasi Kunjungan</h2>
+                @php
+                    $jalur = match ((string) $visit->sumber) {
+                        'online' => 'Online',
+                        'walk_in', 'walkin', 'walk-in', 'datang_langsung' => 'Walk-in',
+                        default => ucfirst(str_replace('_', '-', (string) $visit->sumber)),
+                    };
+                    [$pillStatus, $labelStatus] = match ($visit->status) {
+                        'menunggu' => ['pill-amber', 'Menunggu'],
+                        'diperiksa' => ['pill-primary', 'Diperiksa'],
+                        'farmasi' => ['pill-indigo', 'Farmasi'],
+                        'pembayaran' => ['pill-indigo', 'Pembayaran'],
+                        'selesai' => ['pill-green', 'Selesai'],
+                        default => ['pill-neutral', ucfirst((string) $visit->status)],
+                    };
+                @endphp
+                <section class="card p-5">
+                    <h2 class="text-[15px] font-semibold tracking-tight text-ink">Informasi kunjungan</h2>
                     <dl class="mt-3 space-y-2.5 text-xs">
-                        <div>
-                            <dt class="text-faint uppercase tracking-[.06em] font-semibold text-[10.5px]">Keluhan Awal</dt>
-                            <dd class="mt-1 text-sm text-ink">{{ $visit->keluhan_awal ?: 'Tidak ada catatan keluhan awal.' }}</dd>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">No. antrean</dt>
+                            <dd class="font-mono text-[13px] font-bold text-ink">#{{ $visit->no_antrian ?? '-' }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Jalur</dt>
+                            <dd class="text-[12.5px] font-medium text-ink">{{ $jalur }}</dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Status</dt>
+                            <dd><span class="{{ $pillStatus }}">{{ $labelStatus }}</span></dd>
+                        </div>
+                        <div class="flex items-center justify-between gap-3 border-b border-line-soft pb-2">
+                            <dt class="text-muted">Identitas</dt>
+                            <dd><span class="{{ $pasien->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }}">{{ $pasien->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum verifikasi' }}</span></dd>
                         </div>
                         <div>
-                            <dt class="text-faint uppercase tracking-[.06em] font-semibold text-[10.5px]">Sumber &amp; Verifikasi</dt>
-                            <dd class="mt-1 text-muted">
-                                Jalur <span class="font-medium text-ink capitalize">{{ str_replace('_', '-', $visit->sumber) }}</span>
-                                &middot; Identitas:
-                                <span class="font-medium {{ $pasien->sudahTerverifikasi() ? 'text-green-ink' : 'text-amber-ink' }}">
-                                    {{ $pasien->sudahTerverifikasi() ? 'Terverifikasi KTP' : 'Belum verifikasi' }}
-                                </span>
-                            </dd>
+                            <dt class="text-muted">Keluhan awal</dt>
+                            <dd class="mt-1 text-[13px] leading-[1.45] text-ink">{{ $visit->keluhan_awal ?: 'Tidak ada catatan keluhan awal.' }}</dd>
                         </div>
                     </dl>
                 </section>
+
+                @if ($pasien->alergi)
+                    <div class="rounded-[14px] border border-amber-soft bg-amber-soft px-4 py-3 text-[12.5px] leading-[1.45] text-amber-ink">
+                        <p class="font-semibold">Perhatian alergi pasien</p>
+                        <p class="mt-0.5">{{ $pasien->alergi }}</p>
+                    </div>
+                @endif
 
                 @if ($visit->triageResult)
                     <section class="rounded-[14px] border border-indigo-200/80 bg-indigo-50/40 p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
                         <div class="flex items-center justify-between gap-2">
                             <h2 class="text-[15px] font-semibold tracking-tight text-ink">Ringkasan Triase Chatbot</h2>
-                            <span class="rounded-full bg-indigo-soft px-2.5 py-0.5 text-[11px] font-semibold capitalize text-indigo-ink">
+                            <span class="rounded-[6px] bg-indigo-soft px-2.5 py-0.5 text-[11px] font-semibold capitalize text-indigo-ink">
                                 Urgensi: {{ $visit->triageResult->tingkat_urgensi }}
                             </span>
                         </div>
@@ -147,10 +141,10 @@
                     </section>
                 @endif
 
-                <section class="rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-[15px] font-semibold tracking-tight text-ink">Riwayat Rekam Medis</h2>
-                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-muted">
+                        <h2 class="text-[15px] font-semibold tracking-tight text-ink">Riwayat terakhir</h2>
+                        <span class="rounded-[6px] bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-muted">
                             {{ $riwayatMedis->count() }} kunjungan
                         </span>
                     </div>
@@ -222,16 +216,16 @@
             </aside>
 
             {{-- Kolom Kanan: Form Tanda Vital, SOAP, Diagnosis ICD-10, & Resep Teks Bebas --}}
-            <form method="POST" action="{{ route('dokter.kunjungan.simpan', $visit) }}" class="space-y-5">
+            <form id="form-pemeriksaan" method="POST" action="{{ route('dokter.kunjungan.simpan', $visit) }}" class="space-y-5">
                 @csrf
                 <input type="hidden" name="diinput_via_suara" value="{{ old('diinput_via_suara', $rekam?->diinput_via_suara ? '1' : '0') }}">
 
                 {{-- 1. Tanda Vital --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5 lg:p-6">
                     <h2 class="text-[17px] font-semibold tracking-tight text-ink">Tanda Vital</h2>
                     <p class="mt-0.5 text-[13px] text-muted">Catat hasil pengukuran fisik dasar pasien saat pemeriksaan.</p>
 
-                    <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                         <div>
                             <label for="tekanan_darah" class="block text-xs font-semibold text-ink">Tekanan Darah (mmHg)</label>
                             <input id="tekanan_darah" type="text" name="tekanan_darah"
@@ -298,17 +292,14 @@
                             @enderror
                         </div>
                     </div>
-                </section>
-
-                {{-- 2. Catatan SOAP --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                    <div class="mt-5 border-t border-line-soft pt-5">
                     <h2 class="text-[17px] font-semibold tracking-tight text-ink">Catatan Pemeriksaan (SOAP)</h2>
                     <p class="mt-0.5 text-[13px] text-muted">Subjective dan Assessment wajib diisi saat menyelesaikan pemeriksaan.</p>
 
                     <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
                             <label for="subjective" class="block text-xs font-semibold text-ink">
-                                Subjective (Keluhan Utama &amp; Anamnesis) <span class="text-red-600">*</span>
+                                Subjective (Keluhan Utama &amp; Anamnesis) <span class="required-star text-danger" hidden>*</span>
                             </label>
                             <textarea id="subjective" name="subjective" rows="3" @disabled($hanyaBaca)
                                       placeholder="Keluhan pasien, durasi gejala, riwayat penyakit terkait..."
@@ -332,7 +323,7 @@
 
                         <div>
                             <label for="assessment" class="block text-xs font-semibold text-ink">
-                                Assessment (Penilaian Klinis) <span class="text-red-600">*</span>
+                                Assessment (Penilaian Klinis) <span class="required-star text-danger" hidden>*</span>
                             </label>
                             <textarea id="assessment" name="assessment" rows="3" @disabled($hanyaBaca)
                                       placeholder="Ringkasan kesimpulan klinis / diagnosis kerja..."
@@ -354,13 +345,14 @@
                             @enderror
                         </div>
                     </div>
+                    </div>
                 </section>
 
                 {{-- 3. Diagnosis ICD-10 --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                <section class="card p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-[17px] font-semibold tracking-tight text-ink">Diagnosis ICD-10 <span class="text-red-600">*</span></h2>
+                            <h2 class="text-[17px] font-semibold tracking-tight text-ink">Diagnosis ICD-10 <span class="required-star text-danger" hidden>*</span></h2>
                             <p class="mt-0.5 text-[13px] text-muted">Pilih diagnosis dari daftar kode ICD-10 yang tersedia di klinik.</p>
                         </div>
                         @unless ($hanyaBaca)
@@ -431,10 +423,8 @@
                     @error('diagnosis')
                         <p class="mt-2 text-xs text-red-600">{{ $message }}</p>
                     @enderror
-                </section>
-
-                {{-- 4. Resep Obat Teks Bebas --}}
-                <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                    <div class="mt-5 border-t border-line-soft pt-5">
+                    {{-- 4. Resep Obat Teks Bebas --}}
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-[17px] font-semibold tracking-tight text-ink">Resep Obat Elektronik (Teks Bebas)</h2>
@@ -492,18 +482,19 @@
                                   placeholder="Catatan tambahan untuk penggunaan obat (mis. habiskan antibiotik)..."
                                   class="mt-1.5 w-full rounded-[10px] border border-line bg-surface p-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-slate-50">{{ old('catatan_resep', $resep?->catatan) }}</textarea>
                     </div>
+                    </div>
                 </section>
 
                 {{-- Tombol Simpan --}}
                 @unless ($hanyaBaca)
-                    <div class="flex flex-wrap items-center justify-end gap-3 rounded-[14px] border border-line bg-surface px-6 py-4 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
+                    <div class="flex flex-col gap-2.5 rounded-[14px] border border-line bg-surface px-4 py-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] sm:flex-row sm:items-center sm:justify-end sm:gap-3 sm:px-6">
                         <button type="submit" name="aksi" value="draf"
-                                class="inline-flex h-[38px] items-center rounded-[9px] border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink hover:bg-slate-50">
+                                class="inline-flex h-[38px] w-full items-center justify-center rounded-[9px] border border-line bg-surface px-4 text-[13.5px] font-semibold text-ink hover:bg-slate-50 sm:w-auto">
                             Simpan Draf
                         </button>
-                        <button type="submit" name="aksi" value="selesai"
-                                class="inline-flex h-[38px] items-center rounded-[9px] bg-primary px-5 text-[13.5px] font-semibold text-white hover:bg-primary-hover">
-                            Selesaikan Pemeriksaan
+                        <button type="button" data-buka-modal="modal-selesai-periksa"
+                                class="inline-flex h-[38px] w-full items-center justify-center rounded-[9px] bg-primary px-5 text-[13.5px] font-semibold text-white hover:bg-primary-hover sm:w-auto">
+                            Selesai &amp; Kirim ke Farmasi
                         </button>
                     </div>
                 @endunless
@@ -647,5 +638,44 @@
                 })();
             </script>
         @endpush
+    @endunless
+@unless ($hanyaBaca)
+        {{-- Modal konfirmasi Selesaikan Pemeriksaan (Figma 03a) --}}
+        <dialog id="modal-selesai-periksa" class="modal-app modal-center">
+            <div class="sheet-panel">
+                <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+                <div class="mb-4 flex items-start gap-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink">Selesaikan Pemeriksaan?</h2>
+                        <p class="mt-1 text-[13px] leading-[1.45] text-muted">
+                            Pemeriksaan {{ $pasien->nama_lengkap }} akan dikirim ke farmasi. Setelah diselesaikan, isi SOAP, diagnosis, dan resep tidak bisa diubah lagi.
+                        </p>
+                    </div>
+                    <button type="button" data-tutup-modal="modal-selesai-periksa" aria-label="Tutup"
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                </div>
+
+                <dl class="mb-4 space-y-2 rounded-[10px] border border-line-soft bg-slate-50 px-3.5 py-3 text-[12.5px]">
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Pasien</dt>
+                        <dd class="font-semibold text-ink">{{ $pasien->nama_lengkap }} · {{ $pasien->no_rm ?? 'RM belum terbit' }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Tujuan</dt>
+                        <dd class="font-semibold text-ink">Farmasi</dd>
+                    </div>
+                </dl>
+
+                <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                    <button type="button" data-tutup-modal="modal-selesai-periksa" class="btn-secondary btn-lg sm:w-auto">Batal</button>
+                    <button type="submit" form="form-pemeriksaan" name="aksi" value="selesai" class="btn-primary btn-lg sm:w-auto">Selesai &amp; Kirim ke Farmasi</button>
+                </div>
+            </div>
+        </dialog>
     @endunless
 @endsection

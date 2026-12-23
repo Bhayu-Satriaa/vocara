@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\JadwalDokterController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LaporanPembayaranController;
 use App\Http\Controllers\Admin\PasienController;
+use App\Http\Controllers\Admin\PencarianController;
 use App\Http\Controllers\Admin\PengetahuanChatbotController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->group(function () {
+    // Pencarian global admin: pasien, akun staf, dan log aktivitas.
+    Route::get('/cari', [PencarianController::class, 'index'])->name('cari');
+
     // Jadwal dokter: daftar dokter, lalu atur hari praktik per dokter.
     Route::get('/jadwal-dokter', [JadwalDokterController::class, 'index'])->name('jadwal-dokter.index');
     Route::get('/jadwal-dokter/{dokter}', [JadwalDokterController::class, 'show'])->name('jadwal-dokter.show');
@@ -56,6 +60,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('admin.')->
     Route::post('/akun-staf', [AkunStafController::class, 'store'])->name('akun-staf.store');
     Route::get('/akun-staf/{user}/edit', [AkunStafController::class, 'edit'])->name('akun-staf.edit');
     Route::put('/akun-staf/{user}', [AkunStafController::class, 'update'])->name('akun-staf.update');
+    Route::post('/akun-staf/{user}/toggle-aktif', [AkunStafController::class, 'toggleAktif'])->name('akun-staf.toggle');
 
     // Basis pengetahuan chatbot.
     Route::get('/pengetahuan-chatbot', [PengetahuanChatbotController::class, 'index'])->name('pengetahuan-chatbot.index');

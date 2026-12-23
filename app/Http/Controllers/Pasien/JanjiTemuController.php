@@ -27,11 +27,20 @@ class JanjiTemuController extends Controller
     {
         $dokterId = (int) $request->query('dokter_id');
         $tanggal = (string) $request->query('tanggal');
+        $cari = trim((string) $request->query('q', ''));
         $dokter = $dokterId ? Doctor::with(['user', 'poli'])->find($dokterId) : null;
 
         return view('pasien.janji-temu', [
             'dataDiri' => $request->user()->patients()->terurut()->get(),
-            'dokter' => Doctor::with(['user', 'poli'])->orderBy('poli_id')->get(),
+            'dokter' => Doctor::with(['user', 'poli'])
+                ->when($cari !== '', function ($query) use ($cari) {
+                    $query->where(function ($sub) use ($cari) {
+                        $sub->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$cari}%"))
+                            ->orWhereHas('poli', fn ($p) => $p->where('nama', 'like', "%{$cari}%"));
+                    });
+                })
+                ->orderBy('poli_id')->get(),
+            'cari' => $cari,
             'dokterPilihan' => $dokter,
             'tanggal' => $tanggal,
             'slot' => $dokter && $tanggal ? $booking->slotTersedia($dokter, $tanggal) : [],

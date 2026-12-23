@@ -107,7 +107,7 @@ class DashboardController extends Controller
             'kunjunganBulanIni' => (clone $kunjungan)
                 ->whereBetween('tgl_kunjungan', [today()->startOfMonth(), today()->endOfMonth()])
                 ->count(),
-            'terakhir' => (clone $kunjungan)->with('poli')->where('status', '!=', 'batal')
+            'terakhir' => (clone $kunjungan)->with(['poli', 'doctor.user', 'medicalRecord.diagnoses.disease'])->where('status', '!=', 'batal')
                 ->latest('tgl_kunjungan')->first(),
         ];
     }
@@ -236,18 +236,33 @@ class DashboardController extends Controller
         return [
             'stats' => [
                 'menunggu' => (clone $antreanHariIni)->where('status', 'menunggu')->count(),
+                'diperiksa' => (clone $antreanHariIni)->where('status', 'diperiksa')->count(),
                 'booking_pending' => Visit::query()
                     ->where('status', 'booking')
                     ->whereDate('tgl_kunjungan', '>=', today())
                     ->count(),
                 'belum_verifikasi' => Patient::query()->where('verification_status', 'belum')->count(),
+                'scan_hari_ini' => \App\Models\QrScanLog::query()->whereDate('created_at', today())->count(),
             ],
             'antrean' => Visit::query()
                 ->with(['patient', 'poli', 'doctor.user'])
                 ->whereDate('tgl_kunjungan', today())
-                ->whereIn('status', ['menunggu', 'diperiksa', 'pembayaran'])
-                ->orderByRaw("CASE status WHEN 'diperiksa' THEN 1 WHEN 'menunggu' THEN 2 ELSE 3 END")
+                ->whereIn('status', ['menunggu', 'diperiksa', 'farmasi', 'pembayaran'])
+                ->orderByRaw("CASE status WHEN 'menunggu' THEN 1 WHEN 'diperiksa' THEN 2 ELSE 3 END")
                 ->orderBy('no_antrian')
+                ->limit(7)
+                ->get(),
+            'perluVerifikasi' => Patient::query()
+                ->where('verification_status', 'belum')
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get(),
+            'booking' => Visit::query()
+                ->with(['patient', 'poli', 'doctor.user'])
+                ->where('status', 'booking')
+                ->whereDate('tgl_kunjungan', '>=', today())
+                ->orderBy('tgl_kunjungan')
+                ->orderBy('jam')
                 ->limit(5)
                 ->get(),
         ];
@@ -265,8 +280,9 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $stats = Prescription::statistik();
         return [
-            'stats' => Prescription::statistik(),
+            'stats' => $stats,
             'resep' => $resepAktif,
         ];
     }

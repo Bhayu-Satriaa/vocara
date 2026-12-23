@@ -4,138 +4,142 @@
 @section('crumb', 'Janji Temu Online')
 
 @section('isi')
-    <div class="mx-auto max-w-2xl">
-        <div class="mb-6 flex items-start justify-between gap-4 max-[640px]:flex-col">
-            <div>
-                <h1 class="mb-1 text-[30px] font-bold tracking-tight leading-tight max-[820px]:text-2xl text-ink">Buat janji temu</h1>
-                <p class="text-sm text-muted">Pilih data diri, dokter, lalu tanggal. Jam yang muncul hanya jam kosong.</p>
-            </div>
-            <a href="{{ route('pasien.janji.saya') }}"
-               class="inline-flex h-[38px] shrink-0 items-center rounded-[9px] border border-line bg-surface px-3.5 text-[13.5px] font-semibold text-ink no-underline hover:bg-slate-50">
-                Janji saya
-            </a>
-        </div>
+    @php
+        $terverifikasi = $dataDiri->filter(fn ($p) => $p->sudahTerverifikasi());
+        $profilSiap = $terverifikasi->first();
+    @endphp
 
-        @php $terverifikasi = $dataDiri->filter(fn ($p) => $p->sudahTerverifikasi()); @endphp
+    <div class="mb-5">
+        <h1 class="page-title">Buat janji temu</h1>
+        <p class="page-sub">Pilih data diri, dokter, lalu tanggal. Jam yang muncul hanya jam kosong.</p>
+    </div>
 
-        {{-- Jalur cepat: chatbot memilih poli dan jam, tetap lewat BookingService yang sama. --}}
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-            <div class="min-w-0">
-                <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Cara cepat</p>
-                <p class="mt-1 text-[15px] font-semibold text-ink">Buat janji temu dengan chatbot</p>
-                <p class="mt-1 text-[13px] leading-relaxed text-muted">
-                    Ceritakan keluhanmu, chatbot memilihkan poli dan jam, lalu membuat janji di sistem yang sama.
-                </p>
-            </div>
-            <a href="{{ route('pasien.chat') }}"
-               class="inline-flex h-[36px] shrink-0 items-center rounded-[9px] bg-primary px-3.5 text-[13px] font-semibold text-white no-underline hover:bg-primary-hover">
-                Buka chatbot
-            </a>
-        </div>
-
-        {{-- Cara manual: keterangan, form, dan jam kosong jadi satu bagian supaya jelas form ini miliknya. --}}
-        <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-            <p class="text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Cara manual</p>
-            <p class="mt-1 text-[15px] font-semibold text-ink">Pilih dokter dan jam sendiri</p>
-            <p class="mt-1 text-[13px] leading-relaxed text-muted">
-                Tentukan poli, dokter, tanggal, lalu pilih jam kosong. Hasilnya sama-sama tercatat sebagai janji temu.
-            </p>
-
-            @if ($terverifikasi->isEmpty())
-                <div class="mt-4 rounded-[10px] border border-amber-soft bg-amber-soft/50 p-4 text-[13.5px] leading-relaxed text-slate-700">
-                    <p class="font-semibold text-ink">Belum ada data diri yang terverifikasi.</p>
-                    <p class="mt-1">
-                        Janji temu online hanya untuk data diri yang sudah dicocokkan petugas dengan KTP.
-                        Datang ke klinik dengan membawa kartu QR ({{ route('pasien.qr') }}) — petugas memverifikasi
-                        identitas sekaligus menerbitkan nomor rekam medis. Setelah itu form ini bisa dipakai.
-                    </p>
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="space-y-4">
+            {{-- Banner chatbot --}}
+            <div class="flex flex-col items-stretch gap-3 rounded-[14px] border border-primary-soft bg-primary-soft px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div class="min-w-0">
+                    <p class="text-[15px] font-semibold text-ink">Buat janji temu dengan chatbot</p>
+                    <p class="mt-0.5 text-[13px] leading-[1.5] text-muted">Ceritakan keluhanmu, chatbot memilihkan poli dan jam, lalu membuat janji di sistem yang sama.</p>
                 </div>
-            @else
-                <form method="GET" action="{{ route('pasien.janji.index') }}" class="mt-5 grid gap-4 border-t border-line-soft pt-5 sm:grid-cols-2">
-                    <label class="block text-sm">
-                        <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Data diri</span>
-                        <select name="pasien_id" class="h-[38px] w-full rounded-[9px] border border-line bg-surface px-3 text-sm text-ink">
-                            @foreach ($terverifikasi as $p)
-                                <option value="{{ $p->id }}" @selected($pasienId === $p->id)>
-                                    {{ $p->nama_lengkap }} ({{ $p->hubungan_keluarga }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </label>
+                <a href="{{ route('pasien.chat') }}" class="btn-primary w-full shrink-0 justify-center sm:w-auto">Buka chatbot</a>
+            </div>
 
-                    <label class="block text-sm">
-                        <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Dokter</span>
-                        <select name="dokter_id" class="h-[38px] w-full rounded-[9px] border border-line bg-surface px-3 text-sm text-ink">
-                            <option value="">-- pilih dokter --</option>
-                            @foreach ($dokter as $d)
-                                <option value="{{ $d->id }}" @selected($dokterPilihan?->id === $d->id)>
-                                    {{ $d->user->name }} — {{ $d->poli?->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </label>
+            {{-- Form booking manual --}}
+            <section class="card-lg p-5 lg:p-6">
+                <h2 class="section-title">Pilih dokter dan jam sendiri</h2>
+                <p class="mt-0.5 text-[13px] leading-[1.5] text-muted">Tentukan poli, dokter, tanggal, lalu pilih jam kosong.</p>
 
-                    <label class="block text-sm">
-                        <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Tanggal</span>
-                        <input type="date" name="tanggal" value="{{ $tanggal }}" min="{{ now()->toDateString() }}"
-                               class="h-[38px] w-full rounded-[9px] border border-line bg-surface px-3 text-sm text-ink">
-                    </label>
-
-                    <div class="flex items-end">
-                        <button type="submit"
-                                class="h-[38px] cursor-pointer rounded-[9px] bg-slate-800 px-3.5 text-[13.5px] font-semibold text-white hover:bg-slate-700">
-                            Lihat jam kosong
-                        </button>
+                @if ($terverifikasi->isEmpty())
+                    <div class="mt-4 rounded-[10px] border border-amber-soft bg-amber-soft/50 p-4 text-[13.5px] leading-relaxed text-amber-ink">
+                        <p class="font-semibold">Belum ada data diri yang terverifikasi.</p>
+                        <p class="mt-1">
+                            Janji temu online hanya untuk data diri yang sudah dicocokkan petugas dengan KTP.
+                            Datang ke klinik dengan membawa kartu QR ({{ route('pasien.qr') }}) — petugas memverifikasi
+                            identitas sekaligus menerbitkan nomor rekam medis. Setelah itu form ini bisa dipakai.
+                        </p>
                     </div>
-                </form>
+                @else
+                    <form method="GET" action="{{ route('pasien.janji.index') }}" class="mt-5 grid gap-4 sm:grid-cols-2">
+                        <label class="block">
+                            <span class="label">Data diri</span>
+                            <select name="pasien_id" class="input">
+                                @foreach ($terverifikasi as $p)
+                                    <option value="{{ $p->id }}" @selected($pasienId === $p->id)>
+                                        {{ $p->nama_lengkap }} ({{ $p->hubungan_keluarga }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </label>
 
-                @if ($dokterPilihan && $tanggal)
-                    <div class="mt-5 border-t border-line-soft pt-5">
-                        <h2 class="mb-1 text-[17px] font-semibold tracking-tight text-ink">
-                            {{ $dokterPilihan->user->name }} — {{ $dokterPilihan->poli?->nama }}
-                        </h2>
-                        <p class="mb-4 text-xs text-muted">{{ \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('l, d F Y') }}</p>
+                        <label class="block">
+                            <span class="label">Dokter</span>
+                            <select name="dokter_id" class="input">
+                                <option value="">-- pilih dokter --</option>
+                                @foreach ($dokter as $d)
+                                    <option value="{{ $d->id }}" @selected($dokterPilihan?->id === $d->id)>
+                                        {{ $d->user->name }} — {{ $d->poli?->nama }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </label>
 
-                        @error('jam')
-                            <p class="mb-3 rounded-[10px] border border-red-200 bg-red-50 p-3 text-[13px] text-red-800">{{ $message }}</p>
-                        @enderror
+                        <label class="block sm:max-w-[240px]">
+                            <span class="label">Tanggal</span>
+                            <input type="date" name="tanggal" value="{{ $tanggal }}" min="{{ now()->toDateString() }}" class="input">
+                        </label>
 
-                        @if ($slot === [])
-                            <p class="text-sm text-muted">Tidak ada jam kosong pada tanggal itu. Coba tanggal lain.</p>
-                        @else
-                            <form method="POST" action="{{ route('pasien.janji.simpan') }}">
-                                @csrf
-                                <input type="hidden" name="patient_id" value="{{ old('patient_id', $pasienId ?: $terverifikasi->first()->id) }}">
-                                <input type="hidden" name="dokter_id" value="{{ $dokterPilihan->id }}">
-                                <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+                        <div class="flex items-end sm:col-span-2">
+                            <button type="submit" class="btn-secondary w-full justify-center sm:w-auto">Lihat jam kosong</button>
+                        </div>
+                    </form>
 
-                                <div class="mb-4 flex flex-wrap gap-2">
-                                    @foreach ($slot as $jam)
-                                        <label class="cursor-pointer">
-                                            <input type="radio" name="jam" value="{{ $jam }}" class="peer sr-only" @checked(old('jam') === $jam)>
-                                            <span class="inline-flex h-[36px] items-center rounded-[9px] border border-line px-3 text-[13px] font-semibold text-ink peer-checked:border-primary peer-checked:bg-primary-soft peer-checked:text-primary">
-                                                {{ $jam }}
-                                            </span>
-                                        </label>
-                                    @endforeach
-                                </div>
+                    @if ($dokterPilihan && $tanggal)
+                        <div class="mt-5 border-t border-line-soft pt-5">
+                            <h3 class="text-[15px] font-semibold text-ink">{{ $dokterPilihan->user->name }} — {{ $dokterPilihan->poli?->nama }}</h3>
+                            <p class="mt-0.5 text-[12.5px] text-muted">{{ \Carbon\Carbon::parse($tanggal)->locale('id')->translatedFormat('l, j F Y') }}</p>
 
-                                <label class="mb-4 block text-sm">
-                                    <span class="mb-1.5 block text-[11px] font-semibold uppercase tracking-[.07em] text-faint">Keluhan awal (opsional)</span>
-                                    <input type="text" name="keluhan_awal" value="{{ old('keluhan_awal') }}" maxlength="255"
-                                           class="h-[38px] w-full rounded-[9px] border border-line bg-surface px-3 text-sm text-ink"
-                                           placeholder="mis. demam 3 hari">
-                                </label>
+                            @error('jam')
+                                <p class="mt-3 rounded-[10px] border border-danger/25 bg-danger-soft p-3 text-[13px] text-danger">{{ $message }}</p>
+                            @enderror
 
-                                <button type="submit"
-                                        class="h-[38px] cursor-pointer rounded-[9px] bg-primary px-4 text-[13.5px] font-semibold text-white hover:bg-primary-hover">
-                                    Simpan janji
-                                </button>
-                            </form>
-                        @endif
-                    </div>
+                            @if ($slot === [])
+                                <p class="page-sub mt-3">Tidak ada jam kosong pada tanggal itu. Coba tanggal lain.</p>
+                            @else
+                                <form method="POST" action="{{ route('pasien.janji.simpan') }}" class="mt-4">
+                                    @csrf
+                                    <input type="hidden" name="patient_id" value="{{ old('patient_id', $pasienId ?: $terverifikasi->first()->id) }}">
+                                    <input type="hidden" name="dokter_id" value="{{ $dokterPilihan->id }}">
+                                    <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+
+                                    <p class="label">Jam kosong</p>
+                                    <div class="mb-4 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+                                        @foreach ($slot as $jam)
+                                            <label class="block cursor-pointer">
+                                                <input type="radio" name="jam" value="{{ $jam }}" class="peer sr-only" @checked(old('jam') === $jam)>
+                                                <span class="flex h-[38px] w-full items-center justify-center rounded-[9px] border border-line bg-surface px-3 text-[13px] font-semibold text-ink transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white sm:w-auto">
+                                                    {{ $jam }}
+                                                </span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+
+                                    <label class="mb-4 block">
+                                        <span class="label">Keluhan awal (Opsional)</span>
+                                        <textarea name="keluhan_awal" rows="2" maxlength="255" class="input" placeholder="Mis. demam 3 hari, batuk berdahak">{{ old('keluhan_awal') }}</textarea>
+                                    </label>
+
+                                    <div class="flex sm:justify-end">
+                                        <button type="submit" class="btn-primary w-full justify-center sm:w-auto">Simpan janji</button>
+                                    </div>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
                 @endif
-            @endif
-        </section>
+            </section>
+        </div>
+
+        {{-- Kolom kanan --}}
+        <aside class="space-y-4">
+            <section class="card p-5">
+                <h2 class="section-title">Syarat janji temu online</h2>
+                <ul class="mt-3 space-y-2 text-[12.5px] leading-[1.5] text-muted">
+                    <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span><span>Hanya untuk data diri yang sudah terverifikasi KTP.</span></li>
+                    <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span><span>Jam yang tampil hanya slot kosong dokter.</span></li>
+                    <li class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"></span><span>Bisa juga lewat chatbot — hasil tercatat sama.</span></li>
+                </ul>
+            </section>
+
+            <section class="card p-5">
+                <h2 class="section-title">Data diri terverifikasi</h2>
+                @if ($profilSiap)
+                    <p class="mt-3 text-[13.5px] font-semibold text-ink">{{ $profilSiap->nama_lengkap }} · {{ $profilSiap->hubungan_keluarga }}</p>
+                    <p class="mt-0.5 text-[12.5px] text-muted"><span class="font-mono">{{ $profilSiap->no_rm ?? 'RM belum terbit' }}</span> · siap booking</p>
+                @else
+                    <p class="mt-3 text-[12.5px] leading-[1.5] text-muted">Belum ada data diri terverifikasi. Datang ke klinik untuk verifikasi KTP di kunjungan pertama.</p>
+                @endif
+            </section>
+        </aside>
     </div>
 @endsection

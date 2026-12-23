@@ -76,7 +76,7 @@ class FarmasiSerahObatTest extends TestCase
         $this->actingAs(User::factory()->role('apoteker')->create())
             ->get(route('apoteker.resep.index'))
             ->assertOk()
-            ->assertSee('Resep Masuk')
+            ->assertSee('Daftar resep')
             ->assertSee('Budi Santoso')
             ->assertSee($resep->visit->patient->no_rm);
     }
@@ -105,10 +105,9 @@ class FarmasiSerahObatTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Dashboard apoteker')
-            ->assertSee('Total Resep')
-            ->assertSee('Resep Perlu Disiapkan')
+            ->assertSee('Resep menunggu')
+            ->assertSee('Resep masuk terbaru')
             ->assertSee($pasien->nama_lengkap)
-            ->assertSee($pasien->no_rm)
             ->assertSee(route('apoteker.resep.show', $resep), false);
     }
 
@@ -118,7 +117,7 @@ class FarmasiSerahObatTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Dashboard apoteker')
-            ->assertSee('Belum ada resep yang menunggu disiapkan.');
+            ->assertSee('Belum ada resep yang perlu disiapkan.');
     }
 
     public function test_dashboard_apoteker_hanya_menghitung_resep_dalam_tujuh_hari(): void
@@ -154,7 +153,7 @@ class FarmasiSerahObatTest extends TestCase
             ] && $data['resep']->count() === 1);
     }
 
-    public function test_filter_status_tidak_dikenal_kembali_ke_filter_aktif(): void
+    public function test_filter_status_tidak_dikenal_kembali_ke_filter_semua(): void
     {
         [, $resep, $pasien] = $this->dataResep();
         $resep->update(['status' => 'selesai']);
@@ -163,19 +162,19 @@ class FarmasiSerahObatTest extends TestCase
         $this->actingAs($apoteker)
             ->get(route('apoteker.resep.index', ['status' => 'entah-apa']))
             ->assertOk()
-            ->assertViewHas('filterStatus', 'aktif')
-            ->assertDontSee($pasien->nama_lengkap);
+            ->assertViewHas('filterStatus', 'semua')
+            ->assertSee($pasien->nama_lengkap);
 
         $this->actingAs($apoteker)
             ->get(route('apoteker.resep.index', ['status' => '']))
             ->assertOk()
-            ->assertViewHas('filterStatus', 'aktif')
-            ->assertDontSee($pasien->nama_lengkap);
+            ->assertViewHas('filterStatus', 'semua')
+            ->assertSee($pasien->nama_lengkap);
 
         $this->actingAs($apoteker)
-            ->get(route('apoteker.resep.index', ['status' => 'semua']))
+            ->get(route('apoteker.resep.index', ['status' => 'menunggu']))
             ->assertOk()
-            ->assertSee($pasien->nama_lengkap);
+            ->assertDontSee($pasien->nama_lengkap);
     }
 
     public function test_resep_ditandai_disiapkan_dan_mencatat_apoteker(): void
@@ -369,7 +368,6 @@ class FarmasiSerahObatTest extends TestCase
         $this->actingAs(User::factory()->role('apoteker')->create())
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee(e(route('apoteker.resep.index', ['status' => 'semua'])), false)
             ->assertSee(e(route('apoteker.resep.index', ['status' => 'menunggu'])), false)
             ->assertSee(e(route('apoteker.resep.index', ['status' => 'disiapkan'])), false)
             ->assertSee(e(route('apoteker.resep.index', ['status' => 'selesai', 'hari' => 'ini'])), false);

@@ -8,10 +8,10 @@
         $visit = $prescription->visit;
         $pasien = $visit->patient;
         $badge = [
-            'menunggu' => 'bg-amber-50 text-amber-700 border-amber-200',
-            'disiapkan' => 'bg-blue-50 text-blue-700 border-blue-200',
-            'selesai' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        ][$prescription->status] ?? 'bg-slate-100 text-slate-700 border-slate-200';
+            'menunggu' => 'bg-amber-soft text-amber-ink border-amber-soft',
+            'disiapkan' => 'bg-primary-soft text-primary border-primary-soft',
+            'selesai' => 'bg-green-soft text-green-ink border-green-soft',
+        ][$prescription->status] ?? 'bg-slate-100 text-ink border-line';
     @endphp
 
     <div class="space-y-5">
@@ -21,15 +21,15 @@
                    class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
                     &larr; Kembali ke daftar resep
                 </a>
-                <h1 class="mt-2 text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">Resep {{ $pasien->nama_lengkap }}</h1>
-                <p class="mt-1 text-sm text-muted">
+                <h1 class="page-title mt-2">Resep {{ $pasien->nama_lengkap }}</h1>
+                <p class="page-sub">
                     {{ $pasien->no_rm }} &bull; {{ $visit->poli?->nama }} &bull;
                     {{ $visit->tgl_kunjungan?->translatedFormat('l, d F Y') }} {{ $visit->jam ? substr($visit->jam, 0, 5) : '' }} WITA
                 </p>
             </div>
         </div>
 
-        <div class="rounded-2xl border border-line bg-surface p-5 shadow-xs">
+        <div class="card-lg p-5">
             <div class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
                 <div>
                     <p class="text-xs text-muted">Dokter penulis resep</p>
@@ -65,7 +65,7 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
+        <div class="overflow-hidden card shadow-xs">
             <div class="border-b border-line px-4 py-3">
                 <h2 class="text-sm font-bold text-ink">Daftar obat ({{ $prescription->items->count() }})</h2>
                 <p class="mt-0.5 text-[11px] text-muted">Resep ditulis bebas oleh dokter — tidak memakai data master obat.</p>

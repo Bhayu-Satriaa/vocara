@@ -43,23 +43,24 @@ class DataPasienAdminTest extends TestCase
         $budi = $this->pasien('Budi Santoso', '081111111111');
         $this->pasien('Sari Aminah', '082222222222');
 
+        // Placeholder form modal berisi contoh "Budi Santoso", jadi cek nama sebagai isi sel/teks utuh.
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['cari' => 'Budi']))
             ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertDontSee('Sari Aminah');
+            ->assertDontSee('>Sari Aminah<', false);
 
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['cari' => $budi->no_rm]))
             ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertDontSee('Sari Aminah');
+            ->assertDontSee('>Sari Aminah<', false);
 
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['cari' => '082222222222']))
             ->assertOk()
             ->assertSee('Sari Aminah')
-            ->assertDontSee('Budi Santoso');
+            ->assertDontSee('>Budi Santoso<', false);
     }
 
     public function test_admin_melihat_detail_data_diri_pasien(): void
@@ -98,24 +99,35 @@ class DataPasienAdminTest extends TestCase
             ->assertDontSee('Lihat Detail Data Diri');
     }
 
-    public function test_data_pasien_hanya_menampilkan_pasien_terverifikasi(): void
+    public function test_data_pasien_menampilkan_semua_status_dan_bisa_difilter(): void
     {
         $admin = User::factory()->role('admin')->create();
         $this->pasien('Budi Santoso', '081111111111');
         $this->pasien('Sari Aminah', '082222222222', 'belum');
 
+        // Halaman Data pasien menggabungkan semua data diri + tombol Pasien Baru (modal).
         $this->actingAs($admin)
             ->get(route('admin.pasien.index'))
             ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertDontSee('Sari Aminah');
+            ->assertSee('Sari Aminah')
+            ->assertSee('Semua status')
+            ->assertSee('modal-pasien-baru')
+            ->assertSee('Pasien Baru');
 
-        // Parameter lama ?status=belum tidak lagi membuka data diri belum terverifikasi.
+        // Filter status: hanya yang belum terverifikasi.
         $this->actingAs($admin)
             ->get(route('admin.pasien.index', ['status' => 'belum']))
             ->assertOk()
+            ->assertSee('Sari Aminah')
+            ->assertDontSee('>Budi Santoso<', false);
+
+        // Filter status: hanya yang terverifikasi.
+        $this->actingAs($admin)
+            ->get(route('admin.pasien.index', ['status' => 'terverifikasi']))
+            ->assertOk()
             ->assertSee('Budi Santoso')
-            ->assertDontSee('Sari Aminah');
+            ->assertDontSee('>Sari Aminah<', false);
     }
 
     public function test_selain_admin_tidak_boleh_membuka_data_pasien(): void

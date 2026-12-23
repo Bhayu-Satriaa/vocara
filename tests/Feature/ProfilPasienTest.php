@@ -108,6 +108,6 @@ class ProfilPasienTest extends TestCase
             ->get(route('pasien.qr'))
             ->assertOk()
             ->assertSee($user->patients()->first()->qr_token)
-            ->assertSee('Terdaftar');  // verification_status='belum' → badge "Terdaftar" (bukan "Terverifikasi KTP")
+            ->assertSee('Menunggu verifikasi KTP');  // verification_status='belum' → badge menunggu verifikasi
     }
 }

@@ -138,7 +138,7 @@ sebenarnya sudah habis. Ini penundaan, bukan pembatalan permanen.
   profil aktif di `/profil`.
 - **Janji temu mandiri** — `/janji-temu` (pilih data diri, dokter, tanggal, jam kosong)
   dan `/janji-saya` (daftar + batal); hanya untuk data diri yang sudah diverifikasi petugas.
-- **167 test otomatis lulus (822 assertion)** — mencakup login staf, panel admin,
+- **207 test otomatis lulus (1042 assertion)** — mencakup login staf, panel admin,
   login Google pasien, profil pasien, pemindaian QR, multi profil, pembayaran petugas,
   laporan pembayaran admin, dan CRUD data master.
 - **Pembayaran (petugas) + laporan pembayaran (admin)** — transaksi di

@@ -23,7 +23,25 @@ class PemindaianQrController extends Controller
 {
     public function form(): View
     {
-        return view('apoteker.scan');
+        $siap = Prescription::query()
+            ->with(['visit.patient', 'visit.doctor.user', 'items'])
+            ->where('status', 'disiapkan')
+            ->dalamJendela()
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        $riwayatScan = QrScanLog::query()
+            ->with('patient')
+            ->where('konteks', 'farmasi')
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        return view('apoteker.scan', [
+            'siap' => $siap,
+            'riwayatScan' => $riwayatScan,
+        ]);
     }
 
     public function cari(Request $request): RedirectResponse

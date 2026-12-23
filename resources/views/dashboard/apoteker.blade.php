@@ -4,118 +4,95 @@
 @section('crumb', 'Dashboard apoteker')
 
 @section('isi')
-    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-            <h1 class="text-[28px] font-bold tracking-tight text-ink max-[820px]:text-2xl">
-                Dashboard apoteker
-            </h1>
-            <p class="text-sm text-muted">
-                Selamat datang, {{ $user->name }}.
-            </p>
-        </div>
+    @php
+        $stats = $apotekerData['stats'] ?? ['menunggu' => 0, 'disiapkan' => 0, 'selesai_hari_ini' => 0];
+        $kpi = [
+            ['label' => 'Resep menunggu', 'nilai' => $stats['menunggu'], 'unit' => 'resep', 'note' => 'Belum disiapkan', 'ikon' => 'users', 'href' => route('apoteker.resep.index', ['status' => 'menunggu'])],
+            ['label' => 'Sedang disiapkan', 'nilai' => $stats['disiapkan'], 'unit' => 'resep', 'note' => 'Di meja racik', 'ikon' => 'dokumen', 'href' => route('apoteker.resep.index', ['status' => 'disiapkan'])],
+            ['label' => 'Selesai hari ini', 'nilai' => $stats['selesai_hari_ini'], 'unit' => 'resep', 'note' => 'Siap diserahkan', 'ikon' => 'kotak', 'href' => route('apoteker.resep.index', ['status' => 'selesai', 'hari' => 'ini'])],
+        ];
+    @endphp
 
-        <a href="{{ route('apoteker.resep.index') }}"
-           class="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-primary px-3.5 text-xs font-semibold text-white hover:bg-primary-hover shadow-xs no-underline">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
-            Buka Resep Masuk
-        </a>
+    <div class="mb-5">
+        <h1 class="page-title">Dashboard apoteker</h1>
+        <p class="page-sub">Selamat datang, {{ $user->name }}. Resep masuk dan tugas farmasi hari ini.</p>
     </div>
 
-    {{-- Ringkasan Statistik --}}
-    <div class="mb-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        <a href="{{ route('apoteker.resep.index', ['status' => 'semua']) }}" class="block rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-muted">Total Resep</span>
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
-                </span>
-            </div>
-            <p class="mt-2 text-2xl font-bold tracking-tight text-ink">{{ $apotekerData['stats']['total'] }}</p>
-            <span class="text-[11px] text-faint">Resep 7 hari terakhir</span>
-        </a>
-
-        <a href="{{ route('apoteker.resep.index', ['status' => 'menunggu']) }}" class="block rounded-[14px] border border-amber-200/80 bg-amber-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-amber-900">Menunggu</span>
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </span>
-            </div>
-            <p class="mt-2 text-2xl font-bold tracking-tight text-amber-950">{{ $apotekerData['stats']['menunggu'] }}</p>
-            <span class="text-[11px] text-amber-700">Belum disiapkan</span>
-        </a>
-
-        <a href="{{ route('apoteker.resep.index', ['status' => 'disiapkan']) }}" class="block rounded-[14px] border border-blue-200/80 bg-blue-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-blue-900">Sedang Disiapkan</span>
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                </span>
-            </div>
-            <p class="mt-2 text-2xl font-bold tracking-tight text-blue-950">{{ $apotekerData['stats']['disiapkan'] }}</p>
-            <span class="text-[11px] text-blue-700">Obat sedang diracik</span>
-        </a>
-
-        <a href="{{ route('apoteker.resep.index', ['status' => 'selesai', 'hari' => 'ini']) }}" class="block rounded-[14px] border border-emerald-200/80 bg-emerald-50/50 p-4 shadow-[0_1px_2px_rgba(16,24,40,.05)] transition hover:border-primary/40 hover:shadow-[0_2px_8px_rgba(16,24,40,.08)] no-underline">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-emerald-900">Diserahkan Hari Ini</span>
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                </span>
-            </div>
-            <p class="mt-2 text-2xl font-bold tracking-tight text-emerald-950">{{ $apotekerData['stats']['selesai_hari_ini'] }}</p>
-            <span class="text-[11px] text-emerald-700">Sudah diserahkan</span>
-        </a>
-    </div>
-
-    {{-- Daftar Resep Aktif --}}
-    <section class="rounded-[14px] border border-line bg-surface p-6 shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-        <div class="flex items-center justify-between gap-3">
-            <div>
-                <h2 class="text-[17px] font-semibold tracking-tight text-ink">Resep Perlu Disiapkan</h2>
-                <p class="mt-0.5 text-[13px] text-muted">Resep masuk terbaru yang belum diserahkan ke pasien.</p>
-            </div>
-            <a href="{{ route('apoteker.resep.index') }}" class="text-[13px] font-semibold text-primary no-underline hover:underline">
-                Lihat semua &rarr;
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        @foreach ($kpi as $k)
+            <a href="{{ $k['href'] }}" class="kpi max-lg:min-h-[128px] max-lg:p-3.5 no-underline">
+                <div class="flex items-start justify-between gap-2">
+                    <p class="kpi-label max-lg:text-[12.5px]">{{ $k['label'] }}</p>
+                    <span class="kpi-icon max-lg:h-8 max-lg:w-8">
+                        @switch($k['ikon'])
+                            @case('dokumen')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+                                @break
+                            @case('kotak')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+                                @break
+                            @case('kalender')
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                @break
+                            @default
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        @endswitch
+                    </span>
+                </div>
+                <p class="flex items-baseline gap-1.5">
+                    <span class="kpi-value max-lg:text-[26px] max-lg:tracking-[-1.5px]">{{ $k['nilai'] }}</span>
+                    <span class="kpi-unit max-lg:text-[12px]">{{ $k['unit'] }}</span>
+                </p>
+                <p class="kpi-note max-lg:text-[11px]">{{ $k['note'] }}</p>
             </a>
+        @endforeach
+    </div>
+
+    <section class="card-lg mt-5 p-5 lg:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="section-title">Resep masuk terbaru</h2>
+            <a href="{{ route('apoteker.resep.index') }}" class="text-[12.5px] font-semibold text-primary no-underline hover:underline sm:rounded-lg sm:border sm:border-line sm:bg-surface sm:px-3 sm:py-1.5 sm:text-muted sm:hover:text-ink">Lihat semua resep</a>
         </div>
 
         @if ($apotekerData['resep']->isEmpty())
-            <div class="mt-5 rounded-[10px] border border-dashed border-line bg-slate-50 px-4 py-8 text-center text-sm text-muted">
-                Belum ada resep yang menunggu disiapkan.
-            </div>
+            <p class="mt-4 rounded-[10px] border border-dashed border-line bg-slate-50 px-4 py-8 text-center text-[13px] text-muted">
+                Belum ada resep yang perlu disiapkan.
+            </p>
         @else
-            <ul class="mt-5 divide-y divide-line-soft">
+            <div class="mt-4 space-y-2.5">
                 @foreach ($apotekerData['resep'] as $item)
-                    <li class="flex flex-wrap items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
-                        <div class="flex items-center gap-3.5">
-                            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft text-primary">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
-                            </span>
-                            <div>
-                                <p class="text-sm font-semibold text-ink">{{ $item->visit->patient->nama_lengkap }}</p>
-                                <p class="font-mono text-xs text-faint">
-                                    @if ($item->visit->patient->no_rm)
-                                        {{ $item->visit->patient->no_rm }} &middot;
-                                    @endif
-                                    {{ $item->items->count() }} obat &middot; {{ $item->visit->doctor?->user?->name ?? 'Dokter' }}
-                                </p>
+                    @php
+                        $kode = 'RSP-'.str_pad((string) $item->id, 4, '0', STR_PAD_LEFT);
+                        [$pill, $label] = match ($item->status) {
+                            'menunggu' => ['pill-amber', 'Menunggu'],
+                            'disiapkan' => ['pill-primary', 'Disiapkan'],
+                            'selesai' => ['pill-green', 'Selesai'],
+                            default => ['pill-neutral', ucfirst((string) $item->status)],
+                        };
+                    @endphp
+                    <div class="rounded-[12px] border border-line px-4 py-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="min-w-0 truncate text-[14px] font-semibold text-ink">{{ $kode }} · {{ $item->visit->patient->nama_lengkap }}</p>
+                            <span class="{{ $pill }} shrink-0">{{ $label }}</span>
+                        </div>
+                        <p class="mt-0.5 truncate text-[12.5px] text-muted">
+                            {{ $item->visit->doctor?->user?->name ?? 'Dokter' }} · {{ $item->visit->poli?->nama ?? 'Poli' }} · {{ $item->created_at?->format('H.i') }}
+                        </p>
+                        @if ($item->status === 'menunggu')
+                            <div class="mt-3 flex justify-end">
+                                <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm w-full justify-center sm:w-auto">Proses</a>
                             </div>
-                        </div>
-
-                        <div class="flex items-center gap-2.5">
-                            <span class="inline-flex items-center rounded-lg border px-2.5 py-1 text-[11px] font-semibold capitalize {{ $item->status === 'disiapkan' ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-amber-200 bg-amber-50 text-amber-700' }}">
-                                {{ $item->status }}
-                            </span>
-                            <a href="{{ route('apoteker.resep.show', $item) }}"
-                               class="inline-flex h-8 items-center rounded-[9px] bg-primary px-3 text-xs font-semibold text-white no-underline hover:bg-primary-hover">
-                                Buka Resep
-                            </a>
-                        </div>
-                    </li>
+                        @else
+                            <div class="mt-1 flex justify-end">
+                                <a href="{{ route('apoteker.resep.show', $item) }}" aria-label="Buka {{ $kode }}"
+                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted no-underline hover:bg-slate-50 hover:text-ink">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
                 @endforeach
-            </ul>
+            </div>
         @endif
     </section>
-
 @endsection
