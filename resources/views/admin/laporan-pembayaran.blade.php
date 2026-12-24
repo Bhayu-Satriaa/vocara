@@ -69,7 +69,37 @@
         </form>
 
         <div class="overflow-hidden rounded-[14px] border border-line bg-surface shadow-[0_1px_2px_rgba(16,24,40,.05)]">
-            <div class="overflow-x-auto">
+            {{-- Versi mobile: daftar kartu --}}
+            <div class="space-y-2.5 p-3.5 md:hidden">
+                @forelse ($pembayaran as $p)
+                    <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                         data-buka-modal="modal-laporan-bayar-{{ $p->id }}" role="button" tabindex="0"
+                         aria-label="Detail pembayaran {{ $p->nomor_kwitansi }}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="font-mono text-[13px] font-semibold text-ink">{{ $p->nomor_kwitansi }}</p>
+                                <p class="mt-1 truncate text-[14px] font-semibold text-ink">{{ $p->visit?->patient?->nama_lengkap ?? '-' }}</p>
+                                <p class="mt-0.5 truncate text-[12px] text-muted">
+                                    {{ ($p->dibayar_at ?? $p->created_at)?->format('d/m/Y H:i') ?? '-' }}
+                                    &middot; {{ $p->visit?->poli?->nama ?? '-' }}
+                                    &middot; {{ ucfirst($p->metode ?? '-') }}
+                                </p>
+                                <p class="mt-0.5 text-[12px] text-muted">Kasir: {{ $p->kasir?->name ?? '-' }}</p>
+                            </div>
+                            <div class="flex shrink-0 flex-col items-end gap-1.5">
+                                <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold {{ $p->lunas() ? 'bg-green-soft text-green-ink' : 'bg-rose-50 text-rose-600' }}">
+                                    {{ $p->lunas() ? 'Lunas' : 'Belum bayar' }}
+                                </span>
+                                <p class="text-[14px] font-bold text-ink">Rp{{ number_format((float) $p->total_bayar, 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada data pembayaran pada filter ini.</p>
+                @endforelse
+            </div>
+
+            <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left text-sm">
                     <thead>
                         <tr class="table-head">

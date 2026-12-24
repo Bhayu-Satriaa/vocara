@@ -24,7 +24,31 @@
 
         <div class="overflow-hidden rounded-[14px] border border-line bg-surface shadow-[0_1px_2px_rgba(16,24,40,.05)]">
             @if ($status === 'lunas')
-                <div class="overflow-x-auto">
+                {{-- Versi mobile: daftar kartu --}}
+                <div class="space-y-2.5 p-3.5 md:hidden">
+                    @forelse ($pembayaran as $p)
+                        <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                             @if ($p->visit) data-buka-modal="modal-tagihan-{{ $p->visit_id }}" role="button" tabindex="0" aria-label="Detail tagihan {{ $p->visit->patient?->nama_lengkap ?? '-' }}" @endif>
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="font-mono text-[13px] font-semibold text-ink">{{ $p->nomor_kwitansi }}</p>
+                                    <p class="mt-1 truncate text-[14px] font-semibold text-ink">{{ $p->visit?->patient?->nama_lengkap ?? '-' }}</p>
+                                    <p class="mt-0.5 text-[12px] text-muted">
+                                        {{ $p->dibayar_at?->format('d/m/Y H:i') ?? '-' }} &middot; {{ ucfirst($p->metode ?? '-') }}
+                                    </p>
+                                </div>
+                                <div class="flex shrink-0 flex-col items-end gap-1.5">
+                                    <span class="pill-green">Lunas</span>
+                                    <p class="text-[14px] font-bold text-ink">Rp{{ number_format((float) $p->total_bayar, 0, ',', '.') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Belum ada pembayaran lunas.</p>
+                    @endforelse
+                </div>
+
+                <div class="hidden overflow-x-auto md:block">
                     <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="table-head">
@@ -58,7 +82,36 @@
                     @include('admin._pagination', ['paginator' => $pembayaran, 'suffix' => ' pembayaran', 'selaluTampil' => true])
                 </div>
             @else
-                <div class="overflow-x-auto">
+                {{-- Versi mobile: daftar kartu --}}
+                <div class="space-y-2.5 p-3.5 md:hidden">
+                    @forelse ($kunjungan as $v)
+                        <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                             data-buka-modal="modal-tagihan-{{ $v->id }}" role="button" tabindex="0" aria-label="Detail tagihan {{ $v->patient?->nama_lengkap ?? '-' }}">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="pill-primary font-mono">#{{ $v->no_antrian ?? '-' }}</span>
+                                        <span class="text-[12px] text-muted">{{ $v->tgl_kunjungan?->format('d/m/Y') }} {{ substr($v->jam, 0, 5) }}</span>
+                                    </div>
+                                    <p class="mt-1 truncate text-[14px] font-semibold text-ink">{{ $v->patient?->nama_lengkap ?? '-' }}</p>
+                                    <p class="mt-0.5 truncate text-[12px] text-muted">
+                                        {{ $v->poli?->nama ?? '-' }} &middot; {{ $v->doctor?->user?->name ?? '-' }}
+                                    </p>
+                                </div>
+                                <div class="flex shrink-0 flex-col items-end gap-1.5">
+                                    <span class="pill-amber">Belum bayar</span>
+                                    <p class="text-[14px] font-bold text-ink">
+                                        {{ $v->payment ? 'Rp'.number_format((float) $v->payment->total_bayar, 0, ',', '.') : '-' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">Tidak ada kunjungan yang menunggu pembayaran.</p>
+                    @endforelse
+                </div>
+
+                <div class="hidden overflow-x-auto md:block">
                     <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="table-head">

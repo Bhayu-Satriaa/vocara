@@ -95,27 +95,27 @@
                 <p class="text-[15px] font-semibold text-ink">Pembayaran</p>
                 <p class="mt-0.5 text-[12.5px] text-muted">Centang lunas untuk menutup tagihan; status kunjungan ikut menjadi selesai.</p>
 
-                <div class="mt-3 flex flex-wrap items-end gap-4">
-                    <label class="flex h-[34px] cursor-pointer items-center gap-2 text-sm text-ink">
+                <div class="mt-3 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-4">
+                    <label class="col-span-2 flex h-[34px] cursor-pointer items-center gap-2 text-sm text-ink">
                         <input type="checkbox" name="lunas" value="1"
                                @checked(old('lunas', $payment->lunas()))
                                class="h-4 w-4 accent-primary">
                         Lunas
                     </label>
 
-                    <label class="block text-[12.5px] text-muted">Metode pembayaran
+                    <label class="block min-w-0 text-[12.5px] text-muted">Metode pembayaran
                         <select name="metode" required
-                                class="mt-1 block h-[34px] rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
+                                class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none sm:w-auto">
                             @foreach (\App\Http\Controllers\Petugas\PembayaranController::METODE as $metode)
                                 <option value="{{ $metode }}" @selected(old('metode', $payment->metode ?? 'tunai') === $metode)>{{ ucfirst($metode) }}</option>
                             @endforeach
                         </select>
                     </label>
 
-                    <label class="block text-[12.5px] text-muted">Jumlah pembayaran (Rp)
+                    <label class="block min-w-0 text-[12.5px] text-muted">Jumlah pembayaran (Rp)
                         <input type="number" name="jumlah_bayar" min="0" step="500" required
                                value="{{ old('jumlah_bayar', $payment->jumlah_bayar ?? $payment->total_bayar) }}"
-                               class="mt-1 block h-[34px] w-44 rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none">
+                               class="mt-1 block h-[34px] w-full rounded-[8px] border border-line bg-white px-2.5 text-[13px] text-ink focus:border-primary focus:outline-none sm:w-44">
                     </label>
                 </div>
 
