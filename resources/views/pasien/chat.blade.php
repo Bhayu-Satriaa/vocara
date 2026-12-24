@@ -80,8 +80,9 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
                         </button>
                         <button type="submit" id="tombol-kirim"
-                                class="inline-flex h-10 shrink-0 items-center justify-center rounded-[8px] bg-primary px-3.5 text-[13px] leading-[1.3] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">
-                            Kirim
+                                title="Kirim" aria-label="Kirim"
+                                class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[8px] bg-primary text-white hover:bg-primary-hover disabled:opacity-50">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
                         </button>
                     </form>
                     <p id="galat-suara" class="hidden text-xs text-danger"></p>
@@ -326,7 +327,7 @@
                 }
             };
 
-            // Enter langsung mengirim; tombol "Kirim" tetap ada untuk yang suka klik.
+            // Enter langsung mengirim; tombol ikon kirim tetap ada untuk yang suka klik.
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
