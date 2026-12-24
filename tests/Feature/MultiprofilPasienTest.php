@@ -22,7 +22,7 @@ class MultiprofilPasienTest extends TestCase
 
     private function akunPasien(string $email = 'pasien@klinik.test'): User
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         return User::factory()->pasien()->create(['email' => $email]);
     }
 
@@ -193,6 +193,41 @@ class MultiprofilPasienTest extends TestCase
             ->assertOk()
             ->assertSee('Ubah data diri')
             ->assertSee($diri->no_rm);
+    }
+
+    public function test_ubah_data_diri_di_halaman_profil_berupa_modal(): void
+    {
+        [$user, $diri] = $this->pasienDenganSatuProfil();
+
+        $this->actingAs($user)
+            ->get(route('pasien.profil'))
+            ->assertOk()
+            ->assertSee('data-buka-modal="modal-ubah-data-diri-'.$diri->id.'"', false)
+            ->assertSee('id="modal-ubah-data-diri-'.$diri->id.'"', false)
+            ->assertSee('Ubah data diri')
+            ->assertSee('Simpan perubahan')
+            ->assertSee('id="ubah-'.$diri->id.'-nama_lengkap"', false)
+            ->assertSee('Simpan data diri')
+            ->assertDontSee('href="'.route('pasien.profil.ubah', $diri).'"', false);
+    }
+
+    public function test_modal_ubah_dibuka_kembali_saat_validasi_gagal(): void
+    {
+        [$user, $diri] = $this->pasienDenganSatuProfil();
+
+        $this->actingAs($user)
+            ->from(route('pasien.profil'))
+            ->put(route('pasien.profil.perbarui', $diri), $this->dataDiriBaru([
+                'no_wa' => '',
+                '_modal' => 'modal-ubah-data-diri-'.$diri->id,
+            ]))
+            ->assertRedirect(route('pasien.profil'))
+            ->assertSessionHasErrors('no_wa');
+
+        $this->actingAs($user)
+            ->get(route('pasien.profil'))
+            ->assertOk()
+            ->assertSee('const id = "modal-ubah-data-diri-'.$diri->id.'";', false);
     }
 
     public function test_data_diri_milik_akun_lain_ditolak(): void

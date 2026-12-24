@@ -77,7 +77,8 @@
                                     <button type="submit" class="btn-primary btn-sm w-full justify-center">Pakai</button>
                                 </form>
                             @endif
-                            <a href="{{ route('pasien.profil.ubah', $item) }}" class="btn-secondary btn-sm flex-1 justify-center sm:flex-none">Ubah</a>
+                            <button type="button" data-buka-modal="modal-ubah-data-diri-{{ $item->id }}"
+                                    class="btn-secondary btn-sm flex-1 justify-center sm:flex-none">Ubah</button>
                         </div>
                     </div>
                 @endforeach
@@ -90,17 +91,55 @@
             </p>
         </div>
     @endif
+
+    @if ($profil->isNotEmpty())
+        @foreach ($profil as $item)
+            <dialog id="modal-ubah-data-diri-{{ $item->id }}" class="modal-app modal-center">
+                <div class="sheet-panel sheet-panel-profile flex flex-col gap-3 sm:gap-4">
+                    <div class="mx-auto h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+                    <div class="flex items-start gap-3">
+                        <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary sm:flex">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <h2 class="text-[18px] leading-[1.3] font-bold text-ink sm:leading-[1.4] sm:font-semibold sm:tracking-[-1%]">Ubah data diri</h2>
+                            <p class="mt-0.5 text-[12.5px] leading-[1.45] text-muted sm:text-[13px]">
+                                Nomor rekam medis: <strong class="font-mono font-semibold text-ink">{{ $item->no_rm ?? 'belum terbit' }}</strong> · kartu QR tetap memakai token yang lama.
+                            </p>
+                        </div>
+                        <button type="button" data-tutup-modal="modal-ubah-data-diri-{{ $item->id }}" aria-label="Tutup"
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-slate-100 text-muted hover:text-ink">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                        </button>
+                    </div>
+                    @include('pasien._form-profil', [
+                        'pasien' => $item,
+                        'aksi' => route('pasien.profil.perbarui', $item),
+                        'metode' => 'PUT',
+                        'tombol' => 'Simpan perubahan',
+                        'pilihUtama' => false,
+                        'namaDefault' => '',
+                        'hubungan' => $item->hubungan_keluarga,
+                        'modalForm' => true,
+                        'dialogId' => 'modal-ubah-data-diri-'.$item->id,
+                        'fieldPrefix' => 'ubah-'.$item->id.'-',
+                    ])
+                </div>
+            </dialog>
+        @endforeach
+    @endif
+
     <dialog id="modal-tambah-data-diri" class="modal-app modal-center">
-        <div class="sheet-panel">
-            <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
-            <div class="mb-4 flex items-start gap-3">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[18px] font-semibold text-primary">+</span>
+        <div class="sheet-panel sheet-panel-profile flex flex-col gap-3 sm:gap-4">
+            <div class="mx-auto h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
+            <div class="flex items-start gap-3">
+                <span class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[18px] leading-[1.4] font-semibold tracking-[-1%] text-primary sm:flex">+</span>
                 <div class="min-w-0 flex-1">
-                    <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink">Tambah data diri</h2>
-                    <p class="text-[13px] leading-[1.45] text-muted">Data diri keluarga (anak, pasangan, dll.) dapat kartu QR sendiri. Maksimal {{ $maksDataDiri }} data diri per akun.</p>
+                    <h2 class="text-[18px] leading-[1.3] font-bold text-ink sm:leading-[1.4] sm:font-semibold sm:tracking-[-1%]">Tambah data diri</h2>
+                    <p class="mt-0.5 text-[12.5px] leading-[1.45] text-muted sm:text-[13px]">Data diri langsung aktif dan dapat kartu QR. Maksimal {{ $maksDataDiri }} data diri per akun.</p>
                 </div>
                 <button type="button" data-tutup-modal="modal-tambah-data-diri" aria-label="Tutup"
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-slate-100 text-muted hover:text-ink">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
             </div>
@@ -109,10 +148,24 @@
                 'aksi' => route('pasien.profil.tambah.simpan'),
                 'metode' => 'POST',
                 'tombol' => 'Simpan data diri',
-                'pilihUtama' => false,
+                'pilihUtama' => true,
                 'namaDefault' => '',
                 'hubungan' => null,
+                'modalForm' => true,
+                'dialogId' => 'modal-tambah-data-diri',
+                'fieldPrefix' => 'tambah-',
             ])
         </div>
     </dialog>
+
+    @push('scripts')
+        <script>
+            @if (old('_modal'))
+                document.addEventListener('DOMContentLoaded', () => {
+                    const id = @json(old('_modal'));
+                    if (document.getElementById(id)) window.bukaModal(id);
+                });
+            @endif
+        </script>
+    @endpush
 @endsection
