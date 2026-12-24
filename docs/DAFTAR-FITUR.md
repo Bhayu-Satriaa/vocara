@@ -64,7 +64,7 @@ mengelola **laporan pembayaran** (hanya baca).
 |---|---|
 | Daftar pasien hari ini | ✅ Sudah jadi — `/dokter/antrean` (filter status + tanggal) |
 | Buka rekam medis lewat scan QR | ✅ Sudah jadi — `/dokter/scan` |
-| Riwayat rekam medis pasien | ✅ Sudah jadi |
+| Riwayat rekam medis pasien | ✅ Sudah jadi — `/dokter/riwayat` (hanya kunjungan sebelum hari ini; tanggal kunjungan tampil di kartu informasi pemeriksaan) |
 | Input pemeriksaan format SOAP + tanda vital | ✅ Sudah jadi — `/dokter/kunjungan/{id}/periksa` |
 | Diagnosis memakai ICD-10 | ✅ Sudah jadi — pilih dari daftar atau ketik manual (kode + nama) |
 | Resep elektronik (teks bebas: nama obat, dosis, aturan pakai) | ✅ Sudah jadi — lanjut ke antrean apoteker |
@@ -74,7 +74,7 @@ mengelola **laporan pembayaran** (hanya baca).
 
 | Fitur | Status |
 |---|---|
-| Daftar resep masuk berisi obat dari resep dokter (teks) + status (menunggu/disiapkan/selesai) | ✅ Sudah jadi — `/apoteker/resep` (filter status, cari, filter dokter) |
+| Daftar resep masuk berisi obat dari resep dokter (teks) + status (menunggu/disiapkan/selesai) | ✅ Sudah jadi — `/apoteker/resep` (urut resep terbaru, filter status/poli/dokter/tanggal langsung diterapkan, cari dengan debounce) |
 | Scan QR saat penyerahan obat | ✅ Sudah jadi — `/apoteker/scan` (tercatat di `qr_scan_logs`) |
 | Cetak etiket | ✅ Sudah jadi — `/apoteker/resep/{id}/etiket` |
 
@@ -215,8 +215,11 @@ kwitansi (admin) · data master + statistik admin.
 3. ✅ Multi profil (selesai — 2 migrasi + `MultiprofilPasienTest`).
 4. ✅ Janji temu / booking kunjungan (Nabil, PR #19). 🔜 Antrean & check-in petugas.
 5. ✅ Pemeriksaan dokter (SOAP, ICD-10, resep) → farmasi (serah obat,
-   `royan/farmasi-apoteker`). 🔜 Pembayaran & kwitansi (admin). Manajemen stok obat ditunda, bukan
-   dibatalkan.
+   `royan/farmasi-apoteker`). Perbaikan lanjutan: riwayat hanya kunjungan sebelum
+   hari ini + tanggal kunjungan tampil saat memeriksa, resep masuk dashboard
+   apoteker urut terbaru, filter poli/dokter/tanggal dan kotak cari langsung
+   diterapkan, label menu scan QR diperjelas. 🔜 Pembayaran & kwitansi (admin).
+   Manajemen stok obat ditunda, bukan dibatalkan.
 6. 🔜 Data master + statistik admin.
 7. 🔜 **Terakhir: chatbot AI, lalu AI Speech** (fitur wajib, ditunjukkan di demo akhir).
 

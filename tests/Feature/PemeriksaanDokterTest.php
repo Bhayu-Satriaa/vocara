@@ -744,4 +744,61 @@ class PemeriksaanDokterTest extends TestCase
             ->assertSee(e(route('dokter.antrean.index', ['status' => 'diperiksa'])), false)
             ->assertSee(e(route('dokter.antrean.index', ['status' => 'selesai_periksa'])), false);
     }
+
+    public function test_riwayat_rekam_medis_hanya_menampilkan_kunjungan_sebelum_hari_ini(): void
+    {
+        [$user, $dokter, $poli] = $this->buatDokter();
+        $pasien = $this->buatPasien('Sari Hari Ini');
+
+        $kunjunganKemarin = Visit::query()->create([
+            'patient_id' => $pasien->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $poli->id,
+            'tgl_kunjungan' => today()->subDay()->toDateString(),
+            'jam' => '09:00:00',
+            'no_antrian' => 1,
+            'status' => 'selesai',
+        ]);
+        MedicalRecord::query()->create([
+            'visit_id' => $kunjunganKemarin->id,
+            'subjective' => 'Keluhan kemarin masih tampil',
+        ]);
+
+        // Kunjungan hari ini sudah selesai + punya rekam medis: tidak boleh dianggap riwayat.
+        $kunjunganHariIni = Visit::query()->create([
+            'patient_id' => $pasien->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $poli->id,
+            'tgl_kunjungan' => today()->toDateString(),
+            'jam' => '08:00:00',
+            'no_antrian' => 2,
+            'status' => 'farmasi',
+        ]);
+        MedicalRecord::query()->create([
+            'visit_id' => $kunjunganHariIni->id,
+            'subjective' => 'Keluhan pagi ini bukan riwayat',
+        ]);
+
+        $kunjunganAktif = Visit::query()->create([
+            'patient_id' => $pasien->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $poli->id,
+            'tgl_kunjungan' => today()->toDateString(),
+            'jam' => '10:00:00',
+            'no_antrian' => 3,
+            'status' => 'diperiksa',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dokter.kunjungan.periksa', $kunjunganAktif))
+            ->assertOk()
+            ->assertSee('Keluhan kemarin masih tampil')
+            ->assertDontSee('Keluhan pagi ini bukan riwayat');
+
+        $this->actingAs($user)
+            ->get(route('dokter.riwayat'))
+            ->assertOk()
+            ->assertSee('1 rekam medis')
+            ->assertDontSee('2 rekam medis');
+    }
 }

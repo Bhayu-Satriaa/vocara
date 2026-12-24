@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('judul', 'Scan QR Rekam Medis')
-@section('crumb', 'Scan QR rekam medis')
+@section('judul', 'Rekam Medis via QR')
+@section('crumb', 'Rekam medis via QR')
 
 @section('isi')
     <div class="mb-4">
-        <h1 class="page-title">Buka Rekam Medis lewat QR</h1>
+        <h1 class="page-title">Rekam Medis via QR</h1>
         <p class="page-sub">Pindai kartu QR pasien untuk langsung membuka pemeriksaan hari ini.</p>
     </div>
 
