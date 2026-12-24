@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -7,6 +7,7 @@
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* Token desain (dipakai sebagai class Tailwind, mis. bg-canvas / border-line).
        Daftar & aturannya ada di docs/DESIGN.md — ubah di sini saja, jangan hex lepas. */
@@ -349,11 +350,13 @@ tbody tr { transition: background-color .12s ease; }
 @keyframes backdrop-masuk { from { opacity: 0; } }
 @keyframes modal-keluar { to { opacity: 0; transform: translateY(8px) scale(.98); } }
 @keyframes backdrop-keluar { to { opacity: 0; } }
+@keyframes jadwal-isi-masuk { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: no-preference) {
     dialog.modal-app[open] .sheet-panel { animation: modal-masuk .2s cubic-bezier(.22, 1, .36, 1) both; }
     dialog.modal-app[open]::backdrop { animation: backdrop-masuk .18s ease-out both; }
     dialog.modal-app.modal-menutup .sheet-panel { animation: modal-keluar .16s ease-in both; }
     dialog.modal-app.modal-menutup::backdrop { animation: backdrop-keluar .16s ease-in both; }
+    .jadwal-isi-masuk { animation: jadwal-isi-masuk .22s cubic-bezier(.22, 1, .36, 1) both; }
 }
 
 /* Toast: turun halus saat muncul (fade-out tetap lewat transition opacity di app.js) */

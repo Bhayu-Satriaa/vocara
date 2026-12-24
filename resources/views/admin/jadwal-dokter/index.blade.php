@@ -117,12 +117,8 @@
     <dialog id="modal-tambah-jadwal" class="modal-app modal-center">
         <div class="sheet-panel">
             <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
-            <div class="mb-4 flex items-start gap-3">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl leading-none font-semibold text-primary">+</span>
-                <div class="min-w-0 flex-1">
-                    <h2 class="text-[18px] leading-[1.3] font-bold tracking-[-0.3px] text-ink">Tambah jadwal praktik</h2>
-                    <p class="text-[13px] leading-[1.45] text-muted" id="sub-jadwal">Pilih dokter, hari, dan jam praktik.</p>
-                </div>
+            <div class="mb-4 flex items-center justify-between gap-3">
+                <h2 class="text-[18px] leading-[1.4] font-semibold tracking-[-0.18px] text-ink">Tambah jadwal praktik</h2>
                 <button type="button" data-tutup-modal="modal-tambah-jadwal" aria-label="Tutup"
                         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
@@ -143,39 +139,39 @@
                             @endforeach
                         </select>
                     </div>
+                    <div>
+                        <label for="j-hari" class="label">Hari <span class="required-star text-danger" hidden>*</span></label>
+                        <select id="j-hari" name="hari" required class="input">
+                            <option value="">Pilih dokter dulu</option>
+                        </select>
+                    </div>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="j-hari" class="label">Hari <span class="required-star text-danger" hidden>*</span></label>
-                            <select id="j-hari" name="hari" required class="input">
-                                <option value="">Pilih dokter dulu</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="j-durasi" class="label">Slot (menit) <span class="required-star text-danger" hidden>*</span></label>
-                            <input id="j-durasi" type="number" name="durasi_slot" value="30" min="5" max="480" required class="input">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <div>
-                            <label for="j-mulai" class="label">Mulai <span class="required-star text-danger" hidden>*</span></label>
+                            <label for="j-mulai" class="label">Jam mulai <span class="required-star text-danger" hidden>*</span></label>
                             <input id="j-mulai" type="time" name="jam_mulai" value="08:00" required class="input">
                         </div>
                         <div>
-                            <label for="j-selesai" class="label">Selesai <span class="required-star text-danger" hidden>*</span></label>
-                            <input id="j-selesai" type="time" name="jam_selesai" value="12:00" required class="input">
+                            <label for="j-selesai" class="label">Jam selesai <span class="required-star text-danger" hidden>*</span></label>
+                            <input id="j-selesai" type="time" name="jam_selesai" value="13:00" required class="input">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="j-durasi" class="label">Durasi slot (mnt) <span class="required-star text-danger" hidden>*</span></label>
+                            <input id="j-durasi" type="number" name="durasi_slot" value="15" min="5" max="480" required class="input">
                         </div>
                         <div>
                             <label for="j-kuota" class="label">Kuota <span class="required-star text-danger" hidden>*</span></label>
                             <input id="j-kuota" type="number" name="kuota" value="20" min="1" max="500" required class="input">
                         </div>
                     </div>
-                    <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink">
-                        <input type="checkbox" name="is_active" value="1" checked class="h-4 w-4 rounded border-line accent-primary">
-                        Jadwal aktif
+                    <label class="flex cursor-pointer items-center gap-2 text-[14px] leading-[1.5] text-ink">
+                        <input type="checkbox" name="is_active" value="1" checked class="h-[18px] w-[18px] rounded border-line accent-primary">
+                        Aktif
                     </label>
                     <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
-                        <button type="button" data-tutup-modal="modal-tambah-jadwal" class="btn-secondary btn-lg sm:w-auto">Batal</button>
-                        <button type="submit" class="btn-primary btn-lg sm:w-auto">Simpan jadwal</button>
+                        <button type="button" data-tutup-modal="modal-tambah-jadwal" class="btn-secondary h-10 w-full px-4 sm:w-auto">Batal</button>
+                        <button type="submit" class="btn-primary h-10 w-full px-4 sm:w-auto">Simpan jadwal</button>
                     </div>
                 </form>
             @endif
@@ -184,9 +180,9 @@
 
     {{-- Modal Detail jadwal dokter (bentuk kalender mingguan) --}}
     <dialog id="modal-jadwal-dokter" class="modal-app modal-center">
-        <div class="sheet-panel sheet-panel-md">
+        <div class="sheet-panel sheet-panel-md flex flex-col gap-4">
             <div class="mx-auto mb-3 h-1 w-9 rounded-full bg-slate-100 sm:hidden"></div>
-            <div class="mb-4 flex items-start justify-between gap-3">
+            <div id="kepala-jadwal-dokter" class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <h2 class="text-[20px] leading-[1.3] font-bold tracking-[-0.4px] text-ink" id="judul-jadwal-dokter">Jadwal dokter</h2>
                     <p class="mt-0.5 text-[13px] leading-[1.45] text-muted" id="sub-jadwal-dokter">—</p>
@@ -232,9 +228,6 @@
                     perbaruiHari();
                     const pilihan = dokter.find((d) => String(d.id) === selectDokter.value);
                     form.action = pilihan ? `${base}/${pilihan.id}` : '';
-                    document.getElementById('sub-jadwal').textContent = pilihan
-                        ? `${pilihan.nama} · ${pilihan.poli}`
-                        : 'Pilih dokter, hari, dan jam praktik.';
                 });
 
                 form.addEventListener('submit', (e) => {
@@ -272,20 +265,29 @@
                 const hariSemua = @json(\App\Http\Controllers\Admin\JadwalDokterController::HARI);
                 const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
                 const isi = document.getElementById('jadwal-dokter-isi');
+                const kepala = document.getElementById('kepala-jadwal-dokter');
                 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                 let dokterAktif = null;
 
                 const warna = (poli) => {
                     const n = String(poli || '').toLowerCase();
-                    if (n.includes('umum')) return 'bg-primary-soft border-primary/25 text-primary';
-                    if (n.includes('gigi')) return 'bg-amber-soft border-amber-soft text-amber-ink';
-                    if (n.includes('anak')) return 'bg-indigo-soft border-indigo-soft text-indigo-ink';
-                    if (n.includes('kandungan')) return 'bg-green-soft border-green-soft text-green-ink';
-                    return 'bg-slate-100 border-line text-ink';
+                    if (n.includes('umum')) return { kartu: 'bg-primary-soft border-primary/25', teks: 'text-primary' };
+                    if (n.includes('gigi')) return { kartu: 'bg-amber-soft border-amber-soft', teks: 'text-amber-ink' };
+                    if (n.includes('anak')) return { kartu: 'bg-indigo-soft border-indigo-soft', teks: 'text-indigo-ink' };
+                    if (n.includes('kandungan')) return { kartu: 'bg-green-soft border-green-soft', teks: 'text-green-ink' };
+                    return { kartu: 'bg-slate-100 border-line', teks: 'text-ink' };
                 };
 
-                const renderKalender = (d) => {
+                const gantiIsi = (html) => {
+                    isi.innerHTML = html;
+                    isi.classList.remove('jadwal-isi-masuk');
+                    void isi.offsetWidth;
+                    isi.classList.add('jadwal-isi-masuk');
+                };
+
+                const renderKalender = (d, animasi = true) => {
                     dokterAktif = d;
+                    kepala.classList.remove('hidden');
                     document.getElementById('judul-jadwal-dokter').textContent = d.nama;
                     document.getElementById('sub-jadwal-dokter').textContent = `${d.poli}${d.spesialisasi ? ' · ' + d.spesialisasi : ''} · jadwal praktik mingguan`;
                     const warnaKartu = warna(d.poli);
@@ -293,88 +295,143 @@
                     const kolom = hariSemua.map((hari) => {
                         const daftar = d.jadwal.filter((j) => j.hari === hari);
                         const isiHari = daftar.length
-                            ? daftar.map((j) => `
-                                <div class="min-w-0 rounded-[10px] border p-2.5 ${warnaKartu} ${j.is_active ? '' : 'opacity-60'}">
-                                    <p class="text-[11.5px] font-semibold">${esc(String(j.jam_mulai).replace(':', '.'))}–${esc(String(j.jam_selesai).replace(':', '.'))}</p>
-                                    <p class="text-[11.5px] ${j.is_active ? 'text-muted' : 'text-faint'}">Kuota ${esc(j.kuota)}${j.is_active ? '' : ' · nonaktif'}</p>
-                                    <div class="mt-2 flex flex-wrap gap-1.5">
-                                        <button type="button" data-ubah-jadwal="${esc(j.id)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-ink shadow-xs">Ubah</button>
-                                        <button type="button" data-hapus-jadwal="${esc(j.id)}" data-hari="${esc(j.hari)}" class="rounded-md bg-surface px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-danger shadow-xs">Hapus</button>
+                            ? daftar.map((j) => {
+                                const aktif = !!j.is_active;
+                                const jam = `${esc(String(j.jam_mulai).replace(':', '.'))}–${esc(String(j.jam_selesai).replace(':', '.'))}`;
+                                return `
+                                <div class="min-w-0 rounded-[10px] border p-2.5 ${warnaKartu.kartu} ${aktif ? '' : 'opacity-60'}">
+                                    <p class="text-[11.5px] leading-[1.4] font-semibold ${warnaKartu.teks}">${jam}</p>
+                                    <p class="text-[11.5px] leading-[1.4] ${aktif ? 'text-muted' : 'text-faint'}">Slot ${esc(j.durasi_slot)} menit</p>
+                                    <p class="text-[11.5px] leading-[1.4] ${aktif ? 'text-muted' : 'text-faint'}">Kuota ${esc(j.kuota)}</p>
+                                    ${aktif ? '' : '<span class="mt-1 inline-flex h-[18px] items-center rounded-[4px] bg-surface px-1.5 text-[11px] leading-[1.3] font-semibold text-muted">Nonaktif</span>'}
+                                    <div class="flex flex-wrap gap-1.5 pt-2">
+                                        <button type="button" data-ubah-jadwal="${esc(j.id)}" class="inline-flex h-[22px] items-center rounded-[6px] bg-surface px-2 text-[11px] leading-[1.3] font-semibold text-ink shadow-[0_1px_2px_rgba(0,0,0,.05)] transition-colors hover:bg-slate-50">Ubah</button>
+                                        <button type="button" data-hapus-jadwal="${esc(j.id)}" data-hari="${esc(j.hari)}" class="inline-flex h-[22px] items-center rounded-[6px] bg-surface px-2 text-[11px] leading-[1.3] font-semibold text-danger shadow-[0_1px_2px_rgba(0,0,0,.05)] transition-colors hover:bg-slate-50">Hapus</button>
                                     </div>
-                                </div>`).join('')
+                                </div>`;
+                            }).join('')
                             : (hari === 'Minggu'
-                                ? '<div class="flex min-h-[72px] items-center justify-center rounded-[10px] bg-slate-100 text-[11.5px] font-medium text-faint sm:min-h-[120px]">Tutup</div>'
-                                : '<div class="flex min-h-[72px] items-center justify-center rounded-[10px] border border-dashed border-line text-[11.5px] text-faint sm:min-h-[120px]">Kosong</div>');
+                                ? '<div class="flex min-h-[120px] flex-1 items-center justify-center rounded-[10px] bg-slate-100 text-[11.5px] leading-[1.4] font-medium text-faint sm:flex-none sm:h-[120px]">Tutup</div>'
+                                : '<div class="flex min-h-[120px] flex-1 items-center justify-center rounded-[10px] border border-dashed border-line text-[11.5px] leading-[1.4] font-medium text-faint sm:flex-none sm:h-[120px]">Kosong</div>');
                         return `
-                            <div class="min-w-0 rounded-[12px] border border-line-soft p-2">
-                                <p class="mb-2 truncate px-1 text-[12px] font-semibold text-ink">${esc(hari)}</p>
-                                <div class="space-y-2">${isiHari}</div>
+                            <div class="flex min-w-0 flex-col gap-2 rounded-[12px] border border-line-soft p-2 sm:h-[190px]">
+                                <p class="truncate text-[12px] leading-[1.3] font-semibold text-ink">${esc(hari)}</p>
+                                ${isiHari}
                             </div>`;
                     }).join('');
 
-                    isi.innerHTML = `
-                        <div class="overflow-x-auto">
-                            <div class="grid grid-cols-1 gap-2 sm:grid-cols-7 sm:min-w-[820px]">${kolom}</div>
-                        </div>
-                        <div class="mt-4 flex flex-wrap justify-end gap-2.5">
-                            ${d.hari_tersedia.length
-                                ? '<button type="button" id="tombol-tambah-hari-dokter" class="btn-primary btn-sm">+ Tambah jadwal</button>'
-                                : '<p class="text-[12px] text-faint">Semua hari sudah terisi jadwal.</p>'}
+                    const html = `
+                        <div class="flex flex-col gap-4">
+                            <div class="overflow-x-auto">
+                                <div class="grid grid-cols-1 gap-2 sm:min-w-[820px] sm:grid-cols-7">${kolom}</div>
+                            </div>
+                            <div class="flex flex-wrap justify-end gap-2.5">
+                                ${d.hari_tersedia.length
+                                    ? '<button type="button" id="tombol-tambah-hari-dokter" class="inline-flex h-[34px] items-center justify-center rounded-[8px] bg-primary px-3 text-[12px] leading-[1.3] font-semibold text-white transition-colors hover:bg-primary-hover">+ Tambah jadwal</button>'
+                                    : '<p class="text-[12px] text-faint">Semua hari sudah terisi jadwal.</p>'}
+                            </div>
                         </div>`;
+
+                    if (animasi) {
+                        gantiIsi(html);
+                    } else {
+                        isi.classList.remove('jadwal-isi-masuk');
+                        isi.innerHTML = html;
+                    }
                 };
 
+                const tombolTutup = `
+                    <button type="button" data-tutup-modal="modal-jadwal-dokter" aria-label="Tutup"
+                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-muted hover:text-ink">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>`;
+
                 const formJadwal = (mode, data, jadwal = null) => {
-                    const ket = mode === 'ubah' ? `Ubah jadwal hari ${esc(jadwal.hari)}` : 'Tambah jadwal praktik';
-                    const action = mode === 'ubah'
-                        ? `${data.update_base}/${jadwal.id}`
-                        : data.store_url;
-                    const hariInput = mode === 'ubah'
-                        ? `<input type="hidden" name="hari" value="${esc(jadwal.hari)}">`
-                        : `<div>
+                    kepala.classList.add('hidden');
+
+                    if (mode === 'ubah') {
+                        gantiIsi(`
+                            <form method="POST" action="${data.update_base}/${jadwal.id}" class="space-y-4">
+                                <input type="hidden" name="_token" value="${esc(csrf)}">
+                                <input type="hidden" name="_method" value="PUT">
+                                <input type="hidden" name="hari" value="${esc(jadwal.hari)}">
+                                <button type="button" data-kembali-kalender class="inline-flex items-center gap-1.5 text-[12.5px] leading-[1.4] font-semibold text-primary hover:underline">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                                    Kembali ke detail jadwal
+                                </button>
+                                <p class="text-[14px] leading-[1.5] font-semibold tracking-[-0.2px] text-ink">Ubah jadwal hari ${esc(jadwal.hari)}</p>
+                                <div class="sm:w-[248px]">
+                                    <label for="md-durasi" class="label">Slot (menit) <span class="required-star text-danger" hidden>*</span></label>
+                                    <input id="md-durasi" type="number" name="durasi_slot" value="${esc(jadwal.durasi_slot)}" min="5" max="480" required class="input">
+                                </div>
+                                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                    <div>
+                                        <label for="md-mulai" class="label">Mulai <span class="required-star text-danger" hidden>*</span></label>
+                                        <input id="md-mulai" type="time" name="jam_mulai" value="${esc(jadwal.jam_mulai)}" required class="input">
+                                    </div>
+                                    <div>
+                                        <label for="md-selesai" class="label">Selesai <span class="required-star text-danger" hidden>*</span></label>
+                                        <input id="md-selesai" type="time" name="jam_selesai" value="${esc(jadwal.jam_selesai)}" required class="input">
+                                    </div>
+                                    <div>
+                                        <label for="md-kuota" class="label">Kuota <span class="required-star text-danger" hidden>*</span></label>
+                                        <input id="md-kuota" type="number" name="kuota" value="${esc(jadwal.kuota)}" min="1" max="500" required class="input">
+                                    </div>
+                                </div>
+                                <label class="flex cursor-pointer items-center gap-2 text-[13px] leading-[1.45] text-ink">
+                                    <input type="checkbox" name="is_active" value="1" ${jadwal.is_active ? 'checked' : ''} class="h-[18px] w-[18px] rounded border-line accent-primary">
+                                    Jadwal aktif
+                                </label>
+                                <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+                                    <button type="button" data-kembali-kalender class="btn-secondary h-10 w-full px-4 sm:w-auto">Kembali ke detail jadwal</button>
+                                    <button type="submit" class="btn-primary h-10 w-full px-4 sm:w-auto">Simpan perubahan</button>
+                                </div>
+                            </form>`);
+                        return;
+                    }
+
+                    gantiIsi(`
+                        <form method="POST" action="${data.store_url}" class="space-y-4">
+                            <input type="hidden" name="_token" value="${esc(csrf)}">
+                            <div class="flex items-center justify-between gap-3">
+                                <h2 class="text-[18px] leading-[1.4] font-semibold tracking-[-0.18px] text-ink">Tambah jadwal praktik</h2>
+                                ${tombolTutup}
+                            </div>
+                            <div>
                                 <label for="md-hari" class="label">Hari <span class="required-star text-danger" hidden>*</span></label>
                                 <select id="md-hari" name="hari" required class="input">
                                     ${data.hari_tersedia.map((h) => `<option value="${esc(h)}">${esc(h)}</option>`).join('')}
                                 </select>
-                            </div>`;
-                    isi.innerHTML = `
-                        <button type="button" data-kembali-kalender class="mb-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary hover:underline">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                            Kembali ke detail jadwal
-                        </button>
-                        <form method="POST" action="${action}" class="space-y-4">
-                            <input type="hidden" name="_token" value="${esc(csrf)}">
-                            ${mode === 'ubah' ? '<input type="hidden" name="_method" value="PUT">' : ''}
-                            <p class="text-[14px] font-semibold text-ink">${ket}</p>
+                            </div>
                             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                ${hariInput}
                                 <div>
-                                    <label for="md-durasi" class="label">Slot (menit) <span class="required-star text-danger" hidden>*</span></label>
-                                    <input id="md-durasi" type="number" name="durasi_slot" value="${jadwal ? esc(jadwal.durasi_slot) : 30}" min="5" max="480" required class="input">
+                                    <label for="md-mulai" class="label">Jam mulai <span class="required-star text-danger" hidden>*</span></label>
+                                    <input id="md-mulai" type="time" name="jam_mulai" value="08:00" required class="input">
+                                </div>
+                                <div>
+                                    <label for="md-selesai" class="label">Jam selesai <span class="required-star text-danger" hidden>*</span></label>
+                                    <input id="md-selesai" type="time" name="jam_selesai" value="13:00" required class="input">
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label for="md-mulai" class="label">Mulai <span class="required-star text-danger" hidden>*</span></label>
-                                    <input id="md-mulai" type="time" name="jam_mulai" value="${jadwal ? esc(jadwal.jam_mulai) : '08:00'}" required class="input">
-                                </div>
-                                <div>
-                                    <label for="md-selesai" class="label">Selesai <span class="required-star text-danger" hidden>*</span></label>
-                                    <input id="md-selesai" type="time" name="jam_selesai" value="${jadwal ? esc(jadwal.jam_selesai) : '12:00'}" required class="input">
+                                    <label for="md-durasi" class="label">Durasi slot (mnt) <span class="required-star text-danger" hidden>*</span></label>
+                                    <input id="md-durasi" type="number" name="durasi_slot" value="15" min="5" max="480" required class="input">
                                 </div>
                                 <div>
                                     <label for="md-kuota" class="label">Kuota <span class="required-star text-danger" hidden>*</span></label>
-                                    <input id="md-kuota" type="number" name="kuota" value="${jadwal ? esc(jadwal.kuota) : 20}" min="1" max="500" required class="input">
+                                    <input id="md-kuota" type="number" name="kuota" value="20" min="1" max="500" required class="input">
                                 </div>
                             </div>
-                            <label class="flex cursor-pointer items-center gap-2 text-[13px] text-ink">
-                                <input type="checkbox" name="is_active" value="1" ${!jadwal || jadwal.is_active ? 'checked' : ''} class="h-4 w-4 rounded border-line accent-primary">
-                                Jadwal aktif
+                            <label class="flex cursor-pointer items-center gap-2 text-[14px] leading-[1.5] text-ink">
+                                <input type="checkbox" name="is_active" value="1" checked class="h-[18px] w-[18px] rounded border-line accent-primary">
+                                Aktif
                             </label>
-                            <div class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-                                <button type="button" data-kembali-kalender class="btn-secondary btn-lg sm:w-auto">Kembali ke detail jadwal</button>
-                                <button type="submit" class="btn-primary btn-lg sm:w-auto">${mode === 'ubah' ? 'Simpan perubahan' : 'Simpan jadwal'}</button>
+                            <div class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+                                <button type="button" data-kembali-kalender class="btn-secondary h-10 w-full px-4 sm:w-auto">Batal</button>
+                                <button type="submit" class="btn-primary h-10 w-full px-4 sm:w-auto">Simpan jadwal</button>
                             </div>
-                        </form>`;
+                        </form>`);
                 };
 
                 document.addEventListener('click', async (e) => {
@@ -384,7 +441,7 @@
                             const res = await fetch(`${pemicu.dataset.jadwalUrl}?format=json`, { headers: { 'Accept': 'application/json' } });
                             if (!res.ok) throw new Error('gagal');
                             const data = await res.json();
-                            renderKalender(data);
+                            renderKalender(data, false);
                             window.bukaModal('modal-jadwal-dokter');
                         } catch (err) {
                             alert('Detail jadwal dokter gagal dimuat. Coba lagi.');

@@ -77,11 +77,13 @@ dengan teks putih — label 92% putih, angka 100%, satuan 85%, keterangan 78%.
 
 ## Tipografi
 
-Dua keluarga font, pembagiannya tegas:
+Dua keluarga font utama, ditambah font angka:
 
 - **Instrument Sans** — semua halaman desktop (judul, isi, tabel, navigasi).
 - **Inter** — kerangka admin desktop versi `V2/…` (sidebar, topbar, KPI, tabel padat)
   dan **seluruh layar mobile 390**.
+- **JetBrains Mono** — angka/nomor lewat `font-mono`: jam, nomor antrean, nomor rekam
+  medis, token QR, statistik layar ruang tunggu.
 
 Skala Instrument Sans (desktop):
 
@@ -413,6 +415,7 @@ Catatan perilaku:
 - Panel detail profil (topbar): badge role sejajar di kanan baris header (avatar + nama/email), bukan baris terpisah di bawah; panel terbuka ke bawah rata kanan.
 - Dashboard admin tanpa tombol tambah akun di header.
 - Data master (`admin/data-master/index.blade.php`): judul "Data master" + subjudul, tombol `+ Tambah {master}`, tab `Poli` / `Dokter` / `Layanan & tarif` / `Kode ICD-10` (baris di desktop, grid 2×2 di mobile), tabel per master (lebar kolom mengikuti Figma 10b–10d) diganti kartu di mobile, paginasi selalu tampil (`Menampilkan 1–N dari N` + tombol `1 dari 1` nonaktif). Tambah/ubah memakai modal (`modal-data-master`, dialog 560px di desktop / bottom sheet di mobile) dan konfirmasi hapus memakai modal `modal-hapus-data-master` ("Hapus data ini?" + nama data yang dihapus). Halaman create/edit tetap tersedia untuk akses langsung.
+- Detail jadwal dokter (`admin/jadwal-dokter/index.blade.php`): modal `modal-jadwal-dokter` (980px, padding 24, radius 16) berisi header nama dokter + subjudul, 7 kolom hari (Senin–Minggu) dengan kartu jadwal (jam, `Slot n menit`, `Kuota n`, tombol `Ubah`/`Hapus`), kartu nonaktif redup + badge `Nonaktif`, hari Minggu kosong `Tutup`, dan tombol `+ Tambah jadwal` di kanan bawah. Form ubah (`Ubah jadwal hari {hari}`) dan tambah (`Tambah jadwal praktik`) tampil di dalam modal yang sama: ubah mengikuti Figma 06c (tautan kembali, `Slot (menit)` setengah lebar, 3 kolom jam/kuota, `Jadwal aktif`, tombol `Kembali ke detail jadwal` + `Simpan perubahan`), tambah mengikuti Figma 06a (`Hari`, jam mulai/selesai, durasi slot (mnt)/kuota, `Aktif`, `Batal` + `Simpan jadwal`). Perpindahan tampilan kalender ↔ form dianimasikan dengan kelas `.jadwal-isi-masuk` (fade + naik 8px, 220ms, mati bila `prefers-reduced-motion`). Modal tambah halaman utama memakai label yang sama (ditambah pilihan `Dokter`).
 - Asterisk field wajib (`*` merah) di semua form disembunyikan secara default (`span.required-star[hidden]`); baru tampil ketika pengguna mencoba menyimpan dengan field kosong (event `invalid` HTML5) atau server mengembalikan error validasi untuk field kosong itu (`window.tandaiBintangErrorServer`). Logikanya di `resources/js/app.js`.
 - Notifikasi informasi (`session('sukses')`, `session('peringatan')`, `session('error')`) tampil sebagai toast melayang kanan atas (`layouts/_flash.blade.php`, wadah `#wadah-toast`): latar `slate-100`, radius 12, ikon 18, teks 13 `ink`, tombol tutup 16, hilang otomatis setelah 4 detik (atau saat tombol tutup diklik) lewat `resources/js/app.js`. Ringkasan error validasi tetap inline di atas form (kecuali halaman login memakai error per-field). Halaman login memakai toast global yang sama.
 ### Pembaruan desain petugas (Des 2026)
@@ -426,6 +429,7 @@ Catatan perilaku:
 - Semua tanda panah "→" pada teks dan tombol dihapus.
 - Hasil scan pasien tampil sebagai modal di halaman Scan QR (`petugas/_modal-hasil-scan.blade.php`), bukan halaman terpisah; route `petugas.scan.hasil` merender halaman Scan dengan modal terbuka. Tombol tutup kembali ke `/dashboard/scan`.
 - Dropdown "Hari ini" di header Dashboard petugas dihapus (tidak berfungsi; ringkasan memang selalu hari ini).
+- Layar ruang tunggu (`petugas/layar-antrean.blade.php`, route `petugas.layar.index`) mengikuti Figma TV 1920×1080: kontainer 1520px (padding 200px di layar lebar), header putih 87px (logo 48px, `Vocara`, subjudul `Layar Antrean Ruang Tunggu`, pill `Live · HH:MM:SS`, jam + tanggal, tombol `Layar Penuh`), panel kiri gradien biru 877px (pill `Sedang Dipanggil` + pill status, `Nomor Antrean`/nomor 185px `font-mono`, pill poli, catatan bawah), panel kanan putih 619px (`Antrean Berikutnya` + badge `Menunggu: n`, maks. 8 baris `#nn` + poli, empty state `Belum ada antrean menunggu.`, 3 kartu ringkasan `Menunggu`/`Diperiksa`/`Selesai`), footer `Vocara` + `Pembaruan otomatis setiap 4 detik`. Tiga state Figma tercakup: ada panggilan (#nn + poli + status), tanpa panggilan (`---` + `Menunggu panggilan berikutnya`), dan antrean kosong. Polling 4 detik dan mode layar penuh tetap berjalan.
 - Versi mobile petugas: tabel Antrean (tab Antrean hari ini / Booking online / Data pasien), Antrean hari ini di Dashboard, Antrean verifikasi, dan daftar booking diganti daftar kartu di bawah breakpoint `md`; kalender booking & modal hasil scan sudah menumpuk vertikal di mobile.
 ### Pembaruan desain apoteker (Des 2026)
 
