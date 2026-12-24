@@ -89,12 +89,11 @@
                                     <th class="pb-2 font-medium">Tanggal</th>
                                     <th class="pb-2 font-medium">Poli &amp; dokter</th>
                                     <th class="pb-2 font-medium">Diagnosis</th>
-                                    <th class="pb-2 font-medium">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line-soft text-[12.5px]" id="detail-riwayat">
                                 <tr>
-                                    <td colspan="4" class="py-5 text-center text-muted">Memuat riwayat...</td>
+                                    <td colspan="3" class="py-5 text-center text-muted">Memuat riwayat...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -141,14 +140,9 @@
                         <tr>
                             <td class="py-2.5 pr-2 align-top font-medium text-ink whitespace-nowrap">${esc(r.tanggal)}</td>
                             <td class="py-2.5 pr-2 align-top text-muted">${esc(r.poli)} · ${esc(r.dokter)}</td>
-                            <td class="py-2.5 pr-2 align-top text-ink">${esc(r.diagnosis)}</td>
-                            <td class="py-2.5 text-left align-top">
-                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-faint">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                </span>
-                            </td>
+                            <td class="py-2.5 align-top text-ink">${esc(r.diagnosis)}</td>
                         </tr>`).join('')
-                    : '<tr><td colspan="4" class="py-6 text-center text-[12.5px] text-muted">Belum ada riwayat kunjungan.</td></tr>';
+                    : '<tr><td colspan="3" class="py-6 text-center text-[12.5px] text-muted">Belum ada riwayat kunjungan.</td></tr>';
             };
 
             document.addEventListener('click', async (e) => {
@@ -163,6 +157,15 @@
                 } catch (err) {
                     alert('Detail pasien gagal dimuat. Coba lagi.');
                 }
+            });
+
+            // Baris/kartu pasien bisa dibuka lewat keyboard (Enter / Spasi).
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                const el = e.target.closest?.('[data-detail-pasien]');
+                if (!el || el.matches('button, a, input, select, textarea')) return;
+                e.preventDefault();
+                el.click();
             });
         })();
     </script>
