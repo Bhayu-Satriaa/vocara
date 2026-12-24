@@ -60,7 +60,10 @@
                 <div class="mt-3 flex items-center justify-end gap-2">
                     <button type="submit" form="hapus-{{ $j->id }}"
                             onclick="return confirm('Hapus jadwal hari {{ $j->hari }}?');"
-                            class="btn-secondary btn-sm text-danger">Hapus</button>
+                            title="Hapus jadwal hari {{ $j->hari }}" aria-label="Hapus jadwal hari {{ $j->hari }}"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-600">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </button>
                     <button type="submit" class="btn-primary btn-sm">Simpan</button>
                 </div>
             </form>

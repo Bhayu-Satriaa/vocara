@@ -78,7 +78,10 @@
                                 </form>
                             @endif
                             <button type="button" data-buka-modal="modal-ubah-data-diri-{{ $item->id }}"
-                                    class="btn-secondary btn-sm flex-1 justify-center sm:flex-none">Ubah</button>
+                                    title="Ubah data diri {{ $item->nama_lengkap }}" aria-label="Ubah data diri {{ $item->nama_lengkap }}"
+                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                            </button>
                         </div>
                     </div>
                 @endforeach

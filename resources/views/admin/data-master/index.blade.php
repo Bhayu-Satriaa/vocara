@@ -135,14 +135,18 @@
                     @endif
 
                     <div class="mt-3 flex items-center justify-end gap-2">
-                        <button type="button" aria-label="Ubah {{ $jenisItem }} {{ $namaItem($item) }}"
+                        <button type="button" aria-label="Ubah {{ $jenisItem }} {{ $namaItem($item) }}" title="Ubah {{ $jenisItem }} {{ $namaItem($item) }}"
                                 data-buka-data-master data-id="{{ $item->id }}"
                                 data-item="{{ json_encode($payloadItem($item)) }}"
                                 @if ($master === 'dokter') data-sub="{{ ($item->user?->name ?? '-').' · '.($item->poli?->nama ?? '-') }}" @endif
-                                class="btn-secondary btn-sm">Ubah</button>
-                        <button type="button" aria-label="Hapus {{ $jenisItem }} {{ $namaItem($item) }}"
+                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                        </button>
+                        <button type="button" aria-label="Hapus {{ $jenisItem }} {{ $namaItem($item) }}" title="Hapus {{ $jenisItem }} {{ $namaItem($item) }}"
                                 data-buka-hapus-data-master data-id="{{ $item->id }}" data-label="{{ $labelHapus($item) }}"
-                                class="btn-secondary btn-sm text-danger">Hapus</button>
+                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-600">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        </button>
                     </div>
                 </div>
             @empty
@@ -210,16 +214,16 @@
                             @endif
                             <td class="px-3.5">
                                 <div class="flex items-center justify-start gap-1">
-                                    <button type="button" aria-label="Ubah {{ $jenisItem }} {{ $namaItem($item) }}"
+                                    <button type="button" aria-label="Ubah {{ $jenisItem }} {{ $namaItem($item) }}" title="Ubah {{ $jenisItem }} {{ $namaItem($item) }}"
                                             data-buka-data-master data-id="{{ $item->id }}"
                                             data-item="{{ json_encode($payloadItem($item)) }}"
                                             @if ($master === 'dokter') data-sub="{{ ($item->user?->name ?? '-').' · '.($item->poli?->nama ?? '-') }}" @endif
-                                            class="flex h-8 w-8 items-center justify-center rounded-[8px] text-muted hover:bg-slate-100 hover:text-ink">
+                                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
                                     </button>
-                                    <button type="button" aria-label="Hapus {{ $jenisItem }} {{ $namaItem($item) }}"
+                                    <button type="button" aria-label="Hapus {{ $jenisItem }} {{ $namaItem($item) }}" title="Hapus {{ $jenisItem }} {{ $namaItem($item) }}"
                                             data-buka-hapus-data-master data-id="{{ $item->id }}" data-label="{{ $labelHapus($item) }}"
-                                            class="flex h-8 w-8 items-center justify-center rounded-[8px] text-muted hover:bg-rose-50 hover:text-rose-600">
+                                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-600">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                                     </button>
                                 </div>
@@ -379,7 +383,9 @@
                 @csrf
                 @method('DELETE')
                 <button type="button" data-tutup-modal="modal-hapus-data-master" class="btn-secondary btn-lg sm:w-auto">Batal</button>
-                <button type="submit" class="btn-danger btn-lg sm:w-auto">Hapus</button>
+                <button type="submit" class="btn-danger btn-lg px-0 sm:w-11" title="Hapus" aria-label="Hapus">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                </button>
             </form>
         </div>
     </dialog>
