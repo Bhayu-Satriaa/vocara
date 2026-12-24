@@ -9,8 +9,8 @@
 <body class="bg-white p-8 text-ink antialiased">
     <div class="mx-auto max-w-2xl">
         <div class="mb-6 flex items-start justify-between gap-4 print:hidden">
-            <a href="{{ route('petugas.pembayaran.show', $visit) }}" class="text-[13px] font-medium text-primary no-underline hover:underline">
-                &larr; Kembali ke tagihan
+            <a href="{{ route('petugas.pembayaran.index', ['status' => $payment->lunas() ? 'lunas' : 'belum', 'buka' => $visit->id]) }}" class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke tagihan
             </a>
             <button type="button" onclick="window.print()"
                     class="inline-flex h-[34px] items-center rounded-[8px] bg-primary px-3.5 text-[13px] font-semibold text-white hover:bg-primary-hover">

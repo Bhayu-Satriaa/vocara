@@ -28,7 +28,7 @@ class LaporanPembayaranController extends Controller
 
         $pembayaran = (clone $dasar)
             ->when($status !== 'semua', fn ($q) => $q->where('status', $status))
-            ->with(['visit.patient', 'visit.poli', 'kasir'])
+            ->with(['visit.patient', 'visit.poli', 'visit.doctor.user', 'kasir'])
             ->latest('id')
             ->paginate(20)
             ->withQueryString();

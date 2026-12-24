@@ -19,7 +19,7 @@
             <div>
                 <a href="{{ route('apoteker.resep.index') }}"
                    class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
-                    &larr; Kembali ke daftar resep
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke daftar resep
                 </a>
                 <h1 class="page-title mt-2">Resep {{ $pasien->nama_lengkap }}</h1>
                 <p class="page-sub">

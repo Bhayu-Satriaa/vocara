@@ -5,7 +5,7 @@
 @section('isi')
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <a href="{{ route('admin.jadwal-dokter.index') }}" class="text-[12.5px] font-medium text-primary no-underline hover:underline">&larr; Kembali ke daftar dokter</a>
+            <a href="{{ route('admin.jadwal-dokter.index') }}" class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary no-underline hover:underline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke daftar dokter</a>
             <h1 class="page-title mt-1">{{ $dokter->user->name ?? '-' }}</h1>
             <p class="page-sub">{{ $dokter->poli->nama ?? '-' }}{{ $dokter->spesialisasi ? ' · '.$dokter->spesialisasi : '' }}</p>
         </div>
@@ -60,7 +60,10 @@
                 <div class="mt-3 flex items-center justify-end gap-2">
                     <button type="submit" form="hapus-{{ $j->id }}"
                             onclick="return confirm('Hapus jadwal hari {{ $j->hari }}?');"
-                            class="btn-secondary btn-sm text-danger">Hapus</button>
+                            title="Hapus jadwal hari {{ $j->hari }}" aria-label="Hapus jadwal hari {{ $j->hari }}"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-600">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                    </button>
                     <button type="submit" class="btn-primary btn-sm">Simpan</button>
                 </div>
             </form>

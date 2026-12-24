@@ -34,7 +34,8 @@
                     @php
                         $labelMetode = ['tunai' => 'Tunai', 'transfer' => 'Transfer', 'qris' => 'QRIS', 'bpjs' => 'BPJS'][$item->metode] ?? '-';
                     @endphp
-                    <div class="rounded-[12px] border border-line bg-surface p-4">
+                    <div class="cursor-pointer rounded-[12px] border border-line bg-surface p-4 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                         data-buka-modal="modal-tagihan-pasien-{{ $item->id }}" role="button" tabindex="0" aria-label="Detail tagihan {{ $item->nomor_kwitansi }}">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="text-[14px] font-semibold text-ink">{{ $item->nomor_kwitansi }}</p>
@@ -60,8 +61,12 @@
             </div>
 
             <div class="mt-4">
-                @include('admin._pagination', ['paginator' => $tagihan])
+                @include('admin._pagination', ['paginator' => $tagihan, 'suffix' => ' tagihan', 'selaluTampil' => true])
             </div>
         @endif
     </section>
+
+    @foreach ($tagihan as $item)
+        @include('pasien._modal-tagihan', ['item' => $item])
+    @endforeach
 @endsection

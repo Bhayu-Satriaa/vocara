@@ -10,7 +10,7 @@
 
     <div class="mx-auto max-w-4xl">
         <div class="mb-5">
-            <a href="{{ route('admin.pasien.index') }}" class="text-[12.5px] font-medium text-primary no-underline hover:underline">&larr; Kembali ke daftar pasien</a>
+            <a href="{{ route('admin.pasien.index') }}" class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary no-underline hover:underline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke daftar pasien</a>
             <div class="mt-3 flex items-start gap-4">
                 <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[18px] font-semibold text-primary">{{ $inisial }}</span>
                 <div class="min-w-0 flex-1">

@@ -120,7 +120,8 @@
                         $v->poli?->nama ?? 'ruang pemeriksaan'
                     );
                 @endphp
-                <div class="rounded-[12px] border border-line p-3.5">
+                <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                     @if ($pasienM) data-detail-pasien="{{ $pasienM->id }}" data-detail-url="{{ route('admin.pasien.show', $pasienM) }}" data-nama="{{ $pasienM->nama_lengkap }}" role="button" tabindex="0" aria-label="Detail {{ $pasienM->nama_lengkap }}" @endif>
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
@@ -177,10 +178,6 @@
                                 @csrf
                                 <button type="submit" class="btn-primary btn-sm">Konfirmasi</button>
                             </form>
-                        @elseif ($pasienM)
-                            <button type="button" data-detail-pasien="{{ $pasienM->id }}"
-                                    data-detail-url="{{ route('admin.pasien.show', $pasienM) }}"
-                                    class="btn-secondary btn-sm">Lihat detail</button>
                         @endif
                     </div>
                 </div>
@@ -239,7 +236,8 @@
                                 $v->poli?->nama ?? 'ruang pemeriksaan'
                             );
                         @endphp
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                            @if ($pasien) data-detail-pasien="{{ $pasien->id }}" data-detail-url="{{ route('admin.pasien.show', $pasien) }}" data-nama="{{ $pasien->nama_lengkap }}" role="button" tabindex="0" aria-label="Detail {{ $pasien->nama_lengkap }}" @endif>
                             <td class="px-4 py-3 text-[13px] font-bold text-ink whitespace-nowrap">
                                 {{ $v->no_antrian !== null ? '#'.$v->no_antrian : '—' }}
                             </td>
@@ -286,13 +284,6 @@
                                             @csrf
                                             <button type="submit" class="btn-primary btn-sm">Konfirmasi</button>
                                         </form>
-                                    @elseif ($pasien)
-                                        <button type="button" data-detail-pasien="{{ $pasien->id }}"
-                                                data-detail-url="{{ route('admin.pasien.show', $pasien) }}"
-                                                aria-label="Detail {{ $pasien->nama_lengkap }}"
-                                                class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                        </button>
                                     @endif
                                 </div>
                             </td>

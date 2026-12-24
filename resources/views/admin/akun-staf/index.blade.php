@@ -58,14 +58,17 @@
                     <div class="mt-3 flex flex-wrap items-center gap-2">
                         <span class="pill {{ $warnaRole[$u->role] ?? 'bg-slate-100 text-ink' }} capitalize">{{ $u->role }}</span>
                         <span class="ml-auto flex gap-2">
-                            <button type="button" aria-label="Ubah akun {{ $u->name }}"
+                            <button type="button" aria-label="Ubah akun {{ $u->name }}" title="Ubah akun {{ $u->name }}"
                                     data-buka-akun data-id="{{ $u->id }}" data-name="{{ $u->name }}" data-email="{{ $u->email }}"
                                     data-role="{{ $u->role }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
-                                    class="btn-secondary btn-sm">Ubah</button>
+                                    class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                            </button>
                             @if ($u->id !== auth()->id())
                                 <button type="button" aria-label="{{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $u->name }}"
                                         data-buka-status data-id="{{ $u->id }}" data-nama="{{ $u->name }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
-                                        class="btn-secondary btn-sm {{ $u->is_active ? 'text-danger' : 'text-primary' }}">
+                                        class="btn-secondary btn-sm gap-1.5 {{ $u->is_active ? 'text-danger' : 'text-primary' }}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
                                     {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                 </button>
                             @endif
@@ -109,14 +112,17 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-start gap-2">
-                                    <button type="button" aria-label="Ubah akun {{ $u->name }}"
+                                    <button type="button" aria-label="Ubah akun {{ $u->name }}" title="Ubah akun {{ $u->name }}"
                                             data-buka-akun data-id="{{ $u->id }}" data-name="{{ $u->name }}" data-email="{{ $u->email }}"
                                             data-role="{{ $u->role }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
-                                            class="btn-secondary btn-sm">Ubah</button>
+                                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                                    </button>
                                     @if ($u->id !== auth()->id())
                                         <button type="button" aria-label="{{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }} akun {{ $u->name }}"
                                                 data-buka-status data-id="{{ $u->id }}" data-nama="{{ $u->name }}" data-aktif="{{ $u->is_active ? '1' : '0' }}"
-                                                class="btn-secondary btn-sm {{ $u->is_active ? 'text-danger' : 'text-primary' }}">
+                                                class="btn-secondary btn-sm gap-1.5 {{ $u->is_active ? 'text-danger' : 'text-primary' }}">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
                                             {{ $u->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
                                     @endif
@@ -222,7 +228,10 @@
             <form method="POST" action="" id="form-status" class="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
                 @csrf
                 <button type="button" data-tutup-modal="modal-status-akun" class="btn-secondary btn-lg sm:w-auto">Batal</button>
-                <button type="submit" class="btn-danger btn-lg sm:w-auto" id="tombol-status">Ya, nonaktifkan</button>
+                <button type="submit" class="btn-danger btn-lg sm:w-auto" id="tombol-status">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+                    <span id="teks-tombol-status">Ya, nonaktifkan</span>
+                </button>
             </form>
         </div>
     </dialog>
@@ -244,7 +253,9 @@
                         metode.value = ubah ? 'PUT' : 'POST';
                         document.getElementById('judul-akun').textContent = ubah ? 'Ubah akun staf' : 'Tambah akun staf';
                         document.getElementById('sub-akun').textContent = ubah ? 'Perbarui data akun staf. Kosongkan password bila tidak diganti.' : 'Akun staf dibuat admin; pasien mendaftar sendiri lewat Google.';
-                        document.getElementById('ikon-akun').textContent = ubah ? '✎' : '+';
+                        document.getElementById('ikon-akun').innerHTML = ubah
+                            ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+                            : '+';
                         document.getElementById('tombol-akun').textContent = ubah ? 'Simpan perubahan' : 'Buat akun';
                         document.getElementById('opsional-pass').textContent = ubah ? '(opsional)' : '(wajib)';
                         document.getElementById('hint-pass-akun').textContent = ubah
@@ -272,7 +283,7 @@
                         document.getElementById('teks-status').textContent = aktif
                             ? `Akun ${btn.dataset.nama} tidak bisa masuk ke sistem sampai diaktifkan kembali.`
                             : `Akun ${btn.dataset.nama} akan bisa masuk kembali ke sistem.`;
-                        document.getElementById('tombol-status').textContent = aktif ? 'Ya, nonaktifkan' : 'Ya, aktifkan';
+                        document.getElementById('teks-tombol-status').textContent = aktif ? 'Ya, nonaktifkan' : 'Ya, aktifkan';
                         window.bukaModal('modal-status-akun');
                     });
                 });

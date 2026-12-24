@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Disease;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Poli;
+use App\Models\QrScanLog;
+use App\Models\Service;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,6 +35,51 @@ class AdminDesainTest extends TestCase
             'spesialisasi' => 'Umum',
             'tarif_konsultasi' => 25000,
         ]);
+    }
+
+    public function test_data_master_admin_tampil_sesuai_desain_figma(): void
+    {
+        $admin = $this->admin();
+        $poli = Poli::query()->create(['nama' => 'Poli Umum', 'deskripsi' => 'Pemeriksaan umum dan konsultasi awal', 'is_active' => true]);
+        $this->dokter($poli, 'dr. Ayu Lestari');
+        Service::query()->create(['nama' => 'Konsultasi Dokter', 'kategori' => 'konsultasi', 'tarif' => 25000, 'is_active' => true]);
+        Disease::query()->create(['kode_icd10' => 'J06.9', 'nama' => 'Infeksi saluran pernapasan akut (ISPA)']);
+
+        $this->actingAs($admin)->get(route('admin.data-master.index', 'poli'))
+            ->assertOk()
+            ->assertSee('Kelola data referensi klinik yang dipakai pendaftaran, pemeriksaan, dan pembayaran.')
+            ->assertSee('Tambah poli')
+            ->assertSee('Layanan & tarif')
+            ->assertSee('Kode ICD-10')
+            ->assertSee('Poli Umum')
+            ->assertSee('Pemeriksaan umum dan konsultasi awal')
+            ->assertSee('Menampilkan 1–1 dari 1')
+            ->assertSee('id="modal-data-master"', false)
+            ->assertSee('id="modal-hapus-data-master"', false)
+            ->assertSee('Hapus data ini?')
+            ->assertSee('Data yang dihapus tidak dapat dikembalikan.')
+            ->assertSee('data-buka-data-master', false)
+            ->assertSee('data-buka-hapus-data-master', false);
+
+        $this->actingAs($admin)->get(route('admin.data-master.index', 'dokter'))
+            ->assertOk()
+            ->assertSee('Tarif konsultasi')
+            ->assertSee('dr. Ayu Lestari')
+            ->assertSee('Rp25.000')
+            ->assertSee('Ubah')
+            ->assertSee('Hapus');
+
+        $this->actingAs($admin)->get(route('admin.data-master.index', 'layanan'))
+            ->assertOk()
+            ->assertSee('Konsultasi Dokter')
+            ->assertSee('Rp25.000')
+            ->assertSee('Tambah layanan & tarif');
+
+        $this->actingAs($admin)->get(route('admin.data-master.index', 'icd10'))
+            ->assertOk()
+            ->assertSee('J06.9')
+            ->assertSee('Infeksi saluran pernapasan akut (ISPA)')
+            ->assertSee('Tambah kode icd-10');
     }
 
     public function test_detail_pasien_admin_tersedia_dalam_bentuk_json_untuk_modal(): void
@@ -169,7 +217,7 @@ class AdminDesainTest extends TestCase
             'tgl_lahir' => '1992-03-12', 'jenis_kelamin' => 'P', 'qr_token' => (string) Str::uuid(),
             'verification_status' => 'terverifikasi',
         ]);
-        \App\Models\QrScanLog::query()->create([
+        QrScanLog::query()->create([
             'patient_id' => $pasien->id, 'scanned_by' => $admin->id, 'konteks' => 'checkin',
         ]);
 

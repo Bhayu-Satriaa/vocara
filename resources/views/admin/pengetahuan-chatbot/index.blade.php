@@ -29,13 +29,18 @@
                     <p class="mt-2 text-[13.5px] font-semibold text-ink">{{ $item->pertanyaan }}</p>
                     <p class="mt-1 line-clamp-3 text-[12.5px] leading-[1.5] text-muted">{{ $item->jawaban }}</p>
                     <div class="mt-3 flex justify-end gap-2">
-                        <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}"
+                        <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}" title="Ubah pengetahuan {{ $item->pertanyaan }}"
                                 data-buka-pengetahuan data-id="{{ $item->id }}" data-kategori="{{ $item->kategori }}"
                                 data-pertanyaan="{{ $item->pertanyaan }}" data-jawaban="{{ $item->jawaban }}"
-                                data-aktif="{{ $item->is_active ? '1' : '0' }}" class="btn-secondary btn-sm">Ubah</button>
-                        <button type="button" aria-label="Hapus pengetahuan {{ $item->pertanyaan }}"
+                                data-aktif="{{ $item->is_active ? '1' : '0' }}"
+                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                        </button>
+                        <button type="button" aria-label="Hapus pengetahuan {{ $item->pertanyaan }}" title="Hapus pengetahuan {{ $item->pertanyaan }}"
                                 data-buka-hapus-pengetahuan data-id="{{ $item->id }}" data-pertanyaan="{{ $item->pertanyaan }}"
-                                class="btn-secondary btn-sm text-danger">Hapus</button>
+                                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-600">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                        </button>
                     </div>
                 </div>
             @empty
@@ -65,13 +70,18 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-start gap-2">
-                                    <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}"
+                                    <button type="button" aria-label="Ubah pengetahuan {{ $item->pertanyaan }}" title="Ubah pengetahuan {{ $item->pertanyaan }}"
                                             data-buka-pengetahuan data-id="{{ $item->id }}" data-kategori="{{ $item->kategori }}"
                                             data-pertanyaan="{{ $item->pertanyaan }}" data-jawaban="{{ $item->jawaban }}"
-                                            data-aktif="{{ $item->is_active ? '1' : '0' }}" class="btn-secondary btn-sm">Ubah</button>
-                                    <button type="button" aria-label="Hapus pengetahuan {{ $item->pertanyaan }}"
+                                            data-aktif="{{ $item->is_active ? '1' : '0' }}"
+                                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-slate-100 hover:text-ink">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                                    </button>
+                                    <button type="button" aria-label="Hapus pengetahuan {{ $item->pertanyaan }}" title="Hapus pengetahuan {{ $item->pertanyaan }}"
                                             data-buka-hapus-pengetahuan data-id="{{ $item->id }}" data-pertanyaan="{{ $item->pertanyaan }}"
-                                            class="btn-secondary btn-sm text-danger">Hapus</button>
+                                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-muted transition-colors hover:bg-rose-50 hover:text-rose-600">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -154,7 +164,9 @@
                 @csrf
                 @method('DELETE')
                 <button type="button" data-tutup-modal="modal-hapus-pengetahuan" class="btn-secondary btn-lg sm:w-auto">Batal</button>
-                <button type="submit" class="btn-danger btn-lg sm:w-auto">Ya, hapus</button>
+                <button type="submit" class="btn-danger btn-lg px-0 sm:w-11" title="Ya, hapus" aria-label="Ya, hapus">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                </button>
             </form>
         </div>
     </dialog>

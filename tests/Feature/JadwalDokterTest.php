@@ -33,7 +33,11 @@ class JadwalDokterTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.jadwal-dokter.index'))
             ->assertOk()
-            ->assertSee('Atur jadwal');
+            ->assertSee('Atur jadwal')
+            ->assertSee('id="modal-jadwal-dokter"', false)
+            ->assertSee('Kembali ke detail jadwal')
+            ->assertSee('Simpan perubahan')
+            ->assertSee('jadwal-isi-masuk');
 
         $this->actingAs($admin)
             ->get(route('admin.jadwal-dokter.show', $dokter))

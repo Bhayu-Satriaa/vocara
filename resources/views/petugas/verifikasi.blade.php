@@ -26,7 +26,8 @@
         {{-- Versi mobile: daftar kartu --}}
         <div class="space-y-2.5 md:hidden">
             @forelse ($pasien as $pM)
-                <div class="rounded-[12px] border border-line p-3.5">
+                <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                     data-buka-url="{{ route('petugas.scan.hasil', $pM) }}" role="link" tabindex="0" aria-label="Detail {{ $pM->nama_lengkap }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="truncate text-[14px] font-semibold text-ink">{{ $pM->nama_lengkap }}</p>
@@ -34,10 +35,7 @@
                         </div>
                         <span class="pill-amber shrink-0">Belum verifikasi</span>
                     </div>
-                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
-                        <span>Lahir {{ $pM->tgl_lahir?->format('d/m/Y') ?? '-' }}</span>
-                        <a href="{{ route('petugas.scan.hasil', $pM) }}" class="btn-secondary btn-sm">Buka data</a>
-                    </div>
+                    <p class="mt-2 text-[12px] text-muted">Lahir {{ $pM->tgl_lahir?->format('d/m/Y') ?? '-' }}</p>
                 </div>
             @empty
                 <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
@@ -57,13 +55,13 @@
                         <th class="rounded-l-lg px-4 py-3 font-semibold">Nama</th>
                         <th class="px-4 py-3 font-semibold">No. WA</th>
                         <th class="px-4 py-3 font-semibold">Tgl lahir</th>
-                        <th class="px-4 py-3 font-semibold">Terdaftar</th>
-                        <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Terdaftar</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">
                     @forelse ($pasien as $p)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                            data-buka-url="{{ route('petugas.scan.hasil', $p) }}" role="link" tabindex="0" aria-label="Detail {{ $p->nama_lengkap }}">
                             <td class="px-4 py-3">
                                 <p class="cell-strong">{{ $p->nama_lengkap }}</p>
                                 <p class="cell-muted">{{ $p->hubungan_keluarga }}</p>
@@ -71,13 +69,10 @@
                             <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->no_wa }}</td>
                             <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->tgl_lahir?->format('d/m/Y') ?? '-' }}</td>
                             <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->created_at?->format('d/m/Y H:i') }}</td>
-                            <td class="px-4 py-3 text-left">
-                                <a href="{{ route('petugas.scan.hasil', $p) }}" class="btn-secondary btn-sm">Buka data</a>
-                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-10 text-center text-[13px] text-muted">
+                            <td colspan="4" class="px-4 py-10 text-center text-[13px] text-muted">
                                 @if ($cari !== '')
                                     Tidak ada data diri cocok dengan "{{ $cari }}".
                                 @else
