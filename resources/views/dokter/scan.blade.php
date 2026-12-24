@@ -6,7 +6,7 @@
 @section('isi')
     <div class="mb-4">
         <h1 class="page-title">Rekam Medis via QR</h1>
-        <p class="page-sub">Pindai kartu QR pasien (kartu dari petugas atau menu Kartu QR di akun pasien) untuk langsung membuka pemeriksaan hari ini.</p>
+        <p class="page-sub">Pindai kartu QR pasien untuk langsung membuka pemeriksaan hari ini.</p>
     </div>
 
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
