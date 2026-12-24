@@ -355,6 +355,33 @@ class ChatbotAiTest extends TestCase
         $this->assertDatabaseCount('visits', 1);
     }
 
+    public function test_buat_janji_lewat_chatbot_ditolak_kalau_masih_ada_janji_aktif(): void
+    {
+        $dokter = $this->dokter();
+        $tanggal = $this->seninDepan();
+        $pasien = $this->pasien();
+
+        Visit::query()->create([
+            'patient_id' => $pasien->profilAktif()->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $dokter->poli_id,
+            'tgl_kunjungan' => $tanggal,
+            'jam' => '09:00',
+            'status' => 'booking',
+            'sumber' => 'online',
+        ]);
+
+        $this->fakeSkrip([
+            ['kata' => 'kosong', 'tool' => 'cek_jadwal', 'argumen' => ['dokter_id' => $dokter->id, 'tanggal' => $tanggal]],
+            ['kata' => 'setuju', 'tool' => 'buat_janji', 'argumen' => ['dokter_id' => $dokter->id, 'tanggal' => $tanggal, 'jam' => '08:30']],
+        ], 'Kamu masih punya janji aktif.');
+
+        $this->actingAs($pasien)->post(route('pasien.chat.kirim'), ['pesan' => 'jadwal senin jam berapa yang kosong?']);
+        $this->actingAs($pasien)->post(route('pasien.chat.kirim'), ['pesan' => 'ya setuju']);
+
+        $this->assertSame(1, Visit::query()->where('patient_id', $pasien->profilAktif()->id)->count());
+    }
+
     public function test_putaran_terakhir_melarang_tool_agar_model_wajib_menjawab(): void
     {
         $dokter = $this->dokter();

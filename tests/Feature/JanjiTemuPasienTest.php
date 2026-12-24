@@ -229,7 +229,7 @@ class JanjiTemuPasienTest extends TestCase
         $this->actingAs($user)
             ->get(route('pasien.janji.index', ['dokter_id' => $dokter->id, 'tanggal' => $tanggal]))
             ->assertOk()
-            ->assertDontSee('08:00');
+            ->assertDontSee('name="jam"', false);
     }
 
     public function test_alasan_pembatalan_wajib_diisi(): void
@@ -299,5 +299,45 @@ class JanjiTemuPasienTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame('booking', $visit->refresh()->status);
+    }
+
+    public function test_data_diri_dengan_janji_aktif_tidak_bisa_booking_lagi_lewat_form(): void
+    {
+        [$user, $pasien] = $this->pasien();
+        $dokter = $this->dokter();
+        $tanggal = $this->seninDepan();
+
+        Visit::query()->create([
+            'patient_id' => $pasien->id,
+            'doctor_id' => $dokter->id,
+            'poli_id' => $dokter->poli_id,
+            'tgl_kunjungan' => $tanggal,
+            'jam' => '08:00',
+            'status' => 'booking',
+            'sumber' => 'online',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('pasien.janji.index'))
+            ->assertOk()
+            ->assertSee('Masih ada janji aktif')
+            ->assertSee('Selesaikan atau batalkan dulu');
+
+        // Form jam kosong tidak ditampilkan untuk data diri yang masih punya janji aktif.
+        $this->actingAs($user)
+            ->get(route('pasien.janji.index', ['dokter_id' => $dokter->id, 'tanggal' => $tanggal]))
+            ->assertOk()
+            ->assertDontSee('name="jam"', false);
+
+        $this->actingAs($user)
+            ->post(route('pasien.janji.simpan'), [
+                'patient_id' => $pasien->id,
+                'dokter_id' => $dokter->id,
+                'tanggal' => $tanggal,
+                'jam' => '08:30',
+            ])
+            ->assertSessionHasErrors('janji');
+
+        $this->assertSame(1, Visit::query()->where('patient_id', $pasien->id)->count());
     }
 }

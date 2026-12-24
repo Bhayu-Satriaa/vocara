@@ -1,6 +1,6 @@
 {{-- Panel dropdown profil (dipakai topbar desktop & mobile). Butuh: $uid, $user, $inisial, $peranBadge, $peranPanjang. --}}
 <div data-dropdown-panel role="menu" aria-label="Detail profil pengguna"
-     class="dropdown-panel absolute right-0 top-[calc(100%+8px)] z-50 w-[288px] rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(15,23,42,.12)]">
+     class="dropdown-panel absolute right-0 top-[calc(100%+8px)] z-50 w-[min(288px,calc(100vw-32px))] rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(15,23,42,.12)]">
     <div class="flex items-center gap-3">
         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full {{ $warnaPeran }} text-[12.5px] leading-[1.3] font-semibold">{{ $inisial }}</span>
         <div class="min-w-0 flex-1">

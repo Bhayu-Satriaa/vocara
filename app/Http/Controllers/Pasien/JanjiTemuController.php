@@ -28,10 +28,14 @@ class JanjiTemuController extends Controller
         $dokterId = (int) $request->query('dokter_id');
         $tanggal = (string) $request->query('tanggal');
         $cari = trim((string) $request->query('q', ''));
+        $pasienId = (int) $request->query('pasien_id');
         $dokter = $dokterId ? Doctor::with(['user', 'poli'])->find($dokterId) : null;
+        $dataDiri = $request->user()->patients()->terurut()->get();
+        $terverifikasi = $dataDiri->filter(fn ($p) => $p->sudahTerverifikasi());
+        $terpilih = $terverifikasi->firstWhere('id', $pasienId) ?? $terverifikasi->first();
 
         return view('pasien.janji-temu', [
-            'dataDiri' => $request->user()->patients()->terurut()->get(),
+            'dataDiri' => $dataDiri,
             'dokter' => Doctor::with(['user', 'poli'])
                 ->when($cari !== '', function ($query) use ($cari) {
                     $query->where(function ($sub) use ($cari) {
@@ -44,7 +48,9 @@ class JanjiTemuController extends Controller
             'dokterPilihan' => $dokter,
             'tanggal' => $tanggal,
             'slot' => $dokter && $tanggal ? $booking->slotTersedia($dokter, $tanggal) : [],
-            'pasienId' => (int) $request->query('pasien_id'),
+            'pasienId' => $pasienId,
+            'terpilih' => $terpilih,
+            'janjiAktif' => $terpilih ? $booking->kunjunganAktif($terpilih) : null,
         ]);
     }
 
