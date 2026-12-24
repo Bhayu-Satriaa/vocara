@@ -3,119 +3,158 @@
 @section('judul', 'Tanya Chatbot')
 
 @section('isi')
-    <div class="mx-auto max-w-2xl">
-        <div class="flex items-start justify-between gap-3">
-            <div>
-                <h1 class="text-xl font-semibold text-ink">Tanya chatbot</h1>
-                <p class="mt-1 text-sm text-muted">
-                    Tanyakan informasi/FAQ klinik (pendaftaran, kartu QR, jadwal, layanan) atau
-                    buat janji temu. Chatbot tidak memilihkan poli berdasarkan keluhan.
-                </p>
-            </div>
+    @php
+        $labelStatus = fn ($status) => $status === 'booking' ? 'Booking' : 'Check-in';
+        $warnaStatus = fn ($status) => $status === 'booking' ? 'pill-primary' : 'pill-green';
+    @endphp
 
-            <form method="POST" action="{{ route('pasien.chat.baru') }}">
-                @csrf
-                <button type="submit"
-                        class="shrink-0 rounded-[9px] border border-line bg-surface px-3 py-2 text-[13px] font-semibold text-ink hover:bg-slate-50">
-                    Percakapan baru
-                </button>
-            </form>
-        </div>
+    <div class="mb-5">
+        <h1 class="text-[18px] leading-[1.4] font-semibold tracking-[-0.5px] text-ink lg:text-[30px] lg:leading-[1.2] lg:font-bold lg:tracking-[-0.75px]">Tanya chatbot</h1>
+        <p class="mt-1 text-[13px] leading-[1.45] text-muted lg:text-[14px] lg:leading-[1.5] lg:tracking-[-0.5px]">Tanya soal pendaftaran, kartu QR, jadwal, atau layanan klinik.</p>
+    </div>
 
-        <div class="mt-4 rounded-xl border border-amber-soft bg-amber-soft px-4 py-3 text-sm text-amber-ink">
-            Informasi dari chatbot <strong>bukan pengganti pemeriksaan dokter</strong>. Keluhan yang
-            dirasa berat sebaiknya langsung disampaikan ke petugas atau dokter.
-        </div>
-
-        <div id="panel-janji" class="mt-4 rounded-xl border border-line bg-surface p-4">
-            <h2 class="text-sm font-semibold text-ink">Janji temu aktif</h2>
-            @if (! $pasien)
-                <p class="mt-1 text-sm text-muted">
-                    Belum ada data diri. Lengkapi profil dulu supaya janji temu bisa dibuat.
-                </p>
-            @elseif (! $pasien->sudahTerverifikasi())
-                <p class="mt-1 text-sm text-muted">
-                    Data diri <strong>{{ $pasien->nama_lengkap }}</strong> belum diverifikasi petugas. Tunjukkan
-                    kartu QR di meja pendaftaran saat datang pertama kali — setelah itu chatbot bisa
-                    membuatkan janji. Sementara ini chatbot hanya menjawab FAQ dan belum bisa membuat janji temu.
-                </p>
-            @elseif ($janji->isEmpty())
-                <p class="mt-1 text-sm text-muted">
-                    Belum ada janji. Contoh: "saya mau daftar ke dokter gigi besok pagi".
-                </p>
-            @else
-                <ul class="mt-2 space-y-1 text-sm text-ink">
-                    @foreach ($janji as $baris)
-                        <li>
-                            {{ $baris->doctor?->user?->name }} &middot; {{ $baris->poli?->nama }} &middot;
-                            {{ $baris->tgl_kunjungan?->format('d M Y') }} {{ substr((string) $baris->jam, 0, 5) }}
-                            <span class="text-muted">({{ $baris->status }})</span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-
-        <div class="mt-4 rounded-xl border border-line bg-surface">
-            <div id="kotak-chat" class="max-h-96 space-y-3 overflow-x-hidden overflow-y-auto p-4">
-                @forelse ($pesan as $baris)
-                    @if ($baris->pengirim === 'pengguna')
-                        <div class="flex justify-end">
-                            <div class="min-w-0 max-w-[85%] break-words whitespace-pre-wrap rounded-xl bg-primary px-3 py-2 text-sm text-white">
-                                {{ $baris->isi }}
-                            </div>
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5">
+        <div class="flex min-w-0 flex-col gap-4">
+            <section class="rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] lg:rounded-[16px] lg:p-6">
+                <div class="flex flex-col gap-2.5 lg:gap-3.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <p class="text-[14px] leading-[1.4] font-semibold text-ink lg:hidden">Asisten AI</p>
+                            <p class="hidden text-[16px] leading-[1.4] font-semibold tracking-[-0.5px] text-ink lg:block">Tanya chatbot</p>
+                            <span class="hidden h-[26px] items-center rounded-[8px] bg-primary-soft px-2.5 text-[12px] leading-[1.3] font-semibold text-primary lg:inline-flex">Asisten AI</span>
                         </div>
-                    @else
-                        <div class="flex items-start gap-1">
-                            <div class="min-w-0 max-w-[85%] break-words whitespace-pre-wrap rounded-xl bg-canvas px-3 py-2 text-sm text-ink">
-                                {{ $baris->isi }}
-                            </div>
-                            <button type="button"
-                                    class="btn-baca shrink-0 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:text-ink"
-                                    data-teks="{{ $baris->isi }}"
-                                    title="Bacakan jawaban" aria-label="Bacakan jawaban">🔊</button>
-                        </div>
-                    @endif
-                @empty
-                    <p id="pesan-kosong" class="text-sm text-muted">Belum ada percakapan. Tulis pertanyaanmu di bawah.</p>
-                @endforelse
-            </div>
+                        <form method="POST" action="{{ route('pasien.chat.baru') }}">
+                            @csrf
+                            <button type="submit"
+                                    class="inline-flex h-[32px] items-center gap-1.5 rounded-[8px] border border-line bg-surface px-3 text-[12px] leading-[1.3] font-semibold text-ink hover:bg-slate-50 max-lg:h-auto max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:text-[12.5px] max-lg:text-primary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                                Percakapan baru
+                            </button>
+                        </form>
+                    </div>
 
-            <form method="POST" action="{{ route('pasien.chat.kirim') }}" id="form-chat"
-                  data-alir="{{ config('services.llm.chat_stream') ? route('pasien.chat.alir') : '' }}"
-                  data-suara="{{ route('pasien.chat.suara') }}"
-                  data-tts="{{ route('pasien.chat.tts') }}"
-                  data-dengar="{{ route('pasien.chat.dengar') }}"
-                  class="flex items-center gap-2 border-t border-line-soft p-3">
-                @csrf
-                <div class="flex-1">
-                    <label for="pesan" class="sr-only">Pertanyaan</label>
-                    {{-- Textarea satu baris yang tumbuh ke bawah saat teks panjang, supaya
-                         tulisannya turun ke baris baru, bukan melebar ke samping. --}}
-                    <textarea id="pesan" name="pesan" rows="1" maxlength="500" required
-                              class="block max-h-32 w-full resize-none overflow-y-auto rounded-lg border border-line px-3 py-2 text-sm leading-6"
-                              placeholder="cth. apa syarat daftar berobat?">{{ old('pesan') }}</textarea>
-                    @error('pesan')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
+                    <div id="kotak-chat" class="max-h-96 space-y-2.5 overflow-x-hidden overflow-y-auto px-2">
+                        @forelse ($pesan as $baris)
+                            @if ($baris->pengirim === 'pengguna')
+                                <div class="flex items-start justify-end">
+                                    <div class="gelembung-pengguna chat-bubble min-w-0 max-w-[240px] break-words whitespace-pre-wrap rounded-[12px] bg-primary px-2.5 pt-2 pb-2.5 text-[13px] leading-[1.45] tracking-[-0.5px] text-white lg:max-w-[440px] lg:px-3.5 lg:pt-2.5 lg:pb-2.5 lg:text-[14px] lg:leading-[1.5]">{{ $baris->isi }}</div>
+                                </div>
+                            @else
+                                <div class="flex items-start gap-1">
+                                    <div class="gelembung-bot chat-bubble min-w-0 max-w-[240px] break-words whitespace-pre-wrap rounded-[12px] bg-slate-50 px-2.5 pt-2 pb-2.5 text-[13px] leading-[1.45] tracking-[-0.5px] text-ink lg:max-w-[440px] lg:border lg:border-line lg:px-3.5 lg:pt-2.5 lg:pb-2.5 lg:text-[14px] lg:leading-[1.5]">{{ $baris->isi }}</div>
+                                    <button type="button"
+                                            class="btn-baca inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-line bg-surface text-muted hover:bg-slate-50 hover:text-ink"
+                                            data-teks="{{ $baris->isi }}"
+                                            title="Bacakan jawaban" aria-label="Bacakan jawaban">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                                    </button>
+                                </div>
+                            @endif
+                        @empty
+                            <p id="pesan-kosong" class="text-[13px] leading-[1.45] text-muted">Belum ada percakapan. Tulis pertanyaanmu di bawah.</p>
+                        @endforelse
+                    </div>
+
+                    <form method="POST" action="{{ route('pasien.chat.kirim') }}" id="form-chat"
+                          data-alir="{{ config('services.llm.chat_stream') ? route('pasien.chat.alir') : '' }}"
+                          data-suara="{{ route('pasien.chat.suara') }}"
+                          data-tts="{{ route('pasien.chat.tts') }}"
+                          data-dengar="{{ route('pasien.chat.dengar') }}"
+                          class="flex items-center gap-2 lg:gap-2.5">
+                        @csrf
+                        <div class="min-w-0 flex-1">
+                            <label for="pesan" class="sr-only">Pertanyaan</label>
+                            {{-- Textarea satu baris yang tumbuh ke bawah saat teks panjang, supaya
+                                 tulisannya turun ke baris baru, bukan melebar ke samping. --}}
+                            <textarea id="pesan" name="pesan" rows="1" maxlength="500" required
+                                      class="block max-h-32 min-h-[42px] w-full resize-none overflow-y-auto rounded-[8px] border border-line bg-slate-50 px-3 py-2.5 text-[13.5px] leading-[1.4] text-ink placeholder:text-faint focus:border-primary focus:bg-surface focus:outline-none lg:text-[14px]"
+                                      placeholder="Tulis pertanyaanmu...">{{ old('pesan') }}</textarea>
+                            @error('pesan')
+                                <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        {{-- Tombol STT (bicara): tampil hanya kalau browser mendukung Web Speech API. --}}
+                        <button type="button" id="tombol-mic" hidden
+                                class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[8px] border border-line bg-surface text-muted hover:bg-slate-50 hover:text-ink"
+                                title="Bicara ke chatbot" aria-label="Bicara ke chatbot" aria-pressed="false">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+                        </button>
+                        <button type="submit" id="tombol-kirim"
+                                class="inline-flex h-10 shrink-0 items-center justify-center rounded-[8px] bg-primary px-3.5 text-[13px] leading-[1.3] font-semibold text-white hover:bg-primary-hover disabled:opacity-50">
+                            Kirim
+                        </button>
+                    </form>
+                    <p id="galat-suara" class="hidden text-xs text-danger"></p>
+                    <p class="hidden text-[13px] leading-[1.45] text-muted lg:block">
+                        Percakapan ini hanya berlaku untuk sesi login ini — keluar atau tekan
+                        <strong class="font-semibold">Percakapan baru</strong> untuk mulai dari layar kosong. Riwayatnya tetap
+                        tersimpan sebagai riwayat chatbot, bukan rekam medis.
+                    </p>
                 </div>
-                {{-- Tombol STT (bicara): tampil hanya kalau browser mendukung Web Speech API. --}}
-                <button type="button" id="tombol-mic" hidden
-                        class="shrink-0 rounded-lg border border-line px-3 py-2 text-sm text-ink hover:bg-slate-50"
-                        title="Bicara ke chatbot" aria-label="Bicara ke chatbot">🎤</button>
-                <button type="submit" id="tombol-kirim"
-                        class="rounded-lg bg-primary px-4 py-2 text-sm text-white hover:bg-primary-hover disabled:opacity-50">
-                    Kirim
-                </button>
-            </form>
-            <p id="galat-suara" class="hidden px-3 pb-3 text-xs text-red-600"></p>
+            </section>
+
+            <p class="text-[12.5px] leading-[1.45] text-muted lg:hidden">
+                Percakapan ini hanya berlaku untuk sesi login ini — keluar atau tekan
+                <strong class="font-semibold">Percakapan baru</strong> untuk mulai dari layar kosong. Riwayatnya tetap
+                tersimpan sebagai riwayat chatbot, bukan rekam medis.
+            </p>
         </div>
 
-        <p class="mt-3 text-xs text-faint">
-            Percakapan ini hanya berlaku untuk sesi login ini — keluar atau tekan
-            <strong>Percakapan baru</strong> untuk mulai dari layar kosong. Riwayatnya tetap
-            tersimpan sebagai riwayat chatbot, bukan rekam medis.
-        </p>
+        <div class="flex min-w-0 flex-col gap-4">
+            <section id="panel-janji" class="rounded-[14px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgba(16,24,40,.04)] lg:rounded-[16px] lg:p-5">
+                <div class="flex flex-col gap-1 lg:gap-2.5">
+                    @php
+                        $satuJanji = $janji->count() === 1 ? $janji->first() : null;
+                    @endphp
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-[14px] leading-[1.4] font-semibold text-ink lg:text-[16px]">Janji temu aktif</h2>
+                        @if ($satuJanji)
+                            <span class="{{ $warnaStatus($satuJanji->status) }} shrink-0 lg:hidden">{{ $labelStatus($satuJanji->status) }}</span>
+                        @endif
+                    </div>
+
+                    @if (! $pasien)
+                        <p class="text-[13px] leading-[1.45] text-muted">
+                            Belum ada data diri. Lengkapi profil dulu supaya janji temu bisa dibuat.
+                        </p>
+                    @elseif (! $pasien->sudahTerverifikasi())
+                        <p class="text-[13px] leading-[1.45] text-muted">
+                            Data diri <strong class="font-semibold text-ink">{{ $pasien->nama_lengkap }}</strong> belum diverifikasi petugas. Tunjukkan
+                            kartu QR di meja pendaftaran saat datang pertama kali — setelah itu chatbot bisa
+                            membuatkan janji. Sementara ini chatbot hanya menjawab FAQ dan belum bisa membuat janji temu.
+                        </p>
+                    @elseif ($janji->isEmpty())
+                        <p class="text-[13px] leading-[1.45] text-muted">
+                            Belum ada janji. Contoh: "saya mau daftar ke dokter gigi besok pagi".
+                        </p>
+                    @else
+                        @foreach ($janji as $baris)
+                            <div class="{{ ! $loop->first ? 'border-t border-line-soft pt-2.5' : 'mt-1.5' }} lg:mt-0 lg:border-t lg:border-line-soft lg:pt-2.5 lg:first:mt-0 lg:first:border-t-0 lg:first:pt-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <p class="min-w-0 text-[13.5px] leading-[1.4] font-semibold text-ink lg:text-[14px] lg:leading-[1.5]">
+                                        {{ $baris->doctor?->user?->name }} · {{ $baris->poli?->nama }}
+                                    </p>
+                                    @if ($janji->count() > 1)
+                                        <span class="{{ $warnaStatus($baris->status) }} shrink-0 lg:hidden">{{ $labelStatus($baris->status) }}</span>
+                                    @endif
+                                </div>
+                                <p class="mt-0.5 text-[12.5px] leading-[1.45] text-muted lg:text-[13px]">
+                                    {{ $baris->tgl_kunjungan?->locale('id')->translatedFormat('D, j M Y') }} &middot; {{ str_replace(':', '.', substr((string) $baris->jam, 0, 5)) }}
+                                </p>
+                                <div class="mt-2.5 hidden lg:block">
+                                    <span class="{{ $warnaStatus($baris->status) }}">{{ $labelStatus($baris->status) }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+                </div>
+            </section>
+
+            <div class="flex flex-col gap-1 rounded-[14px] bg-amber-soft px-4 py-3.5 text-amber-ink lg:p-4">
+                <p class="text-[13px] leading-[1.4] font-semibold lg:text-[14px] lg:leading-[1.5] lg:tracking-[-0.2px]">Informasi dari chatbot bukan pengganti pemeriksaan dokter.</p>
+                <p class="text-[12.5px] leading-[1.45] lg:text-[13px]">Keluhan yang dirasa berat sebaiknya langsung disampaikan ke petugas atau dokter.</p>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -214,7 +253,7 @@
                 suarakanBrowser(teks);
             };
 
-            // Satu listener untuk semua tombol 🔊 (yang dirender server maupun yang baru).
+            // Satu listener untuk semua tombol bacakan (yang dirender server maupun yang baru).
             kotak.addEventListener('click', (e) => {
                 const tombol = e.target.closest('.btn-baca');
                 if (!tombol) return;
@@ -226,8 +265,8 @@
 
                 const tombol = document.createElement('button');
                 tombol.type = 'button';
-                tombol.className = 'btn-baca shrink-0 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:text-ink';
-                tombol.textContent = '🔊';
+                tombol.className = 'btn-baca inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-line bg-surface text-muted hover:bg-slate-50 hover:text-ink';
+                tombol.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
                 tombol.title = 'Bacakan jawaban';
                 tombol.setAttribute('aria-label', 'Bacakan jawaban');
                 tombol.dataset.teks = isi.textContent;
@@ -257,8 +296,8 @@
 
                 const isi = document.createElement('div');
                 isi.className = pengirim === 'pengguna'
-                    ? 'min-w-0 max-w-[85%] break-words whitespace-pre-wrap rounded-xl bg-primary px-3 py-2 text-sm text-white'
-                    : 'min-w-0 max-w-[85%] break-words whitespace-pre-wrap rounded-xl bg-canvas px-3 py-2 text-sm text-ink';
+                    ? 'gelembung-pengguna chat-bubble min-w-0 max-w-[240px] break-words whitespace-pre-wrap rounded-[12px] bg-primary px-2.5 pt-2 pb-2.5 text-[13px] leading-[1.45] tracking-[-0.5px] text-white lg:max-w-[440px] lg:px-3.5 lg:pt-2.5 lg:pb-2.5 lg:text-[14px] lg:leading-[1.5]'
+                    : 'gelembung-bot chat-bubble min-w-0 max-w-[240px] break-words whitespace-pre-wrap rounded-[12px] bg-slate-50 px-2.5 pt-2 pb-2.5 text-[13px] leading-[1.45] tracking-[-0.5px] text-ink lg:max-w-[440px] lg:border lg:border-line lg:px-3.5 lg:pt-2.5 lg:pb-2.5 lg:text-[14px] lg:leading-[1.5]';
                 isi.textContent = teks;
 
                 baris.appendChild(isi);
@@ -327,7 +366,7 @@
                     + '<span class="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400"></span>'
                     + '<span class="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" style="animation-delay:.15s"></span>'
                     + '<span class="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" style="animation-delay:.3s"></span>'
-                    + '<span class="text-xs">menyusun jawaban…</span></span>';
+                    + '<span class="text-[12px]">menyusun jawaban…</span></span>';
 
                 if (dekatBawah) keBawah();
 
@@ -464,7 +503,7 @@
                 kirimPesan(pesan, 'teks');
             });
 
-            // === STT: tombol 🎤 bicara ke chatbot ===
+            // === STT: tombol mikrofon bicara ke chatbot ===
             // Coba rekam suara → transkripsi native (9Router). Kalau MediaRecorder/izin gagal,
             // jatuh ke SpeechRecognition browser.
             const Pengenal = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -482,9 +521,14 @@
                 papanGalat.classList.remove('hidden');
             };
 
+            const ikonMic = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
+            const ikonStop = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+            const ikonMuat = '<svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg>';
+
             const aturTombolMic = (aktif, label) => {
                 if (!tombolMic) return;
-                tombolMic.textContent = aktif ? '⏹' : '🎤';
+                tombolMic.innerHTML = aktif ? ikonStop : ikonMic;
+                tombolMic.setAttribute('aria-pressed', aktif ? 'true' : 'false');
                 tombolMic.title = aktif ? (label || 'Berhenti mendengar') : 'Bicara ke chatbot';
             };
 
@@ -549,7 +593,7 @@
                         sedangRekam = false;
                         if (tombolMic) {
                             tombolMic.disabled = true;
-                            tombolMic.textContent = '⏳';
+                            tombolMic.innerHTML = ikonMuat;
                         }
 
                         let gagal = false;

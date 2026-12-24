@@ -386,6 +386,44 @@ tbody tr { transition: background-color .12s ease; }
     .chat-bubble { animation: none; }
 }
 
+/* Ekor kecil gelembung chat: pengguna kanan-bawah, bot kiri-bawah */
+.gelembung-pengguna { position: relative; border-bottom-right-radius: 4px; }
+.gelembung-bot { position: relative; border-bottom-left-radius: 4px; }
+.gelembung-pengguna::after,
+.gelembung-bot::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 7px;
+    height: 10px;
+    pointer-events: none;
+}
+.gelembung-pengguna::after {
+    right: -7px;
+    background: var(--color-primary);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.gelembung-bot::before,
+.gelembung-bot::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    height: 11px;
+    pointer-events: none;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.gelembung-bot::before {
+    left: -8px;
+    width: 8px;
+    background: var(--color-line, #e6eaf1);
+}
+.gelembung-bot::after {
+    left: -7px;
+    width: 7px;
+    height: 10px;
+    background: var(--color-slate-50, #f8fafc);
+}
+
 @keyframes toast-masuk {
     from { opacity: 0; transform: translateY(-12px) scale(.96); }
     to   { opacity: 1; transform: translateY(0) scale(1); }
