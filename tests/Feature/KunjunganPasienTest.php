@@ -178,6 +178,7 @@ class KunjunganPasienTest extends TestCase
             ->assertSee('KW-0001')
             ->assertSee('Rp 30.000')
             ->assertSee('Lunas')
+            ->assertSee('data-buka-modal="modal-tagihan-pasien-', false)
             ->assertDontSee('KW-RAHASIA');
     }
 

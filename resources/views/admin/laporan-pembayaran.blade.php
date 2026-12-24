@@ -86,7 +86,9 @@
                     </thead>
                     <tbody class="divide-y divide-line-soft">
                         @forelse ($pembayaran as $p)
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                                data-buka-modal="modal-laporan-bayar-{{ $p->id }}" role="button" tabindex="0"
+                                aria-label="Detail pembayaran {{ $p->nomor_kwitansi }}">
                                 <td class="whitespace-nowrap px-5 py-3.5 text-muted">
                                     {{ ($p->dibayar_at ?? $p->created_at)?->format('d/m/Y H:i') ?? '-' }}
                                 </td>
@@ -120,4 +122,8 @@
             </div>
         </div>
     </div>
+
+    @foreach ($pembayaran as $p)
+        @include('admin._modal-detail-pembayaran', ['p' => $p])
+    @endforeach
 @endsection

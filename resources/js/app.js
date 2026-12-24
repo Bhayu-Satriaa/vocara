@@ -109,6 +109,15 @@ document.addEventListener('click', (event) => {
     }
 });
 
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.target.closest('button, a, input, select, textarea, label, form')) return;
+    const buka = event.target.closest('[data-buka-modal]');
+    if (!buka) return;
+    event.preventDefault();
+    window.bukaModal(buka.dataset.bukaModal);
+});
+
 // Tombol Escape pada <dialog>: tahan dulu supaya animasi keluar bisa jalan.
 document.addEventListener('cancel', (event) => {
     const dialog = event.target;

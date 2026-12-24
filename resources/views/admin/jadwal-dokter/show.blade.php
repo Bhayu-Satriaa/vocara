@@ -5,7 +5,7 @@
 @section('isi')
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <a href="{{ route('admin.jadwal-dokter.index') }}" class="text-[12.5px] font-medium text-primary no-underline hover:underline">&larr; Kembali ke daftar dokter</a>
+            <a href="{{ route('admin.jadwal-dokter.index') }}" class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary no-underline hover:underline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke daftar dokter</a>
             <h1 class="page-title mt-1">{{ $dokter->user->name ?? '-' }}</h1>
             <p class="page-sub">{{ $dokter->poli->nama ?? '-' }}{{ $dokter->spesialisasi ? ' · '.$dokter->spesialisasi : '' }}</p>
         </div>
