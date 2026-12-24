@@ -148,6 +148,9 @@
             document.addEventListener('click', async (e) => {
                 const btn = e.target.closest('[data-detail-pasien]');
                 if (!btn) return;
+                // Klik tombol/link aksi di dalam baris tidak boleh ikut membuka detail.
+                const interaktif = e.target.closest('button, a, input, select, textarea, label, form');
+                if (interaktif && interaktif !== btn) return;
                 const url = btn.dataset.detailUrl || `/dashboard/pasien/${btn.dataset.detailPasien}/detail`;
                 try {
                     const res = await fetch(`${url}?format=json`, { headers: { 'Accept': 'application/json' } });
@@ -162,8 +165,9 @@
             // Baris/kartu pasien bisa dibuka lewat keyboard (Enter / Spasi).
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Enter' && e.key !== ' ') return;
+                if (e.target.closest('button, a, input, select, textarea, label, form')) return;
                 const el = e.target.closest?.('[data-detail-pasien]');
-                if (!el || el.matches('button, a, input, select, textarea')) return;
+                if (!el) return;
                 e.preventDefault();
                 el.click();
             });

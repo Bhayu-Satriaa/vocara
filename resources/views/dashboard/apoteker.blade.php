@@ -70,7 +70,8 @@
                             default => ['pill-neutral', ucfirst((string) $item->status)],
                         };
                     @endphp
-                    <div class="rounded-[12px] border border-line px-4 py-3">
+                    <div class="cursor-pointer rounded-[12px] border border-line px-4 py-3 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                         data-buka-url="{{ route('apoteker.resep.show', $item) }}" role="link" tabindex="0" aria-label="Buka {{ $kode }}">
                         <div class="flex items-start justify-between gap-3">
                             <p class="min-w-0 truncate text-[14px] font-semibold text-ink">{{ $kode }} · {{ $item->visit->patient->nama_lengkap }}</p>
                             <span class="{{ $pill }} shrink-0">{{ $label }}</span>
@@ -81,13 +82,6 @@
                         @if ($item->status === 'menunggu')
                             <div class="mt-3 flex justify-end">
                                 <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm w-full justify-center sm:w-auto">Proses</a>
-                            </div>
-                        @else
-                            <div class="mt-1 flex justify-end">
-                                <a href="{{ route('apoteker.resep.show', $item) }}" aria-label="Buka {{ $kode }}"
-                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted no-underline hover:bg-slate-50 hover:text-ink">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                </a>
                             </div>
                         @endif
                     </div>

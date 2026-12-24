@@ -165,6 +165,34 @@ document.addEventListener('cancel', (event) => {
     };
 })();
 
+// Baris/kartu dengan [data-buka-url] bisa diklik untuk membuka halaman detail.
+(() => {
+    const pemicu = (el) => el?.closest?.('[data-buka-url]');
+    const interaktif = (el) => el?.closest?.('button, a, input, select, textarea, label, form');
+    const buka = (el) => {
+        const url = el?.dataset?.bukaUrl;
+        if (url) window.location.href = url;
+    };
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const el = pemicu(e.target);
+        if (!el) return;
+        const i = interaktif(e.target);
+        if (i && i !== el) return;
+        buka(el);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.closest('button, a, input, select, textarea, label, form')) return;
+        const el = pemicu(e.target);
+        if (!el) return;
+        e.preventDefault();
+        buka(el);
+    });
+})();
+
 // Toast flash global ([data-toast]): animasi masuk, tampil beberapa detik, lalu animasi keluar.
 (() => {
     document.querySelectorAll('[data-toast]').forEach((toast) => {
