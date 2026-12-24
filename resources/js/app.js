@@ -60,12 +60,18 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+window.modalSedangTerbuka = () => !!document.querySelector('dialog.modal-app[open]');
+window.sinkronKunciGulir = () => {
+    document.documentElement.classList.toggle('modal-terbuka', window.modalSedangTerbuka());
+};
+
 // Modal <dialog class="modal-app">: buka lewat window.bukaModal('id') / [data-buka-modal="id"], tutup lewat [data-tutup-modal].
 window.bukaModal = (id) => {
     const dialog = document.getElementById(id);
     if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
         dialog.showModal();
     }
+    window.sinkronKunciGulir();
 };
 window.tutupModal = (id) => {
     const dialog = document.getElementById(id);
@@ -74,6 +80,7 @@ window.tutupModal = (id) => {
     // Tanpa animasi untuk pengguna yang memilih reduced motion.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         dialog.close();
+        window.sinkronKunciGulir();
         return;
     }
 
@@ -87,6 +94,7 @@ window.tutupModal = (id) => {
         dialog.classList.remove('modal-menutup');
         delete dialog.dataset.menutup;
         if (dialog.open) dialog.close();
+        window.sinkronKunciGulir();
     };
     dialog.querySelector('.sheet-panel')?.addEventListener('animationend', akhiri, { once: true });
     setTimeout(akhiri, 260); // cadangan kalau animationend tidak terpanggil
@@ -117,6 +125,11 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     window.bukaModal(buka.dataset.bukaModal);
 });
+
+// Jaga kunci gulir tetap sinkron jika dialog ditutup lewat cara native (mis. Esc/form).
+document.addEventListener('close', (event) => {
+    if (event.target.matches?.('dialog.modal-app')) window.sinkronKunciGulir();
+}, true);
 
 // Tombol Escape pada <dialog>: tahan dulu supaya animasi keluar bisa jalan.
 document.addEventListener('cancel', (event) => {
