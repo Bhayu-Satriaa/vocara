@@ -26,13 +26,13 @@
             @if ($status === 'lunas')
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50 text-sm capitalize tracking-tight text-ink/80">
-                            <tr>
-                                <th class="px-5 py-3 font-semibold">Tanggal bayar</th>
+                        <thead>
+                            <tr class="table-head">
+                                <th class="rounded-l-lg px-5 py-3 font-semibold">Tanggal bayar</th>
                                 <th class="px-5 py-3 font-semibold">Kwitansi</th>
                                 <th class="px-5 py-3 font-semibold">Pasien</th>
                                 <th class="px-5 py-3 font-semibold">Total</th>
-                                <th class="px-5 py-3 font-semibold">Metode</th>
+                                <th class="rounded-r-lg px-5 py-3 font-semibold">Metode</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line-soft">
@@ -54,22 +54,19 @@
                     </table>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
-                    <p class="text-[12.5px] text-muted">
-                        Halaman {{ $pembayaran->currentPage() }} dari {{ $pembayaran->lastPage() }}
-                    </p>
-                    @include('admin._pagination', ['paginator' => $pembayaran])
+                <div class="border-t border-line px-5 py-3">
+                    @include('admin._pagination', ['paginator' => $pembayaran, 'suffix' => ' pembayaran', 'selaluTampil' => true])
                 </div>
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
-                        <thead class="bg-slate-50 text-sm capitalize tracking-tight text-ink/80">
-                            <tr>
-                                <th class="px-5 py-3 font-semibold">Tanggal</th>
+                        <thead>
+                            <tr class="table-head">
+                                <th class="rounded-l-lg px-5 py-3 font-semibold">Tanggal</th>
                                 <th class="px-5 py-3 font-semibold">Pasien</th>
                                 <th class="px-5 py-3 font-semibold">Dokter</th>
                                 <th class="px-5 py-3 font-semibold">Antrean</th>
-                                <th class="px-5 py-3 font-semibold">Total tagihan</th>
+                                <th class="rounded-r-lg px-5 py-3 font-semibold">Total tagihan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line-soft">
@@ -93,11 +90,8 @@
                     </table>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
-                    <p class="text-[12.5px] text-muted">
-                        Halaman {{ $kunjungan->currentPage() }} dari {{ $kunjungan->lastPage() }}
-                    </p>
-                    @include('admin._pagination', ['paginator' => $kunjungan])
+                <div class="border-t border-line px-5 py-3">
+                    @include('admin._pagination', ['paginator' => $kunjungan, 'suffix' => ' tagihan', 'selaluTampil' => true])
                 </div>
             @endif
         </div>

@@ -61,7 +61,7 @@
             </div>
 
             <div class="mt-4">
-                @include('admin._pagination', ['paginator' => $tagihan])
+                @include('admin._pagination', ['paginator' => $tagihan, 'suffix' => ' tagihan', 'selaluTampil' => true])
             </div>
         @endif
     </section>
