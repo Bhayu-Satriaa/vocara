@@ -10,8 +10,8 @@
     <div class="mx-auto max-w-3xl">
         <div class="mb-6 flex items-center justify-between gap-4 print:hidden">
             <a href="{{ route('admin.laporan.index', ['dari' => $dari, 'sampai' => $sampai]) }}"
-               class="text-[13px] font-medium text-primary no-underline hover:underline">
-                &larr; Kembali ke laporan
+               class="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary no-underline hover:underline">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke laporan
             </a>
             <button type="button" onclick="window.print()"
                     class="inline-flex h-[34px] items-center rounded-[8px] bg-primary px-3.5 text-[13px] font-semibold text-white hover:bg-primary-hover">

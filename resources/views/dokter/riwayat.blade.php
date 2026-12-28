@@ -31,13 +31,13 @@
                         <th class="rounded-l-lg px-4 py-3 font-semibold">Tanggal</th>
                         <th class="px-4 py-3 font-semibold">Pasien</th>
                         <th class="px-4 py-3 font-semibold">Diagnosis</th>
-                        <th class="px-4 py-3 font-semibold">Resep</th>
-                        <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Resep</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">
                     @forelse ($daftar as $item)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                            data-buka-url="{{ route('dokter.kunjungan.periksa', $item) }}" role="link" tabindex="0" aria-label="Buka rekam medis {{ $item->patient->nama_lengkap }}">
                             <td class="px-4 py-3.5">
                                 <p class="text-[13px] font-semibold text-ink">{{ $item->tgl_kunjungan?->locale('id')->translatedFormat('d M Y') }}</p>
                                 <p class="text-[11.5px] text-muted">{{ $item->jam ? substr($item->jam, 0, 5) : '-' }} WITA</p>
@@ -62,16 +62,10 @@
                                     —
                                 @endif
                             </td>
-                            <td class="px-4 py-3.5">
-                                <a href="{{ route('dokter.kunjungan.periksa', $item) }}" aria-label="Buka rekam medis {{ $item->patient->nama_lengkap }}"
-                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                </a>
-                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-10 text-center">
+                            <td colspan="4" class="px-4 py-10 text-center">
                                 <p class="text-[13.5px] font-medium text-ink">Belum ada rekam medis tersimpan</p>
                                 <p class="mt-0.5 text-[12px] text-faint">Rekam medis muncul setelah Anda menyimpan pemeriksaan pasien.</p>
                             </td>

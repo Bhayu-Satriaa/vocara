@@ -58,7 +58,7 @@
             <p>{{ $prescription->visit->patient->nama_lengkap }} &bull; {{ $prescription->visit->patient->no_rm }}</p>
         </div>
         <div style="display:flex; align-items:center; gap:12px;">
-            <a href="{{ route('apoteker.resep.show', $prescription) }}">&larr; Kembali ke resep</a>
+            <a href="{{ route('apoteker.resep.show', $prescription) }}" style="display:inline-flex; align-items:center; gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path d="m15 18-6-6 6-6"/></svg> Kembali ke resep</a>
             <button type="button" onclick="window.print()">Cetak etiket</button>
         </div>
     </div>

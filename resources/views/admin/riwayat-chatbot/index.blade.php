@@ -30,13 +30,13 @@
                         <th class="px-4 py-3 font-semibold">Akun</th>
                         <th class="px-4 py-3 font-semibold">Data diri</th>
                         <th class="px-4 py-3 font-semibold">Pesan</th>
-                        <th class="px-4 py-3 font-semibold">Status</th>
-                        <th class="px-4 py-3 font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">
                     @forelse ($percakapan as $baris)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                            data-buka-url="{{ route('admin.riwayat-chatbot.show', $baris) }}" role="link" tabindex="0" aria-label="Lihat percakapan {{ $baris->user?->name ?? '' }}">
                             <td class="px-4 py-3 whitespace-nowrap text-ink">
                                 {{ $baris->started_at?->locale('id')->translatedFormat('d M Y H:i') ?? '-' }}
                             </td>
@@ -56,13 +56,10 @@
                                     {{ $baris->ended_at ? 'Selesai' : 'Aktif' }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3">
-                                <a href="{{ route('admin.riwayat-chatbot.show', $baris) }}" class="btn-secondary btn-sm">Lihat</a>
-                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-muted">
+                            <td colspan="5" class="px-4 py-8 text-center text-muted">
                                 {{ $cari !== '' ? 'Tidak ada percakapan cocok dengan "'.$cari.'".' : 'Belum ada percakapan chatbot.' }}
                             </td>
                         </tr>

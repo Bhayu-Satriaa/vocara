@@ -59,7 +59,9 @@ class LaporanPembayaranAdminTest extends TestCase
             ->assertSee('Laporan pembayaran')
             ->assertSee('Budi Santoso')
             ->assertSee('Siti Aminah')
-            ->assertSee('KW-001');
+            ->assertSee('KW-001')
+            ->assertSee('data-buka-modal="modal-laporan-bayar-', false)
+            ->assertSee('Detail pembayaran');
 
         $this->assertSame(2, $respons->viewData('ringkasan')['transaksi']);
         $this->assertSame(35000.0, $respons->viewData('ringkasan')['total_lunas']);

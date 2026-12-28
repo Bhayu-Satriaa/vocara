@@ -126,7 +126,8 @@
                     @php
                         $inisialM = collect(explode(' ', (string) ($vM->patient?->nama_lengkap ?? 'P')))->filter()->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->implode('');
                     @endphp
-                    <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                         @if ($vM->patient) data-buka-url="{{ route('petugas.scan.hasil', $vM->patient) }}" role="link" tabindex="0" aria-label="Detail {{ $vM->patient->nama_lengkap }}" @endif>
                         <div class="flex items-start gap-3">
                             <span class="avatar">{{ $inisialM }}</span>
                             <div class="min-w-0 flex-1">
@@ -143,13 +144,6 @@
                                         data-buka-batal="{{ $vM->id }}"
                                         data-nama="{{ $vM->patient?->nama_lengkap ?? 'Pasien' }}"
                                         data-nomor="{{ $vM->no_antrian ?? '-' }}">Batal</button>
-                            </div>
-                        @elseif ($vM->patient)
-                            <div class="mt-1 flex justify-end">
-                                <a href="{{ route('petugas.scan.hasil', $vM->patient) }}" aria-label="Lihat detail {{ $vM->patient->nama_lengkap }}"
-                                   class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted no-underline hover:bg-slate-50 hover:text-ink">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                </a>
                             </div>
                         @endif
                     </div>
@@ -188,7 +182,8 @@
                                     $v->poli?->nama ?? 'ruang pemeriksaan'
                                 );
                             @endphp
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                                @if ($v->patient) data-buka-url="{{ route('petugas.scan.hasil', $v->patient) }}" role="link" tabindex="0" aria-label="Detail {{ $v->patient->nama_lengkap }}" @endif>
                                 <td class="px-4 py-3 text-[13px] font-bold whitespace-nowrap text-ink">
                                     {{ $v->no_antrian !== null ? '#'.$v->no_antrian : '—' }}
                                 </td>
@@ -208,11 +203,6 @@
                                                     data-buka-batal="{{ $v->id }}"
                                                     data-nama="{{ $v->patient?->nama_lengkap ?? 'Pasien' }}"
                                                     data-nomor="{{ $v->no_antrian ?? '-' }}">Batal</button>
-                                        @elseif ($v->patient)
-                                            <a href="{{ route('petugas.scan.hasil', $v->patient) }}" aria-label="Detail {{ $v->patient->nama_lengkap }}"
-                                               class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                            </a>
                                         @endif
                                     </div>
                                 </td>
@@ -309,7 +299,8 @@
             {{-- Versi mobile: daftar kartu --}}
             <div class="mt-4 space-y-2.5 md:hidden">
                 @forelse ($pasienList as $pM)
-                    <div class="rounded-[12px] border border-line p-3.5">
+                    <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                         data-buka-url="{{ route('petugas.scan.hasil', $pM) }}" role="link" tabindex="0" aria-label="Detail {{ $pM->nama_lengkap }}">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <p class="truncate text-[14px] font-semibold text-ink">{{ $pM->nama_lengkap }}</p>
@@ -317,9 +308,6 @@
                                 <p class="mt-0.5 font-mono text-[11.5px] text-muted">{{ $pM->no_rm ?? 'Belum ada RM' }}</p>
                             </div>
                             <span class="{{ $pM->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }} shrink-0">{{ $pM->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}</span>
-                        </div>
-                        <div class="mt-3 flex justify-end">
-                            <a href="{{ route('petugas.scan.hasil', $pM) }}" class="btn-secondary btn-sm">Buka</a>
                         </div>
                     </div>
                 @empty
@@ -334,13 +322,13 @@
                             <th class="px-4 py-3 font-semibold">Pasien</th>
                             <th class="px-4 py-3 font-semibold">No. WhatsApp</th>
                             <th class="px-4 py-3 font-semibold">Tgl lahir</th>
-                            <th class="px-4 py-3 font-semibold">Status</th>
-                            <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                            <th class="rounded-r-lg px-4 py-3 font-semibold">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line-soft">
                         @forelse ($pasienList as $p)
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                                data-buka-url="{{ route('petugas.scan.hasil', $p) }}" role="link" tabindex="0" aria-label="Detail {{ $p->nama_lengkap }}">
                                 <td class="px-4 py-3 font-mono text-[12.5px] font-semibold text-ink">{{ $p->no_rm ?? 'Belum ada RM' }}</td>
                                 <td class="px-4 py-3 cell-strong">{{ $p->nama_lengkap }}</td>
                                 <td class="px-4 py-3 text-[12.5px] text-muted">{{ $p->no_wa }}</td>
@@ -348,13 +336,10 @@
                                 <td class="px-4 py-3">
                                     <span class="{{ $p->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }}">{{ $p->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}</span>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <a href="{{ route('petugas.scan.hasil', $p) }}" class="btn-secondary btn-sm">Buka</a>
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-4 py-10 text-center text-[13px] text-muted">Tidak ada pasien yang cocok.</td>
+                                <td colspan="5" class="px-4 py-10 text-center text-[13px] text-muted">Tidak ada pasien yang cocok.</td>
                             </tr>
                         @endforelse
                     </tbody>

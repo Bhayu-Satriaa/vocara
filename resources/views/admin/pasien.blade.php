@@ -100,7 +100,9 @@
         {{-- Versi mobile: daftar kartu --}}
         <div class="mt-4 space-y-2.5 md:hidden">
             @forelse ($pasien as $p)
-                <div class="flex items-start gap-3 rounded-[12px] border border-line p-3.5">
+                <div class="flex cursor-pointer items-start gap-3 rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                     data-detail-pasien="{{ $p->id }}" data-detail-url="{{ route('admin.pasien.show', $p) }}"
+                     data-nama="{{ $p->nama_lengkap }}" role="button" tabindex="0" aria-label="Detail {{ $p->nama_lengkap }}">
                     <span class="avatar">{{ $inisial($p->nama_lengkap) }}</span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-[14px] font-semibold text-ink">{{ $p->nama_lengkap }}</p>
@@ -111,11 +113,6 @@
                             <span class="{{ $p->sudahTerverifikasi() ? 'pill-green' : 'pill-amber' }}">{{ $p->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}</span>
                         </div>
                     </div>
-                    <button type="button" data-detail-pasien="{{ $p->id }}" data-detail-url="{{ route('admin.pasien.show', $p) }}"
-                            data-nama="{{ $p->nama_lengkap }}" aria-label="Detail {{ $p->nama_lengkap }}"
-                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-muted hover:bg-slate-50 hover:text-ink">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                    </button>
                 </div>
             @empty
                 <p class="rounded-[12px] border border-dashed border-line px-4 py-6 text-center text-[13px] text-muted">
@@ -135,13 +132,14 @@
                         <th class="rounded-l-lg px-4 py-3 font-semibold">Pasien</th>
                         <th class="px-4 py-3 font-semibold">No. RM</th>
                         <th class="px-4 py-3 font-semibold">Tgl lahir</th>
-                        <th class="px-4 py-3 font-semibold">Status</th>
-                        <th class="rounded-r-lg px-4 py-3 font-semibold">Aksi</th>
+                        <th class="rounded-r-lg px-4 py-3 font-semibold">Status</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line-soft">
                     @forelse ($pasien as $p)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                            data-detail-pasien="{{ $p->id }}" data-detail-url="{{ route('admin.pasien.show', $p) }}"
+                            data-nama="{{ $p->nama_lengkap }}" role="button" tabindex="0" aria-label="Detail {{ $p->nama_lengkap }}">
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
                                     <span class="avatar">{{ $inisial($p->nama_lengkap) }}</span>
@@ -158,18 +156,10 @@
                                     {{ $p->sudahTerverifikasi() ? 'Terverifikasi' : 'Belum' }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3">
-                                <button type="button" data-detail-pasien="{{ $p->id }}" data-detail-url="{{ route('admin.pasien.show', $p) }}"
-                                        data-nama="{{ $p->nama_lengkap }}"
-                                        aria-label="Detail {{ $p->nama_lengkap }}"
-                                        class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                </button>
-                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-4 py-10 text-center text-[13px] text-muted">
+                            <td colspan="4" class="px-4 py-10 text-center text-[13px] text-muted">
                                 @if ($cari !== '')
                                     Tidak ada pasien cocok dengan "{{ $cari }}".
                                 @else

@@ -1,4 +1,5 @@
 @php
+    $selaluTampil = $selaluTampil ?? false;
     $mulai = $paginator->firstItem() ?? 0;
     $akhir = $paginator->lastItem() ?? 0;
     $teks = $paginator->total() > 0
@@ -8,7 +9,7 @@
 <div class="flex flex-wrap items-center justify-between gap-3">
     <p class="text-[12.5px] leading-[1.45] text-muted">{{ $teks }}</p>
 
-    @if ($paginator->lastPage() > 1)
+    @if ($selaluTampil || $paginator->lastPage() > 1)
         <nav role="navigation" aria-label="Navigasi halaman" class="flex items-center gap-1.5">
             @if ($paginator->onFirstPage())
                 <span aria-disabled="true" class="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-faint opacity-50">

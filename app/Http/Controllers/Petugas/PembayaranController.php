@@ -20,26 +20,54 @@ class PembayaranController extends Controller
     {
         $status = $request->query('status', 'belum') === 'lunas' ? 'lunas' : 'belum';
 
+        $detailTagihan = [];
+
         if ($status === 'lunas') {
             $pembayaran = Payment::query()
                 ->where('status', 'lunas')
-                ->with(['visit.patient', 'visit.doctor.user', 'visit.poli', 'kasir'])
+                ->with(['visit.patient', 'visit.doctor.user', 'visit.poli', 'kasir', 'visit.services.service', 'visit.prescription.items.medicine'])
                 ->orderByDesc('dibayar_at')
                 ->paginate(15);
+
+            foreach ($pembayaran as $p) {
+                $visit = $p->visit;
+                if (! $visit) {
+                    continue;
+                }
+                $detailTagihan[$visit->id] = [
+                    'visit' => $visit,
+                    'payment' => $p,
+                    'rincianJasa' => $this->rincianJasa($visit, $p),
+                    'rincianObat' => $this->rincianObat($visit),
+                ];
+            }
         } else {
             $pembayaran = null;
             $kunjungan = Visit::query()
                 ->where('status', 'pembayaran')
-                ->with(['patient', 'doctor.user', 'poli', 'payment'])
+                ->with(['patient', 'doctor.user', 'poli', 'payment.kasir', 'services.service', 'prescription.items.medicine'])
                 ->orderByDesc('tgl_kunjungan')
                 ->orderBy('jam')
                 ->paginate(15);
+
+            foreach ($kunjungan as $v) {
+                $payment = Payment::pastikan($v);
+                $payment->loadMissing('kasir');
+                $v->setRelation('payment', $payment);
+                $detailTagihan[$v->id] = [
+                    'visit' => $v,
+                    'payment' => $payment,
+                    'rincianJasa' => $this->rincianJasa($v, $payment),
+                    'rincianObat' => $this->rincianObat($v),
+                ];
+            }
         }
 
         return view('petugas.pembayaran.index', [
             'status' => $status,
             'pembayaran' => $pembayaran,
             'kunjungan' => $kunjungan ?? null,
+            'detailTagihan' => $detailTagihan,
         ]);
     }
 
@@ -79,7 +107,9 @@ class PembayaranController extends Controller
         $sebelumnyaLunas = $payment->lunas();
 
         if ($visit->status !== 'pembayaran' && $visit->status !== 'selesai') {
-            return redirect()->route('petugas.pembayaran.show', $visit)
+            $kembaliIndex = $request->input('asal') === 'index';
+
+            return redirect()->route($kembaliIndex ? 'petugas.pembayaran.index' : 'petugas.pembayaran.show', $kembaliIndex ? [] : $visit)
                 ->with('peringatan', 'Kunjungan ini belum berada di tahap pembayaran.');
         }
 
@@ -105,7 +135,9 @@ class PembayaranController extends Controller
             );
         });
 
-        return redirect()->route('petugas.pembayaran.show', $visit)
+        $kembaliIndex = $request->input('asal') === 'index';
+
+        return redirect()->route($kembaliIndex ? 'petugas.pembayaran.index' : 'petugas.pembayaran.show', $kembaliIndex ? [] : $visit)
             ->with('sukses', $lunas
                 ? "Kwitansi {$payment->nomor_kwitansi} ditandai lunas."
                 : "Kwitansi {$payment->nomor_kwitansi} disimpan sebagai belum bayar.");

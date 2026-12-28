@@ -171,4 +171,55 @@ class PembayaranPetugasTest extends TestCase
 
         $this->assertSame(0, Payment::query()->count());
     }
+
+    public function test_daftar_pembayaran_memakai_baris_modal_tanpa_kolom_aksi(): void
+    {
+        $petugas = User::factory()->role('petugas')->create();
+        $visit = $this->kunjunganSiapBayar();
+
+        $respons = $this->actingAs($petugas)->get(route('petugas.pembayaran.index'));
+
+        $respons->assertOk()
+            ->assertSee('data-buka-modal="modal-tagihan-'.$visit->id.'"', false)
+            ->assertSee('id="modal-tagihan-'.$visit->id.'"', false)
+            ->assertSee('Simpan pembayaran')
+            ->assertDontSee('>Aksi</th>', false)
+            ->assertDontSee('Buka tagihan');
+    }
+
+    public function test_bayar_dari_modal_daftar_kembali_ke_daftar_pembayaran(): void
+    {
+        $petugas = User::factory()->role('petugas')->create();
+        $visit = $this->kunjunganSiapBayar();
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.pembayaran.bayar', $visit), [
+                'metode' => 'tunai', 'jumlah_bayar' => 35000, 'lunas' => '1', 'asal' => 'index',
+            ])
+            ->assertRedirect(route('petugas.pembayaran.index'));
+
+        $this->assertSame('lunas', $visit->payment()->first()->status);
+    }
+
+    public function test_kwitansi_kembali_ke_modal_tagihan_di_daftar(): void
+    {
+        $petugas = User::factory()->role('petugas')->create();
+        $visit = $this->kunjunganSiapBayar();
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.pembayaran.bayar', $visit), [
+                'metode' => 'tunai', 'jumlah_bayar' => 35000, 'lunas' => '1',
+            ]);
+
+        $this->actingAs($petugas)
+            ->get(route('petugas.pembayaran.kwitansi', $visit))
+            ->assertOk()
+            ->assertSee(route('petugas.pembayaran.index', ['status' => 'lunas', 'buka' => $visit->id]));
+
+        $this->actingAs($petugas)
+            ->get(route('petugas.pembayaran.index', ['status' => 'lunas', 'buka' => $visit->id]))
+            ->assertOk()
+            ->assertSee("get('buka')", false)
+            ->assertSee('id="modal-tagihan-'.$visit->id.'"', false);
+    }
 }

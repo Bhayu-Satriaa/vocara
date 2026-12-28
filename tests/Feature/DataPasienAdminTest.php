@@ -34,7 +34,10 @@ class DataPasienAdminTest extends TestCase
             ->assertOk()
             ->assertSee('Data pasien')
             ->assertSee('Budi Santoso')
-            ->assertSee($pasien->no_rm);
+            ->assertSee($pasien->no_rm)
+            ->assertSee('data-detail-url="'.route('admin.pasien.show', $pasien).'"', false)
+            ->assertDontSee('>Aksi</th>', false)
+            ->assertDontSee('<button type="button" data-detail-pasien=', false);
     }
 
     public function test_pencarian_menyaring_berdasar_nama_no_rm_dan_no_wa(): void

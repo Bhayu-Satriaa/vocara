@@ -44,6 +44,7 @@ class DataMasterController extends Controller
             'judul' => self::JUDUL[$master],
             'kolom' => $this->kolom($master),
             'items' => $query->orderBy('id')->paginate(15)->withQueryString(),
+            'fields' => $this->fields($master, null),
         ]);
     }
 
@@ -64,7 +65,7 @@ class DataMasterController extends Controller
         $model = $this->model($master);
         $item = $model::create($this->validasi($request, $master, null));
 
-        ActivityLog::catat('data_master_tambah', "Admin menambah data ".self::JUDUL[$master].": ".$this->labelItem($master, $item), $item);
+        ActivityLog::catat('data_master_tambah', 'Admin menambah data '.self::JUDUL[$master].': '.$this->labelItem($master, $item), $item);
 
         return redirect()->route('admin.data-master.index', $master)
             ->with('sukses', self::JUDUL[$master].' berhasil ditambahkan.');
@@ -87,7 +88,7 @@ class DataMasterController extends Controller
         $item = $this->model($master)::findOrFail($id);
         $item->update($this->validasi($request, $master, $item));
 
-        ActivityLog::catat('data_master_ubah', "Admin mengubah data ".self::JUDUL[$master].": ".$this->labelItem($master, $item), $item);
+        ActivityLog::catat('data_master_ubah', 'Admin mengubah data '.self::JUDUL[$master].': '.$this->labelItem($master, $item), $item);
 
         return redirect()->route('admin.data-master.index', $master)
             ->with('sukses', self::JUDUL[$master].' berhasil diperbarui.');
@@ -101,7 +102,7 @@ class DataMasterController extends Controller
             return back()->with('peringatan', $alasan);
         }
 
-        ActivityLog::catat('data_master_hapus', "Admin menghapus data ".self::JUDUL[$master].": ".$this->labelItem($master, $item), $item);
+        ActivityLog::catat('data_master_hapus', 'Admin menghapus data '.self::JUDUL[$master].': '.$this->labelItem($master, $item), $item);
         $item->delete();
 
         return redirect()->route('admin.data-master.index', $master)
@@ -159,6 +160,7 @@ class DataMasterController extends Controller
             'dokter' => array_values(array_filter([
                 $item === null ? [
                     'name' => 'user_id', 'label' => 'Akun staf (role dokter)', 'type' => 'select', 'required' => true,
+                    'placeholder' => 'Pilih akun staf',
                     'options' => User::query()->where('role', 'dokter')->whereDoesntHave('doctor')
                         ->orderBy('name')->get()
                         ->mapWithKeys(fn (User $u) => [$u->id => "{$u->name} ({$u->email})"])->all(),
@@ -166,6 +168,7 @@ class DataMasterController extends Controller
                 ] : null,
                 [
                     'name' => 'poli_id', 'label' => 'Poli', 'type' => 'select', 'required' => true,
+                    'placeholder' => 'Pilih poli',
                     'options' => Poli::query()->orderBy('nama')->pluck('nama', 'id')->all(),
                 ],
                 ['name' => 'no_str', 'label' => 'Nomor STR', 'type' => 'text', 'required' => false, 'max' => 50],

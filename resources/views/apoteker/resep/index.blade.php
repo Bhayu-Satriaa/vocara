@@ -120,7 +120,8 @@
                                 default => ['pill-neutral', ucfirst((string) $item->status)],
                             };
                         @endphp
-                        <tr class="hover:bg-slate-50/70">
+                        <tr class="cursor-pointer transition-colors hover:bg-slate-50/70 focus-visible:outline-none focus-visible:bg-slate-50"
+                            data-buka-url="{{ route('apoteker.resep.show', $item) }}" role="link" tabindex="0" aria-label="Detail {{ $kode }}">
                             <td class="px-4 py-3.5">
                                 <p class="font-mono text-[13px] font-semibold text-ink">{{ $kode }}</p>
                                 <p class="text-[11.5px] text-muted">{{ $item->created_at?->format('H.i') }}</p>
@@ -145,11 +146,6 @@
                             <td class="px-4 py-3.5">
                                 @if ($item->status === 'menunggu')
                                     <a href="{{ route('apoteker.resep.show', $item) }}" class="btn-primary btn-sm">Proses</a>
-                                @else
-                                    <a href="{{ route('apoteker.resep.show', $item) }}" aria-label="Detail {{ $kode }}"
-                                       class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-slate-50 hover:text-ink">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-                                    </a>
                                 @endif
                             </td>
                         </tr>
@@ -177,7 +173,8 @@
                         default => ['pill-neutral', ucfirst((string) $item->status)],
                     };
                 @endphp
-                <div class="rounded-[12px] border border-line p-3.5">
+                <div class="cursor-pointer rounded-[12px] border border-line p-3.5 transition-colors hover:border-primary/30 hover:bg-slate-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                     data-buka-url="{{ route('apoteker.resep.show', $item) }}" role="link" tabindex="0" aria-label="Detail {{ $kode }}">
                     <div class="flex items-start justify-between gap-3">
                         <span class="pill-primary font-mono">{{ $kode }}</span>
                         <span class="{{ $pill }} shrink-0">{{ $label }}</span>

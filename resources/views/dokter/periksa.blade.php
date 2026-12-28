@@ -394,8 +394,8 @@
                                 </select>
 
                                 @unless ($hanyaBaca)
-                                    <button type="button" class="hapus-baris h-10 rounded-[10px] border border-line px-3 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700">
-                                        Hapus
+                                    <button type="button" class="hapus-baris inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700" title="Hapus diagnosis" aria-label="Hapus diagnosis">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                                     </button>
                                 @endunless
 
@@ -455,8 +455,8 @@
                                            placeholder="Aturan pakai (mis. 3x1 sesudah makan)" @disabled($hanyaBaca)
                                            class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none disabled:bg-slate-50">
                                     @unless ($hanyaBaca)
-                                        <button type="button" class="hapus-baris h-10 rounded-[10px] border border-line bg-surface px-3 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700">
-                                            Hapus
+                                        <button type="button" class="hapus-baris inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700" title="Hapus obat" aria-label="Hapus obat">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                                         </button>
                                     @endunless
                                 </div>
@@ -515,8 +515,8 @@
                     <option value="primer">Primer</option>
                     <option value="sekunder" selected>Sekunder</option>
                 </select>
-                <button type="button" class="hapus-baris h-10 rounded-[10px] border border-line px-3 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700">
-                    Hapus
+                <button type="button" class="hapus-baris inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700" title="Hapus diagnosis" aria-label="Hapus diagnosis">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                 </button>
                 <div class="manual-diagnosis hidden grid grid-cols-1 gap-2.5 sm:col-span-3 sm:grid-cols-[140px_minmax(0,1fr)]">
                     <input type="text" name="diagnosis[__IDX__][kode_manual]" maxlength="10"
@@ -547,8 +547,8 @@
                     <input type="text" name="resep_items[__IDX__][aturan_pakai]"
                            placeholder="Aturan pakai (mis. 3x1 sesudah makan)"
                            class="h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm text-ink focus:border-primary focus:outline-none">
-                    <button type="button" class="hapus-baris h-10 rounded-[10px] border border-line bg-surface px-3 text-xs font-medium text-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700">
-                        Hapus
+                    <button type="button" class="hapus-baris inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-surface text-muted transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700" title="Hapus obat" aria-label="Hapus obat">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
                     </button>
                 </div>
             </div>

@@ -60,12 +60,18 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
+window.modalSedangTerbuka = () => !!document.querySelector('dialog.modal-app[open]');
+window.sinkronKunciGulir = () => {
+    document.documentElement.classList.toggle('modal-terbuka', window.modalSedangTerbuka());
+};
+
 // Modal <dialog class="modal-app">: buka lewat window.bukaModal('id') / [data-buka-modal="id"], tutup lewat [data-tutup-modal].
 window.bukaModal = (id) => {
     const dialog = document.getElementById(id);
     if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
         dialog.showModal();
     }
+    window.sinkronKunciGulir();
 };
 window.tutupModal = (id) => {
     const dialog = document.getElementById(id);
@@ -74,6 +80,7 @@ window.tutupModal = (id) => {
     // Tanpa animasi untuk pengguna yang memilih reduced motion.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         dialog.close();
+        window.sinkronKunciGulir();
         return;
     }
 
@@ -87,6 +94,7 @@ window.tutupModal = (id) => {
         dialog.classList.remove('modal-menutup');
         delete dialog.dataset.menutup;
         if (dialog.open) dialog.close();
+        window.sinkronKunciGulir();
     };
     dialog.querySelector('.sheet-panel')?.addEventListener('animationend', akhiri, { once: true });
     setTimeout(akhiri, 260); // cadangan kalau animationend tidak terpanggil
@@ -108,6 +116,20 @@ document.addEventListener('click', (event) => {
         window.tutupModal(event.target.id);
     }
 });
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (event.target.closest('button, a, input, select, textarea, label, form')) return;
+    const buka = event.target.closest('[data-buka-modal]');
+    if (!buka) return;
+    event.preventDefault();
+    window.bukaModal(buka.dataset.bukaModal);
+});
+
+// Jaga kunci gulir tetap sinkron jika dialog ditutup lewat cara native (mis. Esc/form).
+document.addEventListener('close', (event) => {
+    if (event.target.matches?.('dialog.modal-app')) window.sinkronKunciGulir();
+}, true);
 
 // Tombol Escape pada <dialog>: tahan dulu supaya animasi keluar bisa jalan.
 document.addEventListener('cancel', (event) => {
@@ -163,6 +185,34 @@ document.addEventListener('cancel', (event) => {
             if (field && kosong(field)) tampil(field);
         });
     };
+})();
+
+// Baris/kartu dengan [data-buka-url] bisa diklik untuk membuka halaman detail.
+(() => {
+    const pemicu = (el) => el?.closest?.('[data-buka-url]');
+    const interaktif = (el) => el?.closest?.('button, a, input, select, textarea, label, form');
+    const buka = (el) => {
+        const url = el?.dataset?.bukaUrl;
+        if (url) window.location.href = url;
+    };
+
+    document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const el = pemicu(e.target);
+        if (!el) return;
+        const i = interaktif(e.target);
+        if (i && i !== el) return;
+        buka(el);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target.closest('button, a, input, select, textarea, label, form')) return;
+        const el = pemicu(e.target);
+        if (!el) return;
+        e.preventDefault();
+        buka(el);
+    });
 })();
 
 // Toast flash global ([data-toast]): animasi masuk, tampil beberapa detik, lalu animasi keluar.
